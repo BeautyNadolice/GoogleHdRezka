@@ -67,7 +67,6 @@
       "note": "Compressed preview for the archive; original full-resolution reference remains in ChatGPT Library."
     }
   ],
-  "packageCommit": "86df99b94459614e6334eccb89b28ea6305dc076",
   "packageNote": "Download the commit-specific ZIP archive rather than the mutable branch archive.",
   "googleBaseline": {
     "repository": "BeautyNadolice/GoogleHdRezka",
