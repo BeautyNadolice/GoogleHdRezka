@@ -3,7 +3,7 @@
 ## Source version 0.1.8-dev
 
 ### Backend
-- Added read-only `inspectGoogleEditionResources()` for the existing main Apps Script project.
+- Added standalone read-only `inspectGoogleEditionResources()`; it can be copied alone into the existing main Apps Script project before synchronizing the rest of the source.
 - Backup folder create/list operations now verify the folder belongs to the main app root.
 - Save, initial JSON import, HTML import and restore verify the complete `library.json` document after write, including top-level metadata.
 - Empty operation history response now includes the `url` property expected by the UI.
