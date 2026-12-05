@@ -26,7 +26,8 @@
     "Current Google Code.gs and Index.html snapshot",
     "Google Apps Script manifest",
     "Google Edition README, audit, project instruction, changelog, test plan and tests",
-    "Russian start instructions, design specification, migration checklist and new-chat prompt"
+    "Russian start instructions, design specification, migration checklist and new-chat prompt",
+    "Original binary WEBP files are included alongside the Base64 text copies"
   ],
   "excludes": [
     "Real library.json",
@@ -48,12 +49,14 @@
     {
       "file": "reference/approved-ui-pr51/assets/hdrezka-desktop-header.webp.base64",
       "decodedFile": "restored-assets/hdrezka-desktop-header.webp",
-      "originalBytes": 5642
+      "originalBytes": 5642,
+      "binaryFile": "reference/approved-ui-pr51/assets/hdrezka-desktop-header.webp"
     },
     {
       "file": "reference/approved-ui-pr51/assets/hdrezka-desktop-sidebar.webp.base64",
       "decodedFile": "restored-assets/hdrezka-desktop-sidebar.webp",
-      "originalBytes": 2930
+      "originalBytes": 2930,
+      "binaryFile": "reference/approved-ui-pr51/assets/hdrezka-desktop-sidebar.webp"
     }
   ]
 }
