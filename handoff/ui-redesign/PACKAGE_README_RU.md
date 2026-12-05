@@ -11,7 +11,9 @@
 - `RESTORE_ASSETS.py` — восстановление WEBP из base64.
 - `reference/approved-ui-pr51/` — точные исходники утверждённого React UI, CSS, SyncManager, исходный handoff, две оригинальные artwork-иллюстрации и компактная копия утверждённого скриншота.
 - `reference/APPROVED_UI_TARGET_SPEC_2026-12-05.md` — решения пользователя по визуальному виду и поведению интерфейса.
-- `reference/google-current/` — снимок текущего Google Edition source и документации на момент упаковки.
+- `reference/google-baseline-0.1.7/` — первоначальный Google source до предыдущей визуальной подготовки.
+- `reference/google-current/` — промежуточный snapshot GitHub main 0.1.8-dev после предыдущей подготовки; это не финальный порт дизайна.
+- `GOOGLE_SOURCE_STATE_RU.md` — объясняет, какую контрольную точку для чего использовать.
 
 ## Версии и источники
 - Approved UI: `BeautyNadolice/hdrezka-tracker`, PR #51, branch `fix/approved-artwork-icons-2026-12-05`, head `0c649092f505daeabbd07f38324121d577dce361`.
