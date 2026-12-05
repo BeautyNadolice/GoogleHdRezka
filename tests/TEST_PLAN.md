@@ -1,50 +1,36 @@
-# Google Edition test plan
+# Google Edition — main-version verification plan
 
-## Automated/static checks to add before release
-- Syntax validation for server-side Apps Script code (using clasp/eslint-compatible parser where available).
-- HTML script syntax validation.
-- Contract tests for `validateEntries_`, `validateImportRecords_`, `normalizeImportedRecord_`, `mergeEntries_`.
-- Assert that merge preserves `status`, `note`, `notes`, `rating`, `userRating`, and arbitrary unknown properties and top-level library metadata.
-- Assert duplicate incoming IDs reject the whole import.
-- Assert no Drive write occurs in `previewHtmlImport`.
-- Assert setup is explicit and `getContext_` never calls setup.
-- Assert optimistic concurrency rejects stale `updatedAt`.
+This plan applies to the single main Google Apps Script project and its one real Drive library. It does **not** authorize or require a second project, deployment, Drive folder, test library, or test dataset. Local automated checks may use synthetic in-memory fixtures only; never write synthetic records to the real library.
 
-## Manual integration tests
-1. Run setup in a disposable Google account.
-2. Confirm owner-only deployment from a second Google account is denied.
-3. Create, edit, reload and delete a manual entry.
-4. Import a real full saved HTML file; compare extracted count with visible source count.
-5. Verify user-owned fields survive import.
-6. Force a stale tab save and confirm conflict instead of overwrite.
-7. Verify backup file exists and can be restored manually.
-8. Test phone layout and file upload.
+## Local code checks
 
-Do not mark any test passed until an actual result is recorded.
+- Syntax validation for `Code.gs` and the inline JavaScript in `Index.html`.
+- Contract checks for `validateEntries_`, `validateImportRecords_`, `normalizeImportedRecord_`, `mergeEntries_`, and `parseLibraryText_`.
+- Verify merge preserves status, note, notes, rating, userRating, arbitrary unknown properties, and top-level metadata.
+- Verify duplicate incoming IDs reject the import.
+- Verify preview functions do not write to Drive (static/code-level assertion; runtime confirmation is separate).
+- Verify setup is explicit and `getContext_` never calls setup.
+- Verify optimistic concurrency rejects stale `updatedAt`.
+- Verify the UI includes the required Vercel-compatible filters, statistics, search, source distinction, and sorting behavior.
 
-## DEV 0.1.4 parser compatibility checks
-- Saved page contains `#videosaves-list` and `.b-videosaves__list_item` rows.
-- Each row uses `.td.title a[href]`; metadata uses `.td.info`; update marker uses `a.new-episode`.
-- Row ID uses `id="videosave-N"`; check duplicate/missing IDs.
-- Verify watched state from `.watched-row` or `.view.watched`.
-- Reject partial imports if any source row cannot be parsed.
-- Verify `saveEntries` rejects missing or stale `expectedUpdatedAt`.
+## Main Google project checks
 
-## Initial library migration (DEV 0.1.7)
-- [ ] Setup creates a separate empty target library.
-- [ ] Preview accepts a valid exported `{ entries: [...] }` library and shows counts/status distribution.
-- [ ] Invalid JSON, missing `entries`, duplicate `id`, duplicate HDRezka `rezkaId`, and empty input are rejected.
-- [ ] Preview does not modify Drive.
-- [ ] Commit to empty target creates a pre-write backup and preserves top-level metadata, IDs, entry order, user fields, and unknown fields.
-- [ ] A second initial import is rejected once target is non-empty.
-- [ ] Stale `updatedAt` is rejected.
-- [ ] Read-back mismatch is reported as an error/unknown outcome, not success.
+Perform only in the already designated main Apps Script project, after confirming it is the correct project and its existing Drive target is understood.
 
-## UI parity (DEV 0.1.7)
-- [ ] All eight Vercel status filters are present.
-- [ ] Statistics include watching, completed, waiting, new episodes, dropped, manual, HDRezka, and total.
-- [ ] Status/type breakdowns match actual entries.
-- [ ] Search covers title and original title.
-- [ ] Source filter distinguishes HDRezka, manual, and manual entries with a source site.
-- [ ] Default sorting matches Vercel ordering semantics.
-- [ ] Manual add/edit retains original title and source site.
+1. Confirm the Web App deployment is owner-only and executes as the deploying owner. Do not create a second deployment for testing.
+2. Confirm Script Properties point to the intended main Drive folder, backup folder, and log spreadsheet.
+3. Confirm the existing `library.json` state and create/retain a backup before any migration or write.
+4. Add, edit, reload, and delete a manual record only if the user explicitly approves a live test record; remove it afterward and verify the resulting library.
+5. Import the verified initial library only if the main target is empty. Review preview counts before confirming. The expected source snapshot is 426 records, including the manual YummyAnime entry.
+6. Import a real saved HTML page only after reviewing the preview count and sample. Do not proceed if any source row is skipped, duplicated, malformed, or unrecognized.
+7. Verify user-owned fields survive import and stale-tab writes are rejected.
+8. Verify a backup is created before writes/restores and that restore performs validation and read-back.
+9. Verify `SYNC_RUNS` and `SYNC_EVENTS` contain accurate operation records.
+10. Check the page layout on desktop and phone.
+
+## Required reporting discipline
+
+- Mark each check passed only after its result is actually observed.
+- Distinguish local static/contract checks from real Apps Script, Drive, Sheets, and deployed-Web-App checks.
+- Never use personal production data in GitHub or synthetic data in the real library.
+- Never silently replace a non-empty library or change the main deployment URL.
