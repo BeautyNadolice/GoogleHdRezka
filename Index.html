@@ -4,131 +4,144 @@
   <base target="_top">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
-    :root{--bg:#f4f6fb;--panel:#fff;--ink:#172033;--muted:#758097;--line:#e6eaf1;--accent:#6657d9;--accent2:#8b7df0;--green:#16865b;--gold:#a87517;--red:#c34343;--shadow:0 12px 35px rgba(27,39,70,.07)}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-    button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:650}
-    .app{min-height:100vh;display:grid;grid-template-columns:245px minmax(0,1fr)}
-    .sidebar{background:#171b2d;color:#eef0fb;padding:26px 18px;display:flex;flex-direction:column;gap:8px}
-    .brand{display:flex;align-items:center;gap:12px;padding:0 10px 28px}.mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#897cf1,#5545c8);display:grid;place-items:center;font-size:23px;font-weight:900}
-    .brand strong{display:block;font-size:16px;letter-spacing:.3px}.brand small{color:#aab0ca;letter-spacing:2px;font-size:10px}
-    .side-label{color:#8991ae;font-size:10px;font-weight:800;letter-spacing:1.6px;padding:10px}
-    .nav{background:transparent;color:#c5cbe0;text-align:left;display:flex;gap:12px;align-items:center;padding:11px 12px}.nav:hover,.nav.active{background:#2a2e47;color:#fff}.nav.active{box-shadow:inset 3px 0 #9287ff}
-    .nav .count{margin-left:auto;color:#9da5c2;font-size:12px}
-    .side-bottom{margin-top:auto;border-top:1px solid #343952;padding:17px 9px;color:#aab0ca;font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d39a3c;margin-right:8px}.dot.ok{background:#39bd83}.dot.bad{background:#e16a6a}
-    .main{padding:34px clamp(18px,4vw,54px);max-width:1600px;width:100%;margin:auto}
-    .header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:22px}.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.8px;color:var(--accent)}h1{font-size:30px;line-height:1.15;margin:7px 0 6px;letter-spacing:-.7px}.sub{color:var(--muted);margin:0}
-    .primary{background:var(--accent);color:white;box-shadow:0 5px 14px #6657d933}.primary:hover{background:#5546c8}.secondary{background:#eef0f7;color:#39435b}.danger{background:#fff0f0;color:#b43e3e}
-    .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:18px}
-    .statusbar{display:flex;gap:15px;align-items:center;flex-wrap:wrap}.statusbar strong{font-size:13px}.statusbar small{display:block;color:var(--muted)}
-    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.stat{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}.stat span{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.8px}.stat strong{display:block;font-size:27px;margin:4px 0}.stat small{color:var(--muted)}
-    .toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}.toolbar input{flex:1;min-width:220px}.field,input,select,textarea{border:1px solid #dfe4ee;border-radius:10px;background:#fff;padding:10px 12px;color:var(--ink);outline:none}.field:focus,input:focus,select:focus,textarea:focus{border-color:#9c91ef;box-shadow:0 0 0 3px #8b7df022}
-    .section-title{display:flex;justify-content:space-between;align-items:center;gap:12px}.section-title h2{margin:0;font-size:18px}.muted{color:var(--muted)}
-    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{display:flex;gap:14px;padding:13px;background:white;border:1px solid var(--line);border-radius:14px;min-width:0}.poster{width:86px;height:122px;flex:0 0 86px;object-fit:cover;border-radius:9px;background:linear-gradient(145deg,#e9e7fb,#dce5f6);display:grid;place-items:center;color:#7066b8;font-size:27px}.info{min-width:0;flex:1}.meta{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.tag{font-size:10px;border-radius:20px;padding:3px 8px;background:#f0efff;color:#5d51c1;font-weight:750}.tag.source{background:#eef5ff;color:#456c9b}.card h3{margin:8px 0 2px;font-size:15px;line-height:1.3}.original{margin:0;color:var(--muted);font-size:12px}.details{display:flex;gap:8px;flex-wrap:wrap;color:#66718a;font-size:11px;margin-top:8px}.pill{padding:3px 8px;border-radius:20px;background:#f2f3f7;color:#5f687b;font-weight:700}.pill.watching{background:#e6f7ef;color:#137b50}.pill.update{background:#fff3dc;color:#96600c}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions button,.actions a{font-size:11px;padding:6px 9px;border-radius:8px;text-decoration:none}.link{color:var(--accent);background:#f0efff}.note{display:block;margin-top:7px;color:var(--muted);font-size:11px}
-    .empty{padding:42px 18px;text-align:center;border:1px dashed #cbd2e0;border-radius:14px;color:var(--muted);background:#fff}
-    .modal-bg{position:fixed;inset:0;background:#11182c88;display:grid;place-items:center;padding:16px;z-index:5}.modal{width:min(640px,100%);max-height:92vh;overflow:auto;background:white;border-radius:18px;padding:22px;box-shadow:0 25px 80px #11182c55}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal h2{margin:4px 0}.close{background:#f0f1f6;font-size:20px;padding:4px 11px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-grid label,.form-full{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#566078;font-weight:700}.form-grid input,.form-grid select,.form-full input,.form-full textarea{width:100%}.form-full{margin:12px 0}.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}.hint{font-size:11px;color:var(--muted)}
-    .import-preview{background:#f8f8fd;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}.hidden{display:none!important}.footer{text-align:center;color:#98a0b1;font-size:11px;padding:24px}
-    @media(max-width:1050px){.app{grid-template-columns:205px 1fr}.cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(4,1fr)}}
-    @media(max-width:720px){.app{display:block}.sidebar{padding:12px;display:flex;flex-direction:row;align-items:center;overflow:auto}.brand{padding:0 8px}.brand small,.side-label,.side-bottom{display:none}.nav{white-space:nowrap;padding:9px}.main{padding:22px 14px}.header{display:block}.header .primary{margin-top:14px;width:100%}.stats{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}.card{gap:10px}.poster{width:70px;height:104px;flex-basis:70px}.section-title{align-items:flex-start;flex-direction:column}}
-  </style>
+:root{color-scheme:dark;--bg:#070d20;--panel:#111a33;--panel2:#172342;--line:#2b3a62;--ink:#f4f6ff;--muted:#a9b5d3;--purple:#a84be9;--purple2:#d36bfa;--green:#00c98b;--gold:#ffcc55;--blue:#36bdf4;--pink:#ed69b7;--red:#e46c9d;--shadow:0 12px 32px rgba(0,0,0,.24)}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:radial-gradient(ellipse at 75% 15%,rgba(89,35,142,.22),transparent 36%),var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:11px;padding:9px 13px;font-weight:650;color:var(--ink);background:#121d39;transition:.16s ease}button:hover{border-color:#9c56d2;transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.app{min-height:100vh;display:grid;grid-template-columns:218px minmax(0,1fr)}
+.sidebar{position:sticky;top:0;height:100vh;min-height:620px;overflow:hidden;background:#09132e;border-right:1px solid #29375c;padding:16px 10px 12px;display:flex;flex-direction:column;gap:7px}
+.sidebar:after{content:"";position:absolute;z-index:0;left:0;right:0;bottom:0;height:39%;background-image:linear-gradient(180deg,#09132e 0%,rgba(9,19,46,.18) 30%,rgba(9,19,46,.05) 100%),url("https://hdrezka-tracker.vercel.app/images/hdrezka-desktop-sidebar.webp");background-size:100% auto;background-repeat:no-repeat;background-position:center bottom;pointer-events:none}
+.sidebar>*{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 18px}.mark{width:48px;height:48px;flex:0 0 48px;border-radius:15px;background:linear-gradient(135deg,#d45bf4,#6325c9);display:grid;place-items:center;font-size:21px;font-weight:950;box-shadow:0 8px 25px #9e37e955}.brand strong{display:block;font-size:17px;letter-spacing:.2px}.brand small{color:#b4bfdc;letter-spacing:2px;font-size:9px}
+.side-label{color:#8999bd;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:8px 10px 3px}
+.nav{width:100%;background:transparent;color:#cbd5ef;text-align:left;display:flex;gap:12px;align-items:center;padding:11px 12px;border-color:transparent;border-radius:11px}.nav:hover,.nav.active{background:linear-gradient(100deg,#7630ad,#41206f);color:#fff;border-color:#9853d1;box-shadow:0 5px 18px #642c9d55}.nav .nav-icon{width:19px;color:#d47bff;font-size:17px;text-align:center}.nav .count{margin-left:auto;color:#d4c0ef;font-size:12px}
+.side-bottom{margin-top:auto;border-top:1px solid #344267;padding:13px 8px;color:#aab8d6;font-size:11px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d39a3c;margin-right:8px}.dot.ok{background:#00d39a}.dot.bad{background:#ed6b8f}
+.main{min-width:0;padding:0 18px 34px}
+.hero{min-height:142px;margin:0 -18px 12px;padding:20px 26px;display:flex;justify-content:space-between;align-items:center;gap:18px;background-image:linear-gradient(90deg,rgba(7,13,32,.92),rgba(7,13,32,.38) 50%,rgba(7,13,32,.05)),url("https://hdrezka-tracker.vercel.app/images/hdrezka-desktop-header.jpg");background-size:cover;background-position:center;border-bottom:1px solid #26365d;border-radius:0 0 15px 15px}
+.hero-title{display:flex;align-items:center;gap:15px;min-width:0}.hero-icon{width:54px;height:54px;flex:0 0 54px;border-radius:17px;background:linear-gradient(135deg,#d65af4,#6425bf);display:grid;place-items:center;font-size:25px;box-shadow:0 8px 24px #a23fe755}.hero h1{font-size:30px;line-height:1.1;margin:0 0 6px;letter-spacing:-.7px}.hero p{margin:0;color:#e0e6f8}.hero-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.primary{background:linear-gradient(135deg,#a84be9,#6826b8);border-color:#b66ae8;color:white;box-shadow:0 5px 17px #8e36c755}.primary:hover{background:linear-gradient(135deg,#bb5af4,#7930c9)}.secondary{background:#121e3a;color:#e5eaff}.danger{background:#421c39;color:#ffd9e8;border-color:#773451}
+.servicebar{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:center;gap:14px;padding:12px 16px;margin-bottom:13px;background:linear-gradient(110deg,#111b36,#121b35);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
+.service{display:flex;align-items:center;gap:11px;min-width:0}.service-logo{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#d35cf3,#6026bc);font-weight:900;font-size:16px}.service-logo.drive{background:transparent;border-radius:0;font-size:27px;color:#36cb95}.service strong{display:block;font-size:13px}.service small{display:block;color:var(--muted);font-size:10px}.service-badge{display:inline-block;margin-left:5px;border-radius:20px;padding:4px 9px;background:#573c18;color:#ffd46c;font-size:10px;font-weight:800}.service-badge.ok{background:#0b4a3c;color:#5ce6b8}.service-meta{text-align:right}.service-meta small{display:block;color:var(--muted);font-size:10px}
+.stats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:13px 0}.stat{min-width:0;display:flex;align-items:center;gap:10px;padding:13px 12px;background:linear-gradient(145deg,#131e3a,#101a32);border:1px solid #2e3e68;border-radius:15px;box-shadow:var(--shadow)}.stat-icon{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:#53266d;color:#e4a0ff}.stat:nth-child(2) .stat-icon{background:#5b4719;color:#ffdc69}.stat:nth-child(3) .stat-icon{background:#07553f;color:#5df0bc}.stat:nth-child(4) .stat-icon{background:#0a4564;color:#5ad5ff}.stat:nth-child(5) .stat-icon{background:#50206b;color:#e9a1ff}.stat:nth-child(6) .stat-icon{background:#592442;color:#ff9ac8}.stat:nth-child(7) .stat-icon{background:#35415d;color:#d8e1ff}.stat span{display:block;color:#d0d9ef;font-size:10px;line-height:1.25}.stat strong{display:block;font-size:23px;line-height:1.1;margin-top:3px;font-variant-numeric:tabular-nums}
+.dashboard-grid{display:grid;grid-template-columns:1.2fr 1.2fr .9fr;gap:12px;margin:12px 0 18px}.panel{background:linear-gradient(145deg,#111b35,#101a32);border:1px solid #2b3b64;border-radius:15px;padding:15px;box-shadow:var(--shadow);min-width:0}.panel h2,.panel h3{margin:0;font-size:14px}.panel-heading{display:flex;align-items:center;gap:9px;margin-bottom:10px}.panel-heading .symbol{color:#d278f5;font-size:17px}.stats-lines{display:grid;gap:0}.stats-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #2a385d;font-size:11px;color:#b9c5e1}.stats-line:last-child{border-bottom:0}.stats-line strong{color:#f5f7ff;font-variant-numeric:tabular-nums}.side-cards{display:grid;gap:10px;align-content:center}.side-card{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #34446f;border-radius:14px;background:linear-gradient(130deg,#171f3e,#121c37)}.side-card-icon{width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:#604919;color:#ffdc72;display:grid;place-items:center;font-size:19px}.side-card.continuations .side-card-icon{background:#123d66;color:#7ad5ff}.side-card strong{display:block;font-size:13px}.side-card small{display:block;color:var(--muted);font-size:10px}
+.library-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:17px 0 10px}.library-title h2{margin:0;font-size:22px}.library-title small{color:var(--muted)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.field,input,select,textarea{border:1px solid #35456e;border-radius:10px;background:#101b36;padding:9px 11px;color:var(--ink);outline:none}.field:focus,input:focus,select:focus,textarea:focus{border-color:#ad61e4;box-shadow:0 0 0 3px #a84be922}.toolbar input{min-width:200px;flex:1}
+.table-wrap{overflow:auto;border:1px solid #2e3e68;border-radius:15px;background:#0d172e;box-shadow:var(--shadow)}.library-table{width:100%;border-collapse:collapse;min-width:780px}.library-table th{padding:11px 13px;text-align:left;background:#1a294d;color:#f0f3ff;font-size:11px;font-weight:800;border-bottom:1px solid #35466e}.library-table td{padding:8px 12px;border-bottom:1px solid #26365b;font-size:12px;color:#e8edfb}.library-table tr:last-child td{border-bottom:0}.library-table tbody tr:hover{background:#15213e}.title-cell{display:flex;align-items:center;gap:11px;min-width:250px}.poster{width:46px;height:54px;flex:0 0 46px;object-fit:cover;border-radius:8px;background:linear-gradient(145deg,#572b78,#163b70);display:grid;place-items:center;color:#e7b5ff;font-size:20px}.title-cell strong{display:block;max-width:420px;white-space:normal;line-height:1.3}.title-cell small{display:block;color:#91a0c3;font-size:10px;margin-top:3px}.tag{display:inline-block;font-size:10px;border-radius:20px;padding:4px 9px;background:#4d2468;color:#e7b2ff;font-weight:750;white-space:nowrap}.tag.film{background:#1b3f75;color:#b6d4ff}.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#35415d;color:#dce4f9;font-weight:750;font-size:10px;white-space:nowrap}.pill.watching{background:#07563f;color:#73edbf}.pill.update{background:#5c4718;color:#ffe17c}.pill.done{background:#124a3c;color:#7ee9bc}.pill.waiting{background:#0b4562;color:#8ce0ff}.pill.later{background:#51216a;color:#e8b0ff}.pill.nointerest{background:#56233f;color:#ffabd0}.update-text{color:#a7e9ff;font-size:11px}.row-actions{display:flex;gap:5px;justify-content:flex-end}.row-actions button{padding:5px 8px;border-radius:8px;font-size:10px}
+.empty{padding:38px 18px;text-align:center;border:1px dashed #3b4c75;border-radius:14px;color:#a9b6d4;background:#101a32}
+.modal-bg{position:fixed;inset:0;background:#030817cc;display:grid;place-items:center;padding:16px;z-index:20}.modal{width:min(680px,100%);max-height:92vh;overflow:auto;background:#111b35;border:1px solid #394a75;border-radius:18px;padding:22px;box-shadow:0 25px 80px #0009}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modal h2{margin:4px 0}.close{background:#1b2949;font-size:20px;padding:4px 11px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-grid label,.form-full{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#c0cce7;font-weight:700}.form-grid input,.form-grid select,.form-full input,.form-full textarea{width:100%}.form-full{margin:12px 0}.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}.hint{font-size:11px;color:var(--muted)}.import-preview{background:#0c1730;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}.hidden{display:none!important}.footer{text-align:center;color:#7181a7;font-size:10px;padding:22px}
+@media(max-width:1250px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr 1fr}.side-cards{grid-column:1/-1;grid-template-columns:1fr 1fr}.servicebar{grid-template-columns:1fr 1fr}.service-meta{grid-column:1/-1;text-align:left}}
+@media(max-width:850px){.app{grid-template-columns:190px minmax(0,1fr)}.hero{align-items:flex-start;flex-direction:column;min-height:160px}.hero-actions{justify-content:flex-start}.library-head{align-items:flex-start;flex-direction:column}.toolbar{width:100%;justify-content:flex-start}.toolbar input{min-width:100%}}
+@media(max-width:650px){.app{display:block}.sidebar{position:relative;top:auto;width:100%;height:auto;min-height:0;padding:9px;display:block;overflow:visible}.sidebar:after{display:none}.brand{padding:0 8px 7px}.brand .mark{width:38px;height:38px;flex-basis:38px}.side-label,.side-bottom{display:none}.sidebar nav{display:flex;gap:5px;overflow-x:auto;padding-bottom:3px}.nav{width:auto;flex:0 0 auto;white-space:nowrap;padding:8px 10px;font-size:11px}.main{padding:0 10px 24px}.hero{margin:0 -10px 10px;padding:15px 14px;min-height:150px}.hero h1{font-size:24px}.hero-icon{width:44px;height:44px;flex-basis:44px}.hero-actions{gap:6px}.hero-actions button{padding:7px 9px;font-size:11px}.servicebar{grid-template-columns:1fr;padding:10px}.service-meta{grid-column:auto;text-align:left}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:10px;gap:8px}.stat-icon{width:35px;height:35px;flex-basis:35px;font-size:16px}.stat strong{font-size:20px}.dashboard-grid{grid-template-columns:1fr}.side-cards{grid-column:auto;grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.modal-bg{padding:8px;align-items:end}.modal{width:100%;max-height:94vh;border-radius:18px 18px 0 0;padding:18px}.library-title h2{font-size:19px}}
+</style>
 </head>
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand"><div class="mark">H</div><div><strong>HDRezka</strong><small>TRACKER · GOOGLE</small></div></div>
-    <div class="side-label">БИБЛИОТЕКА</div>
-    <button class="nav active" data-status="Все">▦ Все <span class="count" id="nav-all">0</span></button>
-    <button class="nav" data-status="Смотрю">▶ Смотрю</button>
-    <button class="nav" data-status="Новые серии">✦ Новые серии</button>
-    <button class="nav" data-status="Просмотрено">✓ Просмотрено</button>
-    <button class="nav" data-status="На потом">◷ На потом</button>
-    <button class="nav" data-status="Жду перевод">◷ Жду перевод</button>
-    <button class="nav" data-status="Жду следующий сезон">◷ Жду сезон</button>
-    <button class="nav" data-status="Брошено">— Брошено</button>
-    <div class="side-bottom"><span class="dot" id="drive-dot"></span>Google Drive<br><span id="save-status">Проверка подключения…</span></div>
+    <div class="brand"><div class="mark">HD</div><div><strong>HDRezka</strong><small>TRACKER</small></div></div>
+    <div class="side-label">БІБЛІОТЕКА</div>
+    <nav>
+      <button class="nav active" data-status="Все"><span class="nav-icon">▷</span>Дивлюся <span class="count" id="nav-all">0</span></button>
+      <button class="nav" data-status="Новые серии"><span class="nav-icon">☆</span>Нові серії</button>
+      <button class="nav" data-status="Просмотрено"><span class="nav-icon">✓</span>Переглянуто</button>
+      <button class="nav" data-status="Очікую нові серії"><span class="nav-icon">◷</span>Очікую нові серії</button>
+      <button class="nav" data-status="На потом"><span class="nav-icon">♧</span>На потім</button>
+      <button class="nav" data-status="Не зацікавило"><span class="nav-icon">⊘</span>Не зацікавило</button>
+    </nav>
+    <div class="side-bottom"><span class="dot" id="drive-dot"></span><span id="save-status">Перевірка підключення…</span></div>
   </aside>
 
   <main class="main">
-    <header class="header">
-      <div><div class="eyebrow">ТВОЯ МЕДИА-БИБЛИОТЕКА</div><h1>Моя библиотека</h1><p class="sub">Всё, что смотришь, ждёшь и уже посмотрел.</p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="secondary" id="import-open">Импорт HTML</button>
-        <button class="primary" id="add-open">＋ Добавить тайтл</button>
+    <header class="hero">
+      <div class="hero-title"><div class="hero-icon">▣</div><div><h1>Моя бібліотека</h1><p>Усе, що дивишся, плануєш і вже переглянув.</p></div></div>
+      <div class="hero-actions">
+        <button class="primary" id="add-open" title="Додати тайтл" aria-label="Додати тайтл">＋</button>
+        <button class="secondary" id="import-open">Імпорт HTML</button>
+        <button class="secondary" id="history-open">Історія</button>
+        <button class="secondary" id="reload">Оновити</button>
       </div>
     </header>
 
-    <section class="panel statusbar">
-      <div><strong>Google Edition</strong><small id="connection-text">Загрузка библиотеки…</small></div>
-      <div style="margin-left:auto"><small id="updated-at">Последнее обновление: —</small></div>
-      <button class="secondary" id="initial-import-open">Перенести library.json</button><button class="secondary" id="history-open">История и копии</button><button class="secondary" id="reload">Обновить</button>
+    <section class="servicebar">
+      <div class="service"><div class="service-logo">HD</div><div><strong>HDRezka</strong><small>Оновлення через збережену HTML-сторінку</small></div><span class="service-badge">Ручний імпорт</span></div>
+      <div class="service"><div class="service-logo drive">◆</div><div><strong>Сховище Google Drive</strong><small id="connection-text">Завантаження бібліотеки…</small></div><span class="service-badge" id="drive-status">Перевірка</span></div>
+      <div class="service-meta"><small id="updated-at">Останнє оновлення: —</small><small>Google Apps Script · один основний проєкт</small></div>
     </section>
 
     <section class="stats">
-      <div class="stat"><span>СЕЙЧАС СМОТРЮ</span><strong id="stat-watching">0</strong><small>Активные тайтлы</small></div>
-      <div class="stat"><span>ПРОСМОТРЕНО</span><strong id="stat-done">0</strong><small>Завершённые записи</small></div>
-      <div class="stat"><span>ОЖИДАНИЕ</span><strong id="stat-waiting">0</strong><small>Перевод или продолжение</small></div>
-      <div class="stat"><span>НОВЫЕ СЕРИИ</span><strong id="stat-updates">0</strong><small>Есть обновление</small></div>
-      <div class="stat"><span>БРОШЕНО</span><strong id="stat-dropped">0</strong><small>Не планирую продолжать</small></div>
-      <div class="stat"><span>ДОБАВЛЕНО ВРУЧНУЮ</span><strong id="stat-manual">0</strong><small>Не из HDRezka</small></div>
-      <div class="stat"><span>HDREZKA</span><strong id="stat-rezka">0</strong><small>Записи из источника</small></div>
-      <div class="stat"><span>ВСЕГО</span><strong id="stat-total">0</strong><small>Все записи библиотеки</small></div>
+      <div class="stat"><div class="stat-icon">▷</div><div><span>Дивлюся</span><strong id="stat-watching">0</strong></div></div>
+      <div class="stat"><div class="stat-icon">☆</div><div><span>Нові серії</span><strong id="stat-updates">0</strong></div></div>
+      <div class="stat"><div class="stat-icon">✓</div><div><span>Переглянуто</span><strong id="stat-done">0</strong></div></div>
+      <div class="stat"><div class="stat-icon">◷</div><div><span>Очікую нові серії</span><strong id="stat-waiting">0</strong></div></div>
+      <div class="stat"><div class="stat-icon">♧</div><div><span>На потім</span><strong id="stat-later">0</strong></div></div>
+      <div class="stat"><div class="stat-icon">⊘</div><div><span>Не зацікавило</span><strong id="stat-not-interested">0</strong></div></div>
+      <div class="stat"><div class="stat-icon">▱</div><div><span>Усього</span><strong id="stat-total">0</strong></div></div>
     </section>
-    <section class="panel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px"><div><strong>По статусам</strong><div id="stats-status" class="muted">—</div></div><div><strong>По типам контента</strong><div id="stats-kind" class="muted">—</div></div></section>
 
-    <div class="section-title"><div><h2 id="list-title">Все записи</h2><span class="muted" id="list-count">0 записей</span></div><button class="primary" id="add-open-2">＋ Добавить</button></div>
-    <div class="toolbar">
-      <input id="search" class="field" placeholder="⌕ Поиск по названию…">
-      <select id="kind-filter" class="field"><option>Все типы</option><option>Аниме</option><option>Фильмы</option><option>Сериалы</option><option>Мультфильмы</option></select>
-      <select id="source-filter" class="field"><option>Все источники</option><option>HDRezka</option><option>Вручную</option><option>Другие сайты</option></select>
-      <select id="sort-mode" class="field"><option value="recent">Последнее просмотренное</option><option value="title">По названию</option></select>
-    </div>
-    <section id="history-panel" class="panel hidden">
-      <div class="section-title"><div><h2>История операций</h2><span class="muted">Фактические записи из Google Sheets</span></div><button class="secondary" id="history-refresh">Обновить историю</button></div>
-      <div id="history-list" class="import-preview">Загрузка истории…</div>
-      <div class="section-title" style="margin-top:20px"><div><h2>Резервные копии</h2><span class="muted">Перед каждой записью создаётся копия библиотеки</span></div><button class="secondary" id="backup-refresh">Обновить копии</button></div>
-      <div id="backup-list" class="import-preview">Загрузка резервных копий…</div>
-      <p class="hint">Восстановление сначала создаёт резервную копию текущей библиотеки, затем проверяет выбранный JSON и результат контрольного чтения.</p>
+    <section class="dashboard-grid">
+      <div class="panel"><div class="panel-heading"><span class="symbol">▥</span><h2>Розподіл за статусом</h2></div><div id="stats-status" class="stats-lines">—</div></div>
+      <div class="panel"><div class="panel-heading"><span class="symbol">◉</span><h2>Розподіл за типом контенту</h2></div><div id="stats-kind" class="stats-lines">—</div></div>
+      <div class="side-cards">
+        <div class="side-card"><div class="side-card-icon">♟</div><div><strong>Оновлення</strong><small><span id="updates-count">0</span> тайтлів мають нові серії</small></div></div>
+        <div class="side-card continuations"><div class="side-card-icon">◇</div><div><strong>Продовження</strong><small id="continuations-note">Пошук продовжень ще не підключено</small></div></div>
+      </div>
     </section>
-    <div id="cards" class="cards"></div>
+
+    <div class="library-head">
+      <div class="library-title"><h2 id="list-title">Бібліотека (0)</h2><small id="list-count">0 тайтлів</small></div>
+      <div class="toolbar">
+        <select id="kind-filter" class="field"><option value="Все типы">Усі типи</option><option value="Аниме">Аніме</option><option value="Фильмы">Фільми</option><option value="Сериалы">Серіали</option><option value="Мультфильмы">Мультфільми</option></select>
+        <select id="source-filter" class="field"><option value="Все источники">Усі джерела</option><option value="HDRezka">HDRezka</option><option value="Вручную">Вручну</option><option value="Другие сайты">Інші сайти</option></select>
+        <select id="sort-mode" class="field"><option value="recent">Порядок бібліотеки</option><option value="title">За назвою</option></select>
+        <input id="search" class="field" placeholder="⌕ Пошук за назвою…">
+      </div>
+    </div>
+
+    <section id="history-panel" class="panel hidden">
+      <div class="section-title"><div><h2>Історія операцій</h2><span class="muted">Фактичні записи з Google Sheets</span></div><button class="secondary" id="history-refresh">Оновити історію</button></div>
+      <div id="history-list" class="import-preview">Завантаження історії…</div>
+      <div class="section-title" style="margin-top:20px"><div><h2>Резервні копії</h2><span class="muted">Перед записом створюється копія бібліотеки</span></div><button class="secondary" id="backup-refresh">Оновити копії</button></div>
+      <div id="backup-list" class="import-preview">Завантаження резервних копій…</div>
+      <button class="secondary" id="initial-import-open" style="margin-top:12px">Початковий імпорт library.json (лише для порожньої бібліотеки)</button>
+      <p class="hint">Відновлення спочатку створює резервну копію поточної бібліотеки, потім перевіряє вибраний JSON і результат контрольного читання.</p>
+    </section>
+    <section id="cards" class="table-wrap"><div class="empty">Завантаження бібліотеки…</div></section>
     <div class="footer">HDRezka Tracker · Google Apps Script Edition</div>
   </main>
 </div>
 
 <div id="initial-import-modal" class="modal-bg hidden"><section class="modal">
-  <div class="modal-head"><div><div class="eyebrow">ПЕРВОНАЧАЛЬНЫЙ ПЕРЕНОС</div><h2>Импорт существующей library.json</h2></div><button class="close" id="initial-import-close">×</button></div>
-  <p class="muted">Перенос разрешён только в пустую Google Edition. ID, статусы, заметки, порядок и дополнительные поля сохраняются. До подтверждения запись не выполняется.</p>
+  <div class="modal-head"><div><div class="eyebrow">ПОЧАТКОВЕ ПЕРЕНЕСЕННЯ</div><h2>Імпорт наявної library.json</h2></div><button class="close" id="initial-import-close">×</button></div>
+  <p class="muted">Перенесення дозволено лише до порожньої бібліотеки. ID, статуси, нотатки, порядок і додаткові поля зберігаються. До підтвердження запис не виконується.</p>
   <div class="form-full"><label for="library-json-file">Файл library.json</label><input type="file" id="library-json-file" accept=".json,application/json"></div>
   <div id="initial-import-message" class="hint">Данные Google Drive не изменяются до подтверждения.</div><div id="initial-import-preview" class="import-preview hidden"></div>
-  <div class="modal-actions"><button class="secondary" id="initial-import-cancel">Закрыть</button><button class="primary" id="initial-import-commit" disabled>Перенести библиотеку</button></div>
+  <div class="modal-actions"><button class="secondary" id="initial-import-cancel">Закрыть</button><button class="primary" id="initial-import-commit" disabled>Перенести бібліотеку</button></div>
 </section></div>
 
 <div id="entry-modal" class="modal-bg hidden">
   <section class="modal">
-    <div class="modal-head"><div><div class="eyebrow" id="modal-eyebrow">НОВАЯ ЗАПИСЬ</div><h2 id="modal-title">Добавить тайтл</h2></div><button class="close" id="entry-close">×</button></div>
-    <div class="form-full"><label for="f-title">Название</label><input id="f-title" maxlength="500" placeholder="Название аниме или сериала"></div><div class="form-full"><label for="f-original">Оригинальное название</label><input id="f-original" maxlength="500" placeholder="Original title"></div>
+    <div class="modal-head"><div><div class="eyebrow" id="modal-eyebrow">НОВИЙ ЗАПИС</div><h2 id="modal-title">Додати тайтл</h2></div><button class="close" id="entry-close">×</button></div>
+    <div class="form-full"><label for="f-title">Назва</label><input id="f-title" maxlength="500" placeholder="Назва аніме або серіалу"></div><div class="form-full"><label for="f-original">Оригінальна назва</label><input id="f-original" maxlength="500" placeholder="Original title"></div>
     <div class="form-grid">
-      <label>Тип<select id="f-kind"><option>Аниме</option><option>Дунхуа</option><option>Мультсериал</option><option>Фильм</option><option>Сериал</option><option>Мультфильм</option><option>Другое</option></select></label>
-      <label>Статус<select id="f-status"><option>Смотрю</option><option>Просмотрено</option><option>Новые серии</option><option>На потом</option><option>Жду перевод</option><option>Жду следующий сезон</option><option>Брошено</option></select></label>
+      <label>Тип<select id="f-kind"><option value="Аниме">Аніме</option><option value="Дунхуа">Дунхуа</option><option value="Мультсериал">Мультсеріал</option><option value="Фильм">Фільм</option><option value="Сериал">Серіал</option><option value="Мультфильм">Мультфільм</option><option value="Другое">Інше</option></select></label>
+      <label>Статус<select id="f-status"><option value="Смотрю">Дивлюся</option><option value="Новые серии">Нові серії</option><option value="Просмотрено">Переглянуто</option><option value="Жду перевод">Очікую нові серії · переклад</option><option value="Жду следующий сезон">Очікую нові серії · сезон</option><option value="На потом">На потім</option><option value="Не зацікавило">Не зацікавило</option><option value="Брошено">Брошено (старий статус)</option></select></label>
       <label>Сезон<input id="f-season" placeholder="1 сезон"></label>
-      <label>Текущая серия<input id="f-episode" placeholder="5 серия"></label>
-      <label>Всего серий<input id="f-total" placeholder="12"></label>
-      <label>Озвучка / перевод<input id="f-dubbing" placeholder="Если известно"></label>
+      <label>Поточна серія<input id="f-episode" placeholder="5 серия"></label>
+      <label>Усього серій<input id="f-total" placeholder="12"></label>
+      <label>Озвучення / переклад<input id="f-dubbing" placeholder="Если известно"></label>
     </div>
-    <div class="form-full"><label for="f-url">Ссылка на страницу</label><input id="f-url" placeholder="https://…"></div><div class="form-full"><label for="f-sourceSite">Источник / сайт</label><input id="f-sourceSite" placeholder="Например, другой сайт"></div>
-    <div class="form-full"><label for="f-poster">Ссылка на постер</label><input id="f-poster" placeholder="https://…"></div>
-    <div class="form-full"><label for="f-note">Заметка</label><textarea id="f-note" rows="2" placeholder="Твои заметки"></textarea></div>
-    <p class="hint">Изменения сохраняются в отдельной библиотеке Google Edition. Записи HDRezka можно редактировать, но удаление доступно только для ручных записей.</p>
-    <div class="modal-actions"><button class="secondary" id="entry-cancel">Отмена</button><button class="primary" id="entry-save">Сохранить</button></div>
+    <div class="form-full"><label for="f-url">Посилання на сторінку</label><input id="f-url" placeholder="https://…"></div><div class="form-full"><label for="f-sourceSite">Джерело / сайт</label><input id="f-sourceSite" placeholder="Например, другой сайт"></div>
+    <div class="form-full"><label for="f-poster">Посилання на постер</label><input id="f-poster" placeholder="https://…"></div>
+    <div class="form-full"><label for="f-note">Нотатка</label><textarea id="f-note" rows="2" placeholder="Твої нотатки"></textarea></div>
+    <p class="hint">Зміни зберігаються в основній бібліотеці Google Drive. Записи HDRezka можна редагувати, але видаляти можна лише записи, додані вручну.</p>
+    <div class="modal-actions"><button class="secondary" id="entry-cancel">Скасувати</button><button class="primary" id="entry-save">Зберегти</button></div>
   </section>
 </div>
 
 <div id="import-modal" class="modal-bg hidden">
   <section class="modal">
-    <div class="modal-head"><div><div class="eyebrow">БЕЗОПАСНЫЙ ИМПОРТ</div><h2>Импорт сохранённой страницы HDRezka</h2></div><button class="close" id="import-close">×</button></div>
-    <p class="muted">Выбери HTML-файл, сохранённый в браузере после открытия своей библиотеки HDRezka. Прямой запрос с Apps Script не используется: сайт выдаёт защитную страницу.</p>
+    <div class="modal-head"><div><div class="eyebrow">БЕЗПЕЧНИЙ ІМПОРТ</div><h2>Імпорт збереженої сторінки HDRezka</h2></div><button class="close" id="import-close">×</button></div>
+    <p class="muted">Вибери HTML-файл, збережений у браузері після відкриття своєї бібліотеки HDRezka. Прямий запит з Apps Script не використовується: сайт повертає захисну сторінку.</p>
     <div class="form-full"><label for="html-file">HTML-файл</label><input type="file" id="html-file" accept=".html,.htm,text/html"></div>
-    <div id="import-message" class="hint">После анализа появится предварительный просмотр. До подтверждения данные на Google Drive не меняются.</div>
+    <div id="import-message" class="hint">Після аналізу з’явиться попередній перегляд. До підтвердження дані Google Drive не змінюються.</div>
     <div id="preview" class="import-preview hidden"></div>
-    <div class="modal-actions"><button class="secondary" id="import-cancel">Закрыть</button><button class="primary" id="import-commit" disabled>Подтвердить импорт</button></div>
+    <div class="modal-actions"><button class="secondary" id="import-cancel">Закрыть</button><button class="primary" id="import-commit" disabled>Підтвердити імпорт</button></div>
   </section>
 </div>
 
@@ -140,86 +153,92 @@
   const esc=value=>String(value==null?"":value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const call=(name,...args)=>new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(new Error(e.message||String(e))))[name](...args));
   function rezkaDateTimestamp(value){if(!value)return null;const normalized=String(value).trim().toLowerCase();const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Warsaw",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const current=Object.fromEntries(parts.map(p=>[p.type,p.value]));const base=new Date(Number(current.year),Number(current.month)-1,Number(current.day));if(/^(сегодня|сьогодні|today)$/.test(normalized))return base.getTime();if(/^(вчера|вчора|yesterday)$/.test(normalized))return base.getTime()-86400000;const m=normalized.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);if(m)return new Date(Number(m[3]),Number(m[2])-1,Number(m[1])).getTime();const parsed=Date.parse(value);return Number.isNaN(parsed)?null:parsed;}
-  function statusClass(s){return s==="Смотрю"?"watching":s==="Новые серии"?"update":""}
+  function statusClass(s){return s==="Смотрю"?"watching":s==="Новые серии"?"update":s==="Просмотрено"?"done":s==="На потом"?"later":s==="Не зацікавило"?"nointerest":String(s||"").startsWith("Жду")?"waiting":""}
+  function statusLabel(s){const labels={"Смотрю":"Дивлюся","Новые серии":"Нові серії","Просмотрено":"Переглянуто","На потом":"На потім","Жду перевод":"Очікую нові серії","Жду следующий сезон":"Очікую нові серії","Не зацікавило":"Не зацікавило","Брошено":"Брошено","Без статуса":"Без статусу"};return labels[s]||s||"Без статусу";}
+  function kindLabel(k){const labels={"Аниме":"Аніме","Дунхуа":"Дунхуа","Фильм":"Фільм","Фильмы":"Фільми","Сериал":"Серіал","Сериалы":"Серіали","Мультфильм":"Мультфільм","Мультфильмы":"Мультфільми","Мультсериал":"Мультсеріал","Другое":"Інше"};return labels[k]||k||"Інше";}
   function safeWebUrl(value){try{const u=new URL(String(value||""),"https://rezka.ag/");return (u.protocol==="https:"||u.protocol==="http:")?u.href:"";}catch(e){return "";}}
-  function setStatus(message,kind){$("save-status").textContent=message;$("drive-dot").className="dot "+(kind||"");}
-  function fmtDate(value){if(!value)return "—";try{return new Date(value).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"});}catch(e){return value;}}
+  function setStatus(message,kind){$("save-status").textContent=message;$("drive-dot").className="dot "+(kind||"");$("drive-status").textContent=kind==="ok"?"Підключено":kind==="bad"?"Помилка":"Перевірка";}
+  function fmtDate(value){if(!value)return "—";try{return new Date(value).toLocaleString("uk-UA",{timeZone:"Europe/Warsaw"});}catch(e){return value;}}
   async function load(){
     if(busy)return;
-    setStatus("Загрузка…");
+    setStatus("Завантаження…");
     try{
       const data=await call("getAppData");
       entries=Array.isArray(data.entries)?data.entries:[];
       updatedAt=data.updatedAt||null;
-      $("connection-text").textContent="Библиотека загружена · "+entries.length+" записей";
+      $("connection-text").textContent="Бібліотеку завантажено · "+entries.length+" тайтлів";
       $("updated-at").textContent="Последнее обновление: "+fmtDate(updatedAt);
-      setStatus("Подключено","ok");
+      setStatus("Підключено","ok");
       render();
     }catch(e){
       $("connection-text").textContent=e.message;
-      setStatus("Ошибка чтения","bad");
-      $("cards").innerHTML='<div class="empty">Не удалось загрузить библиотеку. Данные не изменены.<br>'+esc(e.message)+'</div>';
+      setStatus("Помилка читання","bad");
+      $("cards").innerHTML='<div class="empty">Не вдалося завантажити бібліотеку. Дані не змінено.<br>'+esc(e.message)+'</div>';
     }
   }
   async function save(next,action){
-    if(busy)throw new Error("Подожди завершения текущей операции.");
-    busy=true;setStatus("Сохранение…");
+    if(busy)throw new Error("Дочекайся завершення поточної операції.");
+    busy=true;setStatus("Збереження…");
     try{
       const result=await call("saveEntries",next,updatedAt,action||"ui_save");
-      entries=next;updatedAt=result.updatedAt;setStatus("Сохранено","ok");
+      entries=next;updatedAt=result.updatedAt;setStatus("Збережено","ok");
       $("updated-at").textContent="Последнее обновление: "+fmtDate(updatedAt);
       render();return result;
-    }catch(e){setStatus("Ошибка сохранения","bad");throw e;}
+    }catch(e){setStatus("Помилка збереження","bad");throw e;}
     finally{busy=false;}
   }
   function counts(){
+    const waitingStatuses=["Жду перевод","Жду следующий сезон","Очікую нові серії"];
+    const updates=entries.filter(x=>x.status==="Новые серии"||!!x.availableUpdate).length;
     $("stat-watching").textContent=entries.filter(x=>x.status==="Смотрю").length;
     $("stat-done").textContent=entries.filter(x=>x.status==="Просмотрено").length;
-    $("stat-waiting").textContent=entries.filter(x=>(x.status||"").startsWith("Жду")).length;
-    $("stat-updates").textContent=entries.filter(x=>x.status==="Новые серии"||x.availableUpdate).length;
-    $("stat-dropped").textContent=entries.filter(x=>x.status==="Брошено").length;
-    $("stat-manual").textContent=entries.filter(x=>x.source==="Вручную").length;
-    $("stat-rezka").textContent=entries.filter(x=>x.source==="HDRezka").length;
+    $("stat-waiting").textContent=entries.filter(x=>waitingStatuses.includes(x.status)).length;
+    $("stat-updates").textContent=updates;
+    $("stat-later").textContent=entries.filter(x=>x.status==="На потом").length;
+    $("stat-not-interested").textContent=entries.filter(x=>x.status==="Не зацікавило").length;
     $("stat-total").textContent=entries.length;
-    const sc={},kc={};entries.forEach(x=>{const s=x.status||"Без статуса",k=x.kind||"Другое";sc[s]=(sc[s]||0)+1;kc[k]=(kc[k]||0)+1;});
-    $("stats-status").innerHTML=Object.keys(sc).sort().map(k=>"<div>"+esc(k)+": <strong>"+sc[k]+"</strong></div>").join("")||"Нет записей";
-    $("stats-kind").innerHTML=Object.keys(kc).sort().map(k=>"<div>"+esc(k)+": <strong>"+kc[k]+"</strong></div>").join("")||"Нет записей";
+    $("updates-count").textContent=updates;
+    const sc={},kc={};entries.forEach(x=>{const s=statusLabel(x.status),k=kindLabel(x.kind);sc[s]=(sc[s]||0)+1;kc[k]=(kc[k]||0)+1;});
+    $("stats-status").innerHTML=Object.keys(sc).sort().map(k=>'<div class="stats-line"><span>'+esc(k)+'</span><strong>'+sc[k]+'</strong></div>').join("")||"Записів немає";
+    $("stats-kind").innerHTML=Object.keys(kc).sort().map(k=>'<div class="stats-line"><span>'+esc(k)+'</span><strong>'+kc[k]+'</strong></div>').join("")||"Записів немає";
     $("nav-all").textContent=entries.length;
   }
   function render(){
     counts();
     const q=$("search").value.trim().toLowerCase(), kind=$("kind-filter").value, source=$("source-filter").value, sort=$("sort-mode").value;
     let list=entries.filter(x=>{
-      const matchStatus=active==="Все"||(active==="Новые серии"?(x.status==="Новые серии"||!!x.availableUpdate):x.status===active);
+      const matchStatus=active==="Все"||(active==="Очікую нові серії"?["Жду перевод","Жду следующий сезон","Очікую нові серії"].includes(x.status):active==="Новые серии"?(x.status==="Новые серии"||!!x.availableUpdate):x.status===active);
       const matchText=(String(x.title||"")+" "+String(x.original||"")).toLowerCase().includes(q);
       const matchKind=kind==="Все типы"||(kind==="Аниме"?["Аниме","Дунхуа"].includes(x.kind):kind==="Фильмы"?x.kind==="Фильм":kind==="Сериалы"?["Сериал","Мультсериал"].includes(x.kind):["Мультфильм","Мультсериал"].includes(x.kind));
       const matchSource=source==="Все источники"||(source==="HDRezka"&&x.source==="HDRezka")||(source==="Вручную"&&x.source==="Вручную"&&!x.sourceSite)||(source==="Другие сайты"&&x.source==="Вручную"&&x.sourceSite);
       return matchStatus&&matchText&&matchKind&&matchSource;
     });
-    if(sort==="title")list.sort((a,b)=>String(a.title).localeCompare(String(b.title),"ru"));
+    if(sort==="title")list.sort((a,b)=>String(a.title).localeCompare(String(b.title),"uk"));
     else list.sort((a,b)=>{const ar=a.source==="HDRezka",br=b.source==="HDRezka";if(ar!==br)return ar?-1:1;if(ar&&br){const ad=rezkaDateTimestamp(a.date),bd=rezkaDateTimestamp(b.date);if(ad!==null&&bd!==null&&ad!==bd)return bd-ad;if(ad!==null&&bd===null)return -1;if(ad===null&&bd!==null)return 1;const ao=typeof a.rezkaOrder==="number"?a.rezkaOrder:Number.MAX_SAFE_INTEGER;const bo=typeof b.rezkaOrder==="number"?b.rezkaOrder:Number.MAX_SAFE_INTEGER;if(ao!==bo)return ao-bo;}return entries.indexOf(a)-entries.indexOf(b);});
-    $("list-title").textContent=active==="Все"?"Все записи":active;
-    $("list-count").textContent=list.length+" записей";
-    $("cards").innerHTML=list.length?list.map(cardHtml).join(""):'<div class="empty">Ничего не найдено. Измени фильтр или добавь первую запись.</div>';
+    $("list-title").textContent=active==="Все"?"Бібліотека":statusLabel(active);
+    $("list-count").textContent=list.length+" тайтлів";
+    $("cards").innerHTML=list.length?'<table class="library-table"><thead><tr><th>Назва</th><th>Тип</th><th>Статус</th><th>Сезон / Серія</th><th>Оновлення</th><th></th></tr></thead><tbody>'+list.map(cardHtml).join("")+'</tbody></table>':'<div class="empty">Записів немає. Зміни фільтр або додай перший тайтл.</div>';
     $("cards").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openEdit(b.dataset.edit)));
     $("cards").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>removeEntry(b.dataset.delete)));
   }
   function cardHtml(x){
     const posterUrl=safeWebUrl(x.poster);
-    const linkUrl=safeWebUrl(x.url);
     const poster=posterUrl?'<img class="poster" loading="lazy" src="'+esc(posterUrl)+'" alt="">':'<div class="poster">✦</div>';
-    const link=linkUrl?'<a class="link" href="'+esc(linkUrl)+'" target="_blank" rel="noopener">Открыть ↗</a>':'';
-    const deleteButton=x.source==="Вручную"?'<button class="danger" data-delete="'+esc(x.id)+'">Удалить</button>':'';
-    return '<article class="card">'+poster+'<div class="info"><div class="meta"><span class="tag">'+esc(x.kind||"Другое")+'</span><span class="tag source">'+(x.source==="HDRezka"?"HDRezka":("Вручную"+(x.sourceSite?" · "+esc(x.sourceSite):"")))+'</span></div><h3>'+esc(x.title)+'</h3>'+(x.original?'<p class="original">'+esc(x.original)+'</p>':'')+'<div class="details"><span class="pill '+statusClass(x.status)+'">'+esc(x.status||"На потом")+'</span>'+(x.season?'<span>'+esc(x.season+(x.episode?" · "+x.episode:""))+'</span>':'')+(x.totalEpisodes?'<span>из '+esc(x.totalEpisodes)+' серий</span>':'')+(x.dubbing?'<span>🎧 '+esc(x.dubbing)+'</span>':'')+(x.availableUpdate?'<span>'+esc(x.availableUpdate)+'</span>':'')+'</div><div class="actions">'+link+'<button class="secondary" data-edit="'+esc(x.id)+'">Редактировать</button>'+deleteButton+'</div>'+(x.note?'<small class="note">'+esc(x.note)+'</small>':'')+'</div></article>';
+    const source=x.source==="HDRezka"?"HDRezka":("Вручну"+(x.sourceSite?" · "+x.sourceSite:""));
+    const season=[x.season,x.episode].filter(Boolean).join(" · ")||"—";
+    const update=x.availableUpdate?'<span class="update-text">'+esc(x.availableUpdate)+'</span>':"—";
+    const deleteButton=x.source==="Вручну"?'<button class="danger" data-delete="'+esc(x.id)+'" title="Видалити">×</button>':"";
+    return '<tr><td><div class="title-cell">'+poster+'<div><strong>'+esc(x.title)+'</strong><small>'+esc(source)+(x.date?" · "+esc(x.date):"")+'</small></div></div></td><td><span class="tag '+(["Фильм","Сериал","Мультфильм"].includes(x.kind)?"film":"")+'">'+esc(kindLabel(x.kind))+'</span></td><td><span class="pill '+statusClass(x.status)+'">'+esc(statusLabel(x.status))+'</span></td><td>'+esc(season)+'</td><td>'+update+'</td><td><div class="row-actions"><button class="secondary" data-edit="'+esc(x.id)+'" title="Редагувати">✎</button>'+deleteButton+'</div></td></tr>';
   }
   function openModal(id){$("entry-modal").classList.remove("hidden");editingId=id||null;const x=id?entries.find(e=>String(e.id)===String(id)):null;
     $("modal-title").textContent=x?"Редактировать тайтл":"Добавить тайтл";$("modal-eyebrow").textContent=x?"РЕДАКТИРОВАНИЕ":"НОВАЯ ЗАПИСЬ";
     const map={title:"title",original:"original",kind:"kind",status:"status",season:"season",episode:"episode",total:"totalEpisodes",dubbing:"dubbing",url:"url",sourceSite:"sourceSite",poster:"poster",note:"note"};
     Object.keys(map).forEach(k=>$( "f-"+k).value=x?(x[map[k]]||""):(k==="kind"?"Аниме":k==="status"?"Смотрю":""));
   }
+  function openEdit(id){openModal(id);}
   function closeEntry(){$("entry-modal").classList.add("hidden");editingId=null;}
   async function saveEntry(){
-    const title=$("f-title").value.trim();if(!title){alert("Введи название.");return;}
+    const title=$("f-title").value.trim();if(!title){alert("Введи назву.");return;}
     const fields={title,original:$("f-original").value.trim(),kind:$("f-kind").value,status:$("f-status").value,sourceSite:$("f-sourceSite").value.trim(),season:$("f-season").value.trim(),episode:$("f-episode").value.trim(),totalEpisodes:$("f-total").value.trim(),dubbing:$("f-dubbing").value.trim(),url:$("f-url").value.trim(),poster:$("f-poster").value.trim(),note:$("f-note").value.trim()};
     try{
       let next;
@@ -230,13 +249,13 @@
   }
   async function removeEntry(id){
     const x=entries.find(e=>String(e.id)===String(id));if(!x||x.source!=="Вручную")return;
-    if(!confirm("Удалить запись «"+x.title+"»?"))return;
+    if(!confirm("Видалити запис «"+x.title+"»?"))return;
     try{await save(entries.filter(e=>String(e.id)!==String(id)),"delete_manual_entry");}catch(e){alert(e.message);}
   }
 
 
-  async function analyzeInitialLibrary(file){pendingLibraryJson=null;$("initial-import-commit").disabled=true;$("initial-import-preview").classList.add("hidden");if(!file){$("initial-import-message").textContent="Выбери файл library.json.";return;}$("initial-import-message").textContent="Проверяю JSON и записи…";try{const payload=JSON.parse(await file.text());if(!payload||!Array.isArray(payload.entries)||!payload.entries.length)throw new Error("Файл должен содержать непустой массив entries.");const p=await call("previewLibraryJsonImport",payload);pendingLibraryJson=payload;const statuses=Object.entries(p.statusCounts).map(([k,v])=>esc(k)+": "+v).join("<br>");$("initial-import-preview").innerHTML="<strong>Предварительный результат</strong><p>Записей: "+p.incomingTotal+"<br>HDRezka: "+p.rezkaCount+"<br>Ручные / другие источники: "+p.manualCount+"<br>Версия: "+esc(p.sourceVersion??"не указана")+"</p><strong>Статусы</strong><p>"+statuses+"</p><small>ID, порядок, заметки и дополнительные поля будут сохранены.</small>";$("initial-import-preview").classList.remove("hidden");$("initial-import-message").textContent="Проверка пройдена. Запись ещё не выполнялась.";$("initial-import-commit").disabled=false;}catch(e){$("initial-import-message").textContent="Перенос остановлен: "+e.message;pendingLibraryJson=null;}}
-  async function commitInitialLibrary(){if(!pendingLibraryJson||busy)return;if(!confirm("Перенести "+pendingLibraryJson.entries.length+" записей в пустую Google Edition?"))return;$("initial-import-commit").disabled=true;$("initial-import-message").textContent="Переношу библиотеку…";try{const r=await call("commitLibraryJsonImport",pendingLibraryJson,updatedAt);pendingLibraryJson=null;$("initial-import-message").textContent="Перенос завершён: "+r.total+" записей. Контрольное чтение подтверждено.";$("initial-import-preview").classList.add("hidden");await load();}catch(e){$("initial-import-message").textContent="Перенос остановлен: "+e.message;}finally{$("initial-import-commit").disabled=!pendingLibraryJson;}}
+  async function analyzeInitialLibrary(file){pendingLibraryJson=null;$("initial-import-commit").disabled=true;$("initial-import-preview").classList.add("hidden");if(!file){$("initial-import-message").textContent="Вибери файл library.json.";return;}$("initial-import-message").textContent="Проверяю JSON и записи…";try{const payload=JSON.parse(await file.text());if(!payload||!Array.isArray(payload.entries)||!payload.entries.length)throw new Error("Файл должен содержать непустой массив entries.");const p=await call("previewLibraryJsonImport",payload);pendingLibraryJson=payload;const statuses=Object.entries(p.statusCounts).map(([k,v])=>esc(k)+": "+v).join("<br>");$("initial-import-preview").innerHTML="<strong>Предварительный результат</strong><p>Записей: "+p.incomingTotal+"<br>HDRezka: "+p.rezkaCount+"<br>Ручные / другие источники: "+p.manualCount+"<br>Версия: "+esc(p.sourceVersion??"не указана")+"</p><strong>Статусы</strong><p>"+statuses+"</p><small>ID, порядок, заметки и дополнительные поля будут сохранены.</small>";$("initial-import-preview").classList.remove("hidden");$("initial-import-message").textContent="Проверка пройдена. Запись ещё не выполнялась.";$("initial-import-commit").disabled=false;}catch(e){$("initial-import-message").textContent="Перенос остановлен: "+e.message;pendingLibraryJson=null;}}
+  async function commitInitialLibrary(){if(!pendingLibraryJson||busy)return;if(!confirm("Перенести "+pendingLibraryJson.entries.length+" записів у порожню основну бібліотеку?"))return;$("initial-import-commit").disabled=true;$("initial-import-message").textContent="Переношу библиотеку…";try{const r=await call("commitLibraryJsonImport",pendingLibraryJson,updatedAt);pendingLibraryJson=null;$("initial-import-message").textContent="Перенос завершён: "+r.total+" записей. Контрольное чтение подтверждено.";$("initial-import-preview").classList.add("hidden");await load();}catch(e){$("initial-import-message").textContent="Перенос остановлен: "+e.message;}finally{$("initial-import-commit").disabled=!pendingLibraryJson;}}
 
   async function loadHistory(){
     $("history-list").textContent="Загружаю историю…";
@@ -251,9 +270,9 @@
     }catch(e){$("history-list").textContent="Ошибка загрузки истории: "+e.message;$("backup-list").textContent="Ошибка загрузки копий: "+e.message;}
   }
   async function restoreSelected(id){
-    if(!confirm("Восстановить выбранную копию? Текущее состояние сначала будет сохранено в новую резервную копию."))return;
-    try{const result=await call("restoreBackup",id,updatedAt);alert("Восстановлено записей: "+result.total);$("history-panel").classList.add("hidden");await load();}
-    catch(e){alert("Восстановление отменено: "+e.message);}
+    if(!confirm("Відновити вибрану копію? Поточний стан спочатку буде збережено в нову резервну копію."))return;
+    try{const result=await call("restoreBackup",id,updatedAt);alert("Відновлено записів: "+result.total);$("history-panel").classList.add("hidden");await load();}
+    catch(e){alert("Відновлення скасовано: "+e.message);}
   }
 
   function parseSavedHtml(html){
@@ -341,7 +360,7 @@
   $("initial-import-close").onclick=$("initial-import-cancel").onclick=()=>$("initial-import-modal").classList.add("hidden");
   $("library-json-file").addEventListener("change",e=>analyzeInitialLibrary(e.target.files[0]));$("initial-import-commit").onclick=commitInitialLibrary;
   $("add-open").onclick=$("add-open-2").onclick=()=>openModal(null);
-  $("history-open").onclick=()=>{$("history-panel").classList.toggle("hidden");if(!$ ("history-panel").classList.contains("hidden"))loadHistory();};
+  $("history-open").onclick=()=>{$("history-panel").classList.toggle("hidden");if(!$("history-panel").classList.contains("hidden"))loadHistory();};
   $("history-refresh").onclick=$("backup-refresh").onclick=loadHistory;
   $("entry-close").onclick=$("entry-cancel").onclick=closeEntry;$("entry-save").onclick=saveEntry;
   $("import-open").onclick=()=>{$("import-modal").classList.remove("hidden");$("html-file").value="";$("import-message").textContent="Выбери HTML-файл.";pendingImport=null;$("import-commit").disabled=true;$("preview").classList.add("hidden");};
