@@ -19,7 +19,9 @@ PR #51 открыт и не слит в main. Он является визуал
 - `app/page.tsx` — React/Next.js эталон страницы, структура, названия классов, состояния, иконки SVG и видимые подписи.
 - `app/globals.css` — точные стили, сетки, размеры, фоновые слои, desktop/mobile media queries.
 - `components/SyncManager.tsx` — эталон иконок и кнопок Настройки / История / Синхронизировать.
-- `assets/*.webp.base64` — точные бинарные иллюстрации в Base64.
+- `assets/*.webp` — две оригинальные WEBP-иллюстрации; также сохранены Base64-копии.
+- `assets/approved-ui-target-reference-480px.webp` — компактная копия утверждённого скриншота целевого интерфейса. Оригинал высокого разрешения остаётся в ChatGPT Library под именем `HDREZKA_TRACKER_APPROVED_UI_TARGET_2026-12-05.webp`.
+- `reference/APPROVED_UI_TARGET_SPEC_2026-12-05.md` — полная спецификация решений пользователя.
 - `docs/HDREZKA_TRACKER_UI_HANDOFF_2026-12-05.md` — исходная инструкция из PR #51.
 
 ### `reference/google-current/` — текущая Google Edition на момент упаковки
