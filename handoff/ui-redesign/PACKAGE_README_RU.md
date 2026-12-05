@@ -9,7 +9,8 @@
 - `DESIGN_SPEC_RU.md` — визуальная спецификация.
 - `MIGRATION_CHECKLIST_RU.md` — чек-лист безопасного переноса.
 - `RESTORE_ASSETS.py` — восстановление WEBP из base64.
-- `reference/approved-ui-pr51/` — точные исходники утверждённого React UI, CSS, SyncManager, исходный handoff и две оригинальные artwork-иллюстрации.
+- `reference/approved-ui-pr51/` — точные исходники утверждённого React UI, CSS, SyncManager, исходный handoff, две оригинальные artwork-иллюстрации и компактная копия утверждённого скриншота.
+- `reference/APPROVED_UI_TARGET_SPEC_2026-12-05.md` — решения пользователя по визуальному виду и поведению интерфейса.
 - `reference/google-current/` — снимок текущего Google Edition source и документации на момент упаковки.
 
 ## Версии и источники
