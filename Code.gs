@@ -203,8 +203,7 @@ function saveEntries(entries, expectedUpdatedAt, action) {
     logEvent_(runId, "drive_write", "info", "Новая версия библиотеки записана.");
 
     const verified = parseLibraryText_(ctx.file.getBlob().getDataAsString("UTF-8"));
-    if (verified.entries.length !== entries.length ||
-        JSON.stringify(verified.entries) !== JSON.stringify(entries)) {
+    if (JSON.stringify(verified) !== JSON.stringify(next)) {
       throw new Error("READBACK_MISMATCH: контрольное чтение не совпало. Не повторяй запись автоматически.");
     }
 
@@ -251,7 +250,7 @@ function commitLibraryJsonImport(payload, expectedUpdatedAt) {
     ctx.file.setContent(JSON.stringify(next, null, 2));
     logEvent_(runId, "drive_write", "info", "Первоначальная библиотека записана.");
     const verified = parseLibraryText_(ctx.file.getBlob().getDataAsString("UTF-8"));
-    if (JSON.stringify(verified.entries) !== JSON.stringify(incoming.entries)) throw new Error("READBACK_MISMATCH: первоначальный импорт не прошёл контрольное чтение.");
+    if (JSON.stringify(verified) !== JSON.stringify(next)) throw new Error("READBACK_MISMATCH: первоначальный импорт не прошёл контрольное чтение.");
     logEvent_(runId, "read_back", "info", "Первоначальный импорт подтверждён.");
     logRun_(runId, started, "success", "initial_library_import", incoming.entries.length, 0, verified.entries.length, "Initial library imported; read-back verified.");
     return { ok: true, total: verified.entries.length, updatedAt: verified.updatedAt };
@@ -321,7 +320,7 @@ function commitHtmlImport(records) {
     logEvent_(runId, "drive_write", "info", "Результат HTML-импорта записан.");
     const verified = parseLibraryText_(ctx.file.getBlob().getDataAsString("UTF-8"));
     validateEntries_(verified.entries);
-    if (JSON.stringify(verified.entries) !== JSON.stringify(merged.entries)) {
+    if (JSON.stringify(verified) !== JSON.stringify(next)) {
       throw new Error("READBACK_MISMATCH: результат импорта не прошёл контрольное чтение.");
     }
 
@@ -409,7 +408,7 @@ function restoreBackup(backupFileId, expectedUpdatedAt) {
     ctx.file.setContent(JSON.stringify(next, null, 2));
     logEvent_(runId, "drive_write", "info", "Резервная копия записана как текущее состояние.");
     const verified = parseLibraryText_(ctx.file.getBlob().getDataAsString("UTF-8"));
-    if (JSON.stringify(verified.entries) !== JSON.stringify(restored.entries)) {
+    if (JSON.stringify(verified) !== JSON.stringify(next)) {
       throw new Error("READBACK_MISMATCH: восстановление не прошло контрольное чтение.");
     }
     logEvent_(runId, "read_back", "info", "Восстановление подтверждено контрольным чтением.");
