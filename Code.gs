@@ -147,7 +147,7 @@ function inspectGoogleEditionResources() {
       report.backupFolder.exists = true;
       report.backupFolder.belongsToRoot = Boolean(root && folderIsChildOf_(backup, rootId));
       const files = backup.getFiles();
-      while (files.hasNext()) if (/\\.json$/i.test(files.next().getName())) report.backupFolder.jsonCount++;
+      while (files.hasNext()) if (/\.json$/i.test(files.next().getName())) report.backupFolder.jsonCount++;
     } catch (err) {
       report.backupFolder.error = safeMessage_(err);
     }
