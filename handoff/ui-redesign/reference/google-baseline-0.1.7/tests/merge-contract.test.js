@@ -1,0 +1,60 @@
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const assert = require('assert');
+
+let source = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8');
+source += '\n;globalThis.__test={validateEntries_,validateImportRecords_,mergeEntries_,parseLibraryText_};';
+const context = { Map, Set, Date, JSON, Object, String, Number, Array, Math };
+vm.createContext(context);
+vm.runInContext(source, context);
+const { validateEntries_, validateImportRecords_, mergeEntries_, parseLibraryText_ } = context.__test;
+
+const current = [
+  { id: 1, title: 'Manual title', source: 'Вручную', status: 'Смотрю' },
+  { id: 22, rezkaId: '22', title: 'Old title', source: 'HDRezka', status: 'Просмотрено', note: 'my note', rating: 9, customField: 'keep', episode: '3' }
+];
+const imported = [{ id: 'rezka-22', rezkaId: '22', title: 'New title', source: 'HDRezka', episode: '4', status: 'На потом', note: 'parser note' }];
+const merged = mergeEntries_(current, imported);
+assert.strictEqual(merged.entries.length, 2);
+assert.strictEqual(merged.entries[0].title, 'Manual title');
+assert.strictEqual(merged.entries[1].title, 'New title');
+assert.strictEqual(merged.entries[1].status, 'Просмотрено');
+assert.strictEqual(merged.entries[1].note, 'my note');
+assert.strictEqual(merged.entries[1].rating, 9);
+assert.strictEqual(merged.entries[1].customField, 'keep');
+assert.strictEqual(merged.entries[1].episode, '4');
+assert.strictEqual(merged.stats.updated, 1);
+assert.throws(() => validateImportRecords_([{ title: 'A', rezkaId: '1' }, { title: 'B', rezkaId: '1' }]), /Повторяющийся ID/);
+assert.throws(() => validateEntries_([{ id: 1, title: 'A' }, { id: 1, title: 'B' }]), /Повторяется ID/);
+const parsed = parseLibraryText_(JSON.stringify({ version: 1, updatedAt: '2026-01-01', customMeta: 'preserve', entries: [] }));
+assert.strictEqual(parsed.version, 1);
+assert.strictEqual(parsed.customMeta, 'preserve');
+assert.strictEqual(parsed.schemaVersion, undefined);
+
+const orderedCurrent = [
+  { id: 1, title: 'First', source: 'HDRezka', rezkaId: '1', rezkaOrder: 20 },
+  { id: 'manual-1', title: 'Manual middle', source: 'Вручную' },
+  { id: 2, title: 'Second', source: 'HDRezka', rezkaId: '2', rezkaOrder: 10 }
+];
+const orderedMerge = mergeEntries_(orderedCurrent, [
+  { id: '1', rezkaId: '1', title: 'First updated', source: 'HDRezka' },
+  { id: '3', rezkaId: '3', title: 'New third', source: 'HDRezka', rezkaOrder: 1 }
+]);
+assert.deepStrictEqual(orderedMerge.entries.map(e => e.id), [1, 'manual-1', 2, '3']);
+assert.strictEqual(orderedMerge.entries[0].title, 'First updated');
+assert.strictEqual(orderedMerge.entries[1].title, 'Manual middle');
+
+const actualPath = path.join(__dirname, '..', 'library.json');
+if (fs.existsSync(actualPath)) {
+  const actual = JSON.parse(fs.readFileSync(actualPath, 'utf8'));
+  validateEntries_(actual.entries);
+  const actualMerged = mergeEntries_(actual.entries, [
+    { id: 'new-test-id', rezkaId: 'new-test-id', title: 'Test import', source: 'HDRezka' }
+  ]);
+  assert.strictEqual(actualMerged.entries.length, actual.entries.length + 1);
+  assert.deepStrictEqual(actualMerged.entries.slice(0, actual.entries.length).map(e => e.id), actual.entries.map(e => e.id));
+  assert.strictEqual(actualMerged.entries[0].source, 'Вручную');
+  assert.strictEqual(actualMerged.stats.added, 1);
+}
+console.log('Merge contract checks passed.');
