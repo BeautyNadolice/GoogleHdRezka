@@ -25,7 +25,7 @@ This repository is the source of the Google Edition. It is not a second applicat
 
 ## Critical safety rule before setup or import
 
-**Do not run `setupGoogleEdition()` blindly.** It can create Drive folders, a backup folder, a spreadsheet, and an empty `library.json` when properties/resources are missing. First run the new read-only `inspectGoogleEditionResources()` from the editor of the already designated main Apps Script project and review its result. The inspector does not write or create anything and does not return Drive IDs.
+**Do not run `setupGoogleEdition()` blindly.** It can create Drive folders, a backup folder, a spreadsheet, and an empty `library.json` when properties/resources are missing. First run the new read-only `inspectGoogleEditionResources()` from the editor of the already designated main Apps Script project and review its result. The inspector is standalone: it can be copied by itself into the existing main Apps Script editor before the rest of the source is synchronized. It does not write or create anything and does not return Drive IDs.
 
 If any Script Property is absent, a folder is missing, multiple `library.json` files exist, the JSON is invalid, or the backup folder is outside the root folder, stop. Do not initialize, import, or repair resources until the existing state is understood.
 
