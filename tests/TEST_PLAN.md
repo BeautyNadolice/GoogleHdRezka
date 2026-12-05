@@ -14,6 +14,7 @@ This plan applies to the single designated main Apps Script project and its one 
 - [x] Full-document read-back comparisons are used after save/import/restore writes.
 - [x] UI displays legacy waiting statuses under one Ukrainian label without changing stored values.
 - [x] Edit controls call a defined `openEdit()` handler.
+- [x] `tests/ui-contract.test.js` is present and its source syntax compiles; its assertions cover DOM references, status mapping, artwork references and the edit handler.
 - [ ] Run the repository's complete Node test files in a local checkout and record the exact output.
 
 ## 2. Read-only inspection of the existing main Google project
