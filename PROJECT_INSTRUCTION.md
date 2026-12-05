@@ -18,7 +18,7 @@
 
 1. Confirm that the Apps Script editor is open on the already designated main project.
 2. Read the current source and manifest; compare them with this repository's `main`.
-3. Run `inspectGoogleEditionResources()` from the Apps Script editor. It is read-only and does not create resources or write to Drive.
+3. Copy only the standalone `inspectGoogleEditionResources()` function into the existing main Apps Script editor and run it. It is read-only, uses only Apps Script built-ins, and does not create resources or write to Drive.
 4. Review the report for the presence of `ROOT_FOLDER_ID`, `BACKUP_FOLDER_ID`, `LOG_SHEET_ID`; root folder; exactly one valid `library.json`; backup folder ownership; and `SYNC_RUNS` / `SYNC_EVENTS` sheets.
 5. If any resource is missing, ambiguous, invalid, or outside the main root, stop and investigate. Do not run `setupGoogleEdition()` and do not create replacement folders/files.
 6. Do not paste IDs or secrets into the report. The inspector is designed to return only presence/metadata, not actual IDs.
