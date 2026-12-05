@@ -14,9 +14,9 @@
   "googleSnapshot": {
     "repository": "BeautyNadolice/GoogleHdRezka",
     "branch": "main",
+    "commit": "bfa490c9ac05f996de3eb4f5c76e5e0247661fce",
     "sourceVersion": "0.1.8-dev",
-    "scope": "source snapshot only; verify live main head before edits",
-    "commit": "bfa490c9ac05f996de3eb4f5c76e5e0247661fce"
+    "purpose": "intermediate source after previous preparation; not a verified live Apps Script deployment and not the final Google UI port"
   },
   "includes": [
     "Approved React/Next.js page reference",
@@ -29,7 +29,8 @@
     "Google Edition README, audit, project instruction, changelog, test plan and tests",
     "Russian start instructions, design specification, migration checklist and new-chat prompt",
     "Original binary WEBP files are included alongside the Base64 text copies",
-    "Approved target screenshot preview copy (480px wide) and full approved UI target specification"
+    "Approved target screenshot preview copy (480px wide) and full approved UI target specification",
+    "Original Google Edition baseline source snapshot 0.1.7-dev and intermediate Google main snapshot 0.1.8-dev, clearly separated"
   ],
   "excludes": [
     "Real library.json",
@@ -67,5 +68,11 @@
     }
   ],
   "packageCommit": "86df99b94459614e6334eccb89b28ea6305dc076",
-  "packageNote": "Download the commit-specific ZIP archive rather than the mutable branch archive."
+  "packageNote": "Download the commit-specific ZIP archive rather than the mutable branch archive.",
+  "googleBaseline": {
+    "repository": "BeautyNadolice/GoogleHdRezka",
+    "commit": "1f32dbfdf342a36e53767bcde5b869b248952e04",
+    "sourceVersion": "0.1.7-dev",
+    "purpose": "original Google source before previous visual-preparation attempt"
+  }
 }
