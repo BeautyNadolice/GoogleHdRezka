@@ -1,0 +1,542 @@
+/**
+ * HDRezka Tracker — Google Edition
+ * Backend for Google Apps Script Web App.
+ * No external services, OAuth secrets, or production Drive IDs are embedded.
+ */
+const APP = Object.freeze({
+  VERSION: "0.1.7-dev",
+  LIBRARY_FILE: "library.json",
+  ROOT_FOLDER_NAME: "HDRezka Tracker Google",
+  BACKUP_FOLDER_NAME: "backups",
+  LOG_SHEET_NAME: "HDRezka Tracker Logs",
+  MAX_ENTRIES: 5000,
+  MAX_IMPORT_RECORDS: 5000,
+  SOURCE: "HDRezka"
+});
+
+const SOURCE_FIELDS = Object.freeze([
+  "title", "original", "kind", "season", "episode", "totalEpisodes",
+  "rezkaId", "url", "poster", "date", "dubbing", "availableUpdate",
+  "rezkaOrder", "source", "sourceSite"
+]);
+
+const USER_FIELDS = Object.freeze([
+  "status", "note", "notes", "rating", "userRating", "userNotes",
+  "watchedAt", "lastViewedAt", "userStatus", "favorite"
+]);
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile("Index")
+    .setTitle("HDRezka Tracker — Google Edition")
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT);
+}
+
+/**
+ * Run manually once from the Apps Script editor.
+ * Creates a dedicated app folder, backup folder, logs sheet and empty library.
+ * It never searches for or modifies an existing unrelated library.
+ */
+function setupGoogleEdition() {
+  const props = PropertiesService.getScriptProperties();
+  let root = getFolderIfExists_(props.getProperty("ROOT_FOLDER_ID"));
+  if (!root) {
+    root = DriveApp.createFolder(APP.ROOT_FOLDER_NAME);
+    props.setProperty("ROOT_FOLDER_ID", root.getId());
+  }
+
+  let backup = getFolderIfExists_(props.getProperty("BACKUP_FOLDER_ID"));
+  if (!backup) {
+    backup = root.createFolder(APP.BACKUP_FOLDER_NAME);
+    props.setProperty("BACKUP_FOLDER_ID", backup.getId());
+  }
+
+  let logId = props.getProperty("LOG_SHEET_ID");
+  let logSheet = getSpreadsheetIfExists_(logId);
+  if (!logSheet) {
+    logSheet = SpreadsheetApp.create(APP.LOG_SHEET_NAME);
+    const runs = logSheet.getSheets()[0];
+    runs.setName("SYNC_RUNS");
+    runs.appendRow(["runId", "startedAt", "finishedAt", "status", "action", "added", "updated", "total", "message"]);
+    const events = logSheet.insertSheet("SYNC_EVENTS");
+    events.appendRow(["eventId", "runId", "at", "level", "stage", "message"]);
+    props.setProperty("LOG_SHEET_ID", logSheet.getId());
+  }
+
+  const file = findLibraryFile_(root);
+  if (!file) {
+    const initial = { version: 1, updatedAt: new Date().toISOString(), entries: [] };
+    root.createFile(APP.LIBRARY_FILE, JSON.stringify(initial, null, 2), MimeType.PLAIN_TEXT);
+  }
+
+  return {
+    ok: true,
+    rootFolderUrl: root.getUrl(),
+    backupFolderUrl: backup.getUrl(),
+    logsUrl: logSheet.getUrl(),
+    message: "Настройка завершена. Проверь ссылки и доступ к папке."
+  };
+}
+
+function getAppInfo() {
+  const configured = Boolean(PropertiesService.getScriptProperties().getProperty("ROOT_FOLDER_ID"));
+  if (!configured) return { version: APP.VERSION, configured: false, libraryName: null, updatedAt: null, total: 0 };
+  const data = readLibrary_();
+  return { version: APP.VERSION, configured: true, libraryName: APP.LIBRARY_FILE,
+    updatedAt: data.updatedAt, total: data.entries.length };
+}
+
+function getAppData() {
+  const data = readLibrary_();
+  return { entries: data.entries, updatedAt: data.updatedAt, version: APP.VERSION };
+}
+
+/**
+ * Replace library with optimistic concurrency protection.
+ * Client must send updatedAt returned by getAppData().
+ */
+function saveEntries(entries, expectedUpdatedAt, action) {
+  validateEntries_(entries);
+  if (entries.length > APP.MAX_ENTRIES) throw new Error("Слишком много записей.");
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error("Библиотека занята другим процессом. Повтори позже.");
+
+  const runId = Utilities.getUuid();
+  const started = new Date();
+  try {
+    const ctx = getContext_();
+    logEvent_(runId, "lock_acquired", "info", "Блокировка библиотеки получена.");
+    const current = parseLibraryText_(ctx.file.getBlob().getDataAsString("UTF-8"));
+    if (!expectedUpdatedAt || current.updatedAt !== expectedUpdatedAt) {
+      throw new Error("LIBRARY_CONFLICT: отсутствует или устарела версия библиотеки. Обнови страницу и повтори изменение.");
+    }
+
+    createBackup_(ctx, current, started);
+    logEvent_(runId, "backup_created", "info", "Резервная копия создана до записи.");
+    const next = Object.assign({}, current, {
+      updatedAt: new Date().toISOString(),
+      entries: entries
+    });
+    ctx.file.setContent(JSON.stringify(next, null, 2));
+    logEvent_(runId, "drive_write", "info", "Новая версия библиотеки записана.");
+
+    const verified = parseLibraryText_(ctx.file.getBlob().getDataAsString("UTF-8"));
+    if (verified.entries.length !== entries.length ||
+        JSON.stringify(verified.entries) !== JSON.stringify(entries)) {
+      throw new Error("READBACK_MISMATCH: контрольное чтение не совпало. Не повторяй запись автоматически.");
+    }
+
+    logEvent_(runId, "read_back", "info", "Контрольное чтение подтвердило запись.");
+    logRun_(runId, started, "success", action || "save", 0, 0, entries.length, "Запись и read-back подтверждены.");
+    return { ok: true, updatedAt: verified.updatedAt, total: entries.length };
+  } catch (err) {
+    logRun_(runId, started, "error", action || "save", 0, 0, entries.length, safeMessage_(err));
+    throw err;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Preview initial migration of an existing library.json; only an empty target is allowed. */
+function previewLibraryJsonImport(payload) {
+  const incoming = parseLibraryText_(typeof payload === "string" ? payload : JSON.stringify(payload));
+  if (incoming.entries.length > APP.MAX_ENTRIES) throw new Error("Слишком много записей в библиотеке.");
+  const current = readLibrary_();
+  if (current.entries.length !== 0) throw new Error("INITIAL_IMPORT_BLOCKED: начальный импорт разрешён только в пустую библиотеку.");
+  return { currentTotal: 0, incomingTotal: incoming.entries.length,
+    sourceVersion: incoming.version == null ? null : incoming.version,
+    statusCounts: countStatuses_(incoming.entries),
+    manualCount: incoming.entries.filter(e => e.source !== APP.SOURCE).length,
+    rezkaCount: incoming.entries.filter(e => e.source === APP.SOURCE).length };
+}
+
+/** One-time import preserving IDs, order, user fields and unknown metadata. */
+function commitLibraryJsonImport(payload, expectedUpdatedAt) {
+  const incoming = parseLibraryText_(typeof payload === "string" ? payload : JSON.stringify(payload));
+  if (incoming.entries.length > APP.MAX_ENTRIES) throw new Error("Слишком много записей в библиотеке.");
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error("Библиотека занята другим процессом. Повтори позже.");
+  const runId = Utilities.getUuid(); const started = new Date();
+  try {
+    const ctx = getContext_();
+    logEvent_(runId, "lock_acquired", "info", "Получена блокировка для первоначального импорта.");
+    const current = parseLibraryText_(ctx.file.getBlob().getDataAsString("UTF-8"));
+    if (!expectedUpdatedAt || current.updatedAt !== expectedUpdatedAt) throw new Error("LIBRARY_CONFLICT: библиотека изменилась после предварительного просмотра.");
+    if (current.entries.length !== 0) throw new Error("INITIAL_IMPORT_BLOCKED: импорт разрешён только в пустую Google Edition.");
+    createBackup_(ctx, current, started);
+    logEvent_(runId, "backup_created", "info", "Пустая библиотека сохранена перед импортом.");
+    const next = Object.assign({}, incoming, { updatedAt: new Date().toISOString() });
+    ctx.file.setContent(JSON.stringify(next, null, 2));
+    logEvent_(runId, "drive_write", "info", "Первоначальная библиотека записана.");
+    const verified = parseLibraryText_(ctx.file.getBlob().getDataAsString("UTF-8"));
+    if (JSON.stringify(verified.entries) !== JSON.stringify(incoming.entries)) throw new Error("READBACK_MISMATCH: первоначальный импорт не прошёл контрольное чтение.");
+    logEvent_(runId, "read_back", "info", "Первоначальный импорт подтверждён.");
+    logRun_(runId, started, "success", "initial_library_import", incoming.entries.length, 0, verified.entries.length, "Initial library imported; read-back verified.");
+    return { ok: true, total: verified.entries.length, updatedAt: verified.updatedAt };
+  } catch (err) {
+    logRun_(runId, started, "error", "initial_library_import", 0, 0, 0, safeMessage_(err)); throw err;
+  } finally { lock.releaseLock(); }
+}
+
+function countStatuses_(entries) {
+  return entries.reduce((counts, entry) => { const key = String(entry.status || "Без статуса"); counts[key] = (counts[key] || 0) + 1; return counts; }, {});
+}
+
+/**
+ * Build a preview only. This function never writes to Drive.
+ */
+function previewHtmlImport(records) {
+  validateImportRecords_(records);
+  const current = readLibrary_().entries;
+  const merged = mergeEntries_(current, records);
+  return {
+    currentTotal: current.length,
+    incoming: records.length,
+    added: merged.stats.added,
+    updated: merged.stats.updated,
+    unchanged: merged.stats.unchanged,
+    duplicateIncoming: merged.stats.duplicateIncoming,
+    resultTotal: merged.entries.length,
+    sample: merged.entries.slice(0, 12).map(function (entry) {
+      return { title: entry.title, status: entry.status || "На потом", source: entry.source };
+    })
+  };
+}
+
+/**
+ * Re-reads current data while holding the lock, re-merges, backs up, writes,
+ * then verifies. User-owned and unknown fields are preserved from old records.
+ */
+function commitHtmlImport(records) {
+  validateImportRecords_(records);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error("Библиотека занята другим процессом. Повтори позже.");
+
+  const runId = Utilities.getUuid();
+  const started = new Date();
+  try {
+    const ctx = getContext_();
+    logEvent_(runId, "lock_acquired", "info", "Блокировка библиотеки получена для HTML-импорта.");
+    const current = parseLibraryText_(ctx.file.getBlob().getDataAsString("UTF-8"));
+    const merged = mergeEntries_(current.entries, records);
+
+    if (!merged.stats.added && !merged.stats.updated) {
+      logRun_(runId, started, "success", "html_import_no_changes", 0, 0, current.entries.length, "Импорт не изменил библиотеку.");
+      return {
+        ok: true, noChanges: true, added: 0, updated: 0,
+        unchanged: merged.stats.unchanged, total: current.entries.length,
+        updatedAt: current.updatedAt
+      };
+    }
+
+    createBackup_(ctx, current, started);
+    logEvent_(runId, "backup_created", "info", "Резервная копия создана перед HTML-импортом.");
+    const next = Object.assign({}, current, {
+      updatedAt: new Date().toISOString(),
+      entries: merged.entries
+    });
+    ctx.file.setContent(JSON.stringify(next, null, 2));
+    logEvent_(runId, "drive_write", "info", "Результат HTML-импорта записан.");
+    const verified = parseLibraryText_(ctx.file.getBlob().getDataAsString("UTF-8"));
+    validateEntries_(verified.entries);
+    if (JSON.stringify(verified.entries) !== JSON.stringify(merged.entries)) {
+      throw new Error("READBACK_MISMATCH: результат импорта не прошёл контрольное чтение.");
+    }
+
+    logEvent_(runId, "read_back", "info", "Контрольное чтение HTML-импорта подтверждено.");
+    logRun_(runId, started, "success", "html_import", merged.stats.added, merged.stats.updated,
+      verified.entries.length, "HTML import завершён; read-back подтверждён.");
+    return {
+      ok: true, added: merged.stats.added, updated: merged.stats.updated,
+      unchanged: merged.stats.unchanged, total: verified.entries.length,
+      updatedAt: verified.updatedAt
+    };
+  } catch (err) {
+    logRun_(runId, started, "error", "html_import", 0, 0, 0, safeMessage_(err));
+    throw err;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+
+/** Read recent operational history from the private log spreadsheet. */
+function getOperationHistory(limit) {
+  const id = PropertiesService.getScriptProperties().getProperty("LOG_SHEET_ID");
+  if (!id) throw new Error("Журнал ещё не настроен. Запусти setupGoogleEdition().");
+  const ss = SpreadsheetApp.openById(id);
+  const sheet = ss.getSheetByName("SYNC_RUNS");
+  if (!sheet || sheet.getLastRow() < 2) return { runs: [], eventsUrl: ss.getUrl() };
+  const count = Math.min(Math.max(Number(limit) || 30, 1), 100);
+  const start = Math.max(2, sheet.getLastRow() - count + 1);
+  const values = sheet.getRange(start, 1, sheet.getLastRow() - start + 1, 9).getValues();
+  const runs = values.reverse().map(function (r) {
+    return { runId: String(r[0]), startedAt: r[1], finishedAt: r[2], status: String(r[3]),
+      action: String(r[4]), added: Number(r[5]) || 0, updated: Number(r[6]) || 0,
+      total: Number(r[7]) || 0, message: String(r[8] || "") };
+  });
+  return { runs: runs, url: ss.getUrl() };
+}
+
+/** List backup metadata only; never returns library contents. */
+function getBackupList(limit) {
+  const id = PropertiesService.getScriptProperties().getProperty("BACKUP_FOLDER_ID");
+  const folder = getFolderIfExists_(id);
+  if (!folder) throw new Error("Папка резервных копий недоступна.");
+  const files = folder.getFiles();
+  const backups = [];
+  while (files.hasNext()) {
+    const f = files.next();
+    if (!/\.json$/i.test(f.getName())) continue;
+    backups.push({ id: f.getId(), name: f.getName(), createdAt: f.getDateCreated(), size: f.getSize() });
+  }
+  backups.sort(function(a,b){ return b.createdAt.getTime() - a.createdAt.getTime(); });
+  return { backups: backups.slice(0, Math.min(Math.max(Number(limit)||30,1),100)) };
+}
+
+/** Restore a selected backup only after validating it; current state is backed up first. */
+function restoreBackup(backupFileId, expectedUpdatedAt) {
+  if (!backupFileId || typeof backupFileId !== "string") throw new Error("Не выбрана резервная копия.");
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error("Библиотека занята другой операцией. Повтори позже.");
+  const runId = Utilities.getUuid();
+  const started = new Date();
+  try {
+    const ctx = getContext_();
+    logEvent_(runId, "lock_acquired", "info", "Блокировка библиотеки получена для восстановления.");
+    const current = parseLibraryText_(ctx.file.getBlob().getDataAsString("UTF-8"));
+    if (!expectedUpdatedAt || current.updatedAt !== expectedUpdatedAt) {
+      throw new Error("LIBRARY_CONFLICT: библиотека изменилась. Обнови страницу перед восстановлением.");
+    }
+    const backupFolder = getFolderIfExists_(PropertiesService.getScriptProperties().getProperty("BACKUP_FOLDER_ID"));
+    if (!backupFolder) throw new Error("Папка резервных копий недоступна.");
+    const file = DriveApp.getFileById(backupFileId);
+    if (!file.getParents().hasNext()) throw new Error("Резервная копия не найдена в папке приложения.");
+    const parents = file.getParents();
+    let belongs = false;
+    while (parents.hasNext()) if (parents.next().getId() === backupFolder.getId()) belongs = true;
+    if (!belongs) throw new Error("Выбранный файл не принадлежит папке резервных копий приложения.");
+    const restored = parseLibraryText_(file.getBlob().getDataAsString("UTF-8"));
+    validateEntries_(restored.entries);
+    createBackup_(ctx, current, started);
+    logEvent_(runId, "backup_created", "info", "Текущее состояние сохранено перед восстановлением.");
+    const next = Object.assign({}, restored, { updatedAt: new Date().toISOString() });
+    ctx.file.setContent(JSON.stringify(next, null, 2));
+    logEvent_(runId, "drive_write", "info", "Резервная копия записана как текущее состояние.");
+    const verified = parseLibraryText_(ctx.file.getBlob().getDataAsString("UTF-8"));
+    if (JSON.stringify(verified.entries) !== JSON.stringify(restored.entries)) {
+      throw new Error("READBACK_MISMATCH: восстановление не прошло контрольное чтение.");
+    }
+    logEvent_(runId, "read_back", "info", "Восстановление подтверждено контрольным чтением.");
+    logRun_(runId, started, "success", "restore_backup", 0, 0, verified.entries.length, "Backup restored; read-back verified.");
+    return { ok: true, total: verified.entries.length, updatedAt: verified.updatedAt };
+  } catch (err) {
+    logRun_(runId, started, "error", "restore_backup", 0, 0, 0, safeMessage_(err));
+    throw err;
+  } finally { lock.releaseLock(); }
+}
+
+function mergeEntries_(currentEntries, incomingRecords) {
+  const current = Array.isArray(currentEntries) ? currentEntries : [];
+  // Keep the existing array order exactly. It may represent the user's current
+  // HDRezka order and can contain manual records between imported records.
+  const positionsByRezka = new Map();
+  const entries = current.map(function (entry, index) {
+    if (entry.source === APP.SOURCE || entry.rezkaId != null) {
+      const key = String(entry.rezkaId || entry.id);
+      if (positionsByRezka.has(key)) {
+        throw new Error("В текущей библиотеке повторяется HDRezka ID: " + key);
+      }
+      positionsByRezka.set(key, index);
+    }
+    return entry;
+  });
+
+  const seenIncoming = new Set();
+  const stats = { added: 0, updated: 0, unchanged: 0, duplicateIncoming: 0 };
+
+  incomingRecords.forEach(function (raw) {
+    const record = normalizeImportedRecord_(raw);
+    const key = String(record.rezkaId || record.id);
+    if (seenIncoming.has(key)) {
+      stats.duplicateIncoming++;
+      throw new Error("В HTML обнаружен повторяющийся HDRezka ID: " + key);
+    }
+    seenIncoming.add(key);
+
+    const existingIndex = positionsByRezka.get(key);
+    if (existingIndex === undefined) {
+      positionsByRezka.set(key, entries.length);
+      entries.push(record);
+      stats.added++;
+      return;
+    }
+
+    const old = entries[existingIndex];
+    const next = Object.assign({}, old);
+    SOURCE_FIELDS.forEach(function (field) {
+      if (Object.prototype.hasOwnProperty.call(record, field) &&
+          record[field] !== undefined && record[field] !== null && record[field] !== "") {
+        next[field] = record[field];
+      }
+    });
+    // Explicitly preserve all user fields, even if a parser accidentally emits them.
+    USER_FIELDS.forEach(function (field) {
+      if (Object.prototype.hasOwnProperty.call(old, field)) next[field] = old[field];
+    });
+    // Preserve every unknown field and the stable local ID.
+    next.id = old.id;
+    next.source = old.source || APP.SOURCE;
+
+    if (JSON.stringify(next) === JSON.stringify(old)) stats.unchanged++;
+    else stats.updated++;
+    entries[existingIndex] = next;
+  });
+
+  validateEntries_(entries);
+  return { entries: entries, stats: stats };
+}
+
+function normalizeImportedRecord_(raw) {
+  const title = String(raw.title || "").trim();
+  const rezkaId = String(raw.rezkaId || raw.id || "").trim();
+  if (!title || !rezkaId) throw new Error("Импортированная запись не содержит название или HDRezka ID.");
+  const clean = {};
+  SOURCE_FIELDS.forEach(function (field) {
+    if (Object.prototype.hasOwnProperty.call(raw, field)) clean[field] = raw[field];
+  });
+  clean.id = raw.id != null ? raw.id : "rezka-" + rezkaId;
+  clean.rezkaId = rezkaId;
+  clean.title = title;
+  clean.source = APP.SOURCE;
+  // New imported records need a stable initial user status; existing statuses are preserved by mergeEntries_.
+  clean.status = raw.status || "На потом";
+  if (!clean.kind) clean.kind = "Аниме";
+  if (clean.rezkaOrder != null) clean.rezkaOrder = Number(clean.rezkaOrder) || 0;
+  return clean;
+}
+
+function validateImportRecords_(records) {
+  if (!Array.isArray(records) || !records.length) throw new Error("В HTML не найдено ни одной записи. Импорт остановлен.");
+  if (records.length > APP.MAX_IMPORT_RECORDS) throw new Error("Слишком много записей в одном импорте.");
+  const ids = new Set();
+  records.forEach(function (r, i) {
+    if (!r || typeof r !== "object" || Array.isArray(r)) throw new Error("Некорректная запись импорта №" + (i + 1));
+    if (!String(r.title || "").trim()) throw new Error("У записи №" + (i + 1) + " отсутствует название.");
+    const id = String(r.rezkaId || r.id || "").trim();
+    if (!id) throw new Error("У записи №" + (i + 1) + " отсутствует ID HDRezka.");
+    if (ids.has(id)) throw new Error("Повторяющийся ID в импортируемом HTML: " + id);
+    ids.add(id);
+  });
+}
+
+function validateEntries_(entries) {
+  if (!Array.isArray(entries)) throw new Error("Ожидался массив записей.");
+  const ids = new Set();
+  const rezkaIds = new Set();
+  entries.forEach(function (e, i) {
+    if (!e || typeof e !== "object" || Array.isArray(e)) throw new Error("Некорректная запись №" + (i + 1));
+    if (!["string", "number"].includes(typeof e.id) || !String(e.id).trim()) throw new Error("Некорректный ID записи №" + (i + 1));
+    const id = String(e.id);
+    if (ids.has(id)) throw new Error("Повторяется ID: " + id);
+    ids.add(id);
+    if (e.source === APP.SOURCE || e.rezkaId != null) {
+      const rid = String(e.rezkaId || e.id);
+      if (rezkaIds.has(rid)) throw new Error("Повторяется HDRezka ID: " + rid);
+      rezkaIds.add(rid);
+    }
+    if (typeof e.title !== "string" || !e.title.trim() || e.title.length > 500) {
+      throw new Error("Некорректное название записи №" + (i + 1));
+    }
+  });
+}
+
+function readLibrary_() {
+  const ctx = getContext_();
+  return parseLibraryText_(ctx.file.getBlob().getDataAsString("UTF-8"));
+}
+
+function parseLibraryText_(text) {
+  let data;
+  try { data = JSON.parse(text); }
+  catch (e) { throw new Error("library.json повреждён или содержит неверный JSON. Запись запрещена."); }
+  if (!data || !Array.isArray(data.entries)) throw new Error("library.json не содержит массив entries. Запись запрещена.");
+  validateEntries_(data.entries);
+  // Preserve the complete top-level document shape and unknown metadata.
+  // Older libraries use `version`; do not silently migrate them to another schema.
+  return Object.assign({}, data, {
+    updatedAt: data.updatedAt || null,
+    entries: data.entries
+  });
+}
+
+function getContext_() {
+  const props = PropertiesService.getScriptProperties();
+  const rootId = props.getProperty("ROOT_FOLDER_ID");
+  if (!rootId) throw new Error("Приложение ещё не настроено. Запусти setupGoogleEdition() из редактора Apps Script.");
+  const root = getFolderIfExists_(rootId);
+  if (!root) throw new Error("Папка приложения не найдена или нет доступа. Повторно проверь настройку.");
+  const file = findLibraryFile_(root);
+  if (!file) throw new Error("library.json не найден. Запусти setupGoogleEdition().");
+  return { root: root, file: file };
+}
+
+function findLibraryFile_(folder) {
+  const files = folder.getFilesByName(APP.LIBRARY_FILE);
+  let found = null;
+  while (files.hasNext()) {
+    const f = files.next();
+    if (found) throw new Error("В папке приложения несколько library.json. Ничего не записано.");
+    found = f;
+  }
+  return found;
+}
+
+function createBackup_(ctx, current, started) {
+  const backupId = PropertiesService.getScriptProperties().getProperty("BACKUP_FOLDER_ID");
+  const backup = getFolderIfExists_(backupId);
+  if (!backup) throw new Error("Папка резервных копий недоступна. Запись запрещена.");
+  const name = "library-" + started.toISOString().replace(/[:.]/g, "-") + ".json";
+  backup.createFile(name, JSON.stringify(current, null, 2), MimeType.PLAIN_TEXT);
+}
+
+function getFolderIfExists_(id) {
+  if (!id) return null;
+  try { return DriveApp.getFolderById(id); } catch (e) { return null; }
+}
+function getSpreadsheetIfExists_(id) {
+  if (!id) return null;
+  try { return SpreadsheetApp.openById(id); } catch (e) { return null; }
+}
+
+function logEvent_(runId, stage, level, message) {
+  try {
+    const id = PropertiesService.getScriptProperties().getProperty("LOG_SHEET_ID");
+    if (!id) return;
+    const ss = SpreadsheetApp.openById(id);
+    const sheet = ss.getSheetByName("SYNC_EVENTS");
+    if (!sheet) return;
+    const safe = String(message || "").replace(/https?:\/\/\S+/gi, "[url]").slice(0, 450);
+    sheet.appendRow([Utilities.getUuid(), runId, new Date(), level, stage, safe]);
+  } catch (e) {
+    // Keep the primary operation outcome; log failures are surfaced by runtime checks.
+  }
+}
+
+function logRun_(runId, started, status, action, added, updated, total, message) {
+  try {
+    const id = PropertiesService.getScriptProperties().getProperty("LOG_SHEET_ID");
+    if (!id) return;
+    const ss = SpreadsheetApp.openById(id);
+    const now = new Date();
+    const safe = String(message || "").replace(/https?:\/\/\S+/gi, "[url]").slice(0, 450);
+    ss.getSheetByName("SYNC_RUNS").appendRow([runId, started, now, status, action, added, updated, total, safe]);
+    ss.getSheetByName("SYNC_EVENTS").appendRow([Utilities.getUuid(), runId, now, status, "complete", safe]);
+  } catch (e) {
+    // Logging failures must never hide the primary operation result.
+  }
+}
+
+function safeMessage_(err) {
+  return String(err && err.message ? err.message : err).slice(0, 450);
+}
