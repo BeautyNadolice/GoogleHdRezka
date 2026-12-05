@@ -137,7 +137,7 @@ function inspectGoogleEditionResources() {
       }
     } catch (err) {
       report.rootFolder.exists = false;
-      report.library.error = safeMessage_(err);
+      report.library.error = "Root folder lookup failed; verify the existing main Script Property and access.";
     }
   }
 
@@ -149,7 +149,7 @@ function inspectGoogleEditionResources() {
       const files = backup.getFiles();
       while (files.hasNext()) if (/\.json$/i.test(files.next().getName())) report.backupFolder.jsonCount++;
     } catch (err) {
-      report.backupFolder.error = safeMessage_(err);
+      report.backupFolder.error = "Backup folder lookup failed; verify the existing main Script Property and access.";
     }
   }
 
@@ -160,7 +160,7 @@ function inspectGoogleEditionResources() {
       report.logs.hasRuns = Boolean(ss.getSheetByName("SYNC_RUNS"));
       report.logs.hasEvents = Boolean(ss.getSheetByName("SYNC_EVENTS"));
     } catch (err) {
-      report.logs.error = safeMessage_(err);
+      report.logs.error = "Log spreadsheet lookup failed; verify the existing main Script Property and access.";
     }
   }
 
