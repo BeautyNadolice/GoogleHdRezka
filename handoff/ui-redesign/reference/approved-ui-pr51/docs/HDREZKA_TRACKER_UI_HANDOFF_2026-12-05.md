@@ -58,7 +58,7 @@ Use the supplied approved reference image `Темна неонова біблі�
 6. Only after a successful build, publish a single Preview for visual review. Do not promote to Production until the user explicitly approves the final result.
 
 ## Current verification and transfer state
-- PR #51 is open and mergeable, targeting `main`; it is not merged.
+- PR #51 is open and not merged, targeting `main`. GitHub's mergeability flag can change; the package does not require merging PR #51.
 - Use the latest head SHA shown on PR #51 when importing; commits may advance while this handoff is being prepared.
 - A Preview build had been observed running for an earlier head; a completed successful build for the final handoff commit has not yet been confirmed. No visual browser review is claimed.
 - Production has not been updated. Do not merge or deploy without the user's explicit approval.
@@ -69,6 +69,6 @@ In the receiving Google/backend chat, provide this repository and branch:
 - Repository: `BeautyNadolice/hdrezka-tracker`
 - Branch: `fix/approved-artwork-icons-2026-12-05`
 - PR: `https://github.com/BeautyNadolice/hdrezka-tracker/pull/51`
-- Head: `e77ac32ee9b8d1ba2ce506efe417f77198dd620c`
+- Head: `0c649092f505daeabbd07f38324121d577dce361`
 
 Do not copy the full dashboard screenshot into the CSS. Import the code and the two separate artwork assets from this branch. First inspect the PR diff and confirm compatibility with the Google/backend worktree; preserve the backend implementation if it differs. Do not blindly overwrite backend files with this branch. If merging changes across two active branches, cherry-pick only the UI commits or port the exact UI changes after comparing the common base.
