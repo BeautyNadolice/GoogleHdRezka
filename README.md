@@ -1,56 +1,64 @@
 # HDRezka Tracker — Google Edition
 
-Google Apps Script Web App edition of HDRezka Tracker. This repository is the source for the **single main Google version**. Development is performed directly on `main`; there are no parallel test projects, test deployments, test libraries, or test data stores.
+**Source version:** 0.1.8-dev  
+**Repository:** `BeautyNadolice/GoogleHdRezka`  
+**Branch:** `main`  
+**Scope:** the single designated Google Apps Script Web App and its one existing Google Drive library.
+
+This repository is the source of the Google Edition. It is not a second application environment. The existing Vercel application is retained untouched as a rollback/reference version.
 
 ## Source files
 
-- `Code.gs` — Apps Script backend: Drive library storage, backup-before-write, script lock, optimistic concurrency, validation, imports, restore, and Google Sheets operation logs.
-- `Index.html` — responsive web interface, library search/filters/statistics, manual entry management, one-time JSON migration, saved-HTML import, operation history, and backup restore.
-- `appsscript.json` — Apps Script V8 manifest; web app access is restricted to the deploying owner.
-- `tests/` — local code/contract checks only. These checks do not create or use a second Google environment or test library.
+- `Code.gs` — Apps Script backend: Drive library read/write, ScriptLock, optimistic concurrency, validation, merge, HTML/JSON import, backup/restore, operation logs, and read-only resource inspection.
+- `Index.html` — Ukrainian dark dashboard, status filters, statistics, library table, manual add/edit, saved-HTML import, operation history, and backup restore.
+- `appsscript.json` — Apps Script V8 manifest. Source settings specify `USER_DEPLOYING` and `MYSELF`; the actual deployed Web App settings still need to be verified in the existing project.
+- `tests/` — local source/contract checks only. They must use in-memory fixtures and must never write synthetic data to the real Drive library.
 
-## Operating boundaries
+## Main-project boundary
 
-- This is the Google Edition source. The older Vercel application is kept untouched as a rollback/reference version.
-- The Google Edition uses one main Apps Script project, one main Drive library, and this one GitHub repository's `main` branch.
-- Do not create another Apps Script project, deployment, Drive library, test folder, or test dataset for parallel use.
-- Do not put personal library JSON, cookies, OAuth tokens, API keys, or private Drive IDs in GitHub.
-- `setupGoogleEdition()` is an explicit, idempotent setup action. It creates the app's Drive folder, backup folder, logs spreadsheet, and an empty library only when those resources are not already configured/found. Do not run setup blindly against an unknown existing Apps Script project; first confirm it is the intended main project and inspect its Script Properties/Drive state.
-- `getContext_()` does not auto-create Drive data.
-- Direct `UrlFetchApp` import is not used. The recorded feasibility check returned an Anubis/CAPTCHA challenge rather than the library page.
-- HTML import uses a page saved by the user in a normal browser session. The parser must reject unrecognized/partial input rather than silently importing incomplete data.
-- Automatic scheduled sync, OAuth, and background browser automation are not included.
+- There is **one** main Apps Script project, **one** main Drive library, and this repository's `main` branch.
+- Do not create another Apps Script project, Web App deployment, Drive folder, test library, or parallel dataset.
+- Do not change the existing deployment URL or deployment identity as part of a source update.
+- Do not change the Vercel application, its repository, deployment, data, or settings.
+- Do not put personal `library.json`, cookies, OAuth tokens, API keys, Script Property values, or private Drive IDs in GitHub.
+- The current source version is not proof that the live Apps Script deployment has been updated.
 
-## Updating the existing main Apps Script project
+## Critical safety rule before setup or import
 
-1. Open the already designated main Google Apps Script project. Do not create a second project.
-2. Synchronize the repository's `Code.gs`, `Index.html`, and `appsscript.json` into that existing project, preserving its existing project identity and deployment.
-3. Before any operation that could replace data, confirm the Script Properties point to the intended main Drive folder and that the current `library.json` is present and backed up.
-4. Save the source. Run `setupGoogleEdition()` only if the main project has not yet been initialized; it should not be used as a way to create a parallel environment.
-5. The manifest configures the Web App to execute as the deploying user and be accessible only to that user. Verify the existing main deployment's settings rather than creating a second deployment.
-6. Do not change the existing production URL or switch away from the Vercel rollback version without an explicit decision.
+**Do not run `setupGoogleEdition()` blindly.** It can create Drive folders, a backup folder, a spreadsheet, and an empty `library.json` when properties/resources are missing. First run the new read-only `inspectGoogleEditionResources()` from the editor of the already designated main Apps Script project and review its result. The inspector does not write or create anything and does not return Drive IDs.
 
-## Initial library migration
+If any Script Property is absent, a folder is missing, multiple `library.json` files exist, the JSON is invalid, or the backup folder is outside the root folder, stop. Do not initialize, import, or repair resources until the existing state is understood.
 
-The initial JSON migration is allowed only when the Google Drive target library is empty. The UI previews record count and status/source distribution before confirmation. The server checks the expected `updatedAt` revision under a script lock, creates a backup before writing, writes the JSON, and verifies it by reading it back. A non-empty target is rejected; it is not merged or overwritten by this one-time migration path.
+## HDRezka import
 
-The known Vercel library snapshot contains 426 records. The browser-generated export contains 425 matching records; the additional Vercel-only manually added entry must not be discarded. Keep the original JSON backup outside GitHub. Do not silently normalize or repair corrupted text fields during migration.
+- Direct `UrlFetchApp` retrieval is not used. The recorded feasibility check returned an Anubis/CAPTCHA challenge instead of the authenticated library page.
+- The supported flow is user-assisted: open the user's library in a normal browser session, save the complete page as HTML, preview the parsed records, review counts and sample rows, then explicitly confirm import.
+- The parser rejects missing containers, unrecognized rows, corrupted titles, invalid IDs, duplicates, and incomplete input. Do not weaken the gate to force an import.
+- No automatic scheduler, OAuth integration, background browser automation, or direct cookie collection is included in this Google Edition.
 
-## Ongoing import workflow
+## Data safeguards
 
-1. Open the user's saved HDRezka library page in a normal browser session.
-2. Save the complete page as HTML.
-3. In the Google Edition, select **Импорт HTML** and choose that file.
-4. Review the preview and confirm only if the counts and sample records are plausible.
-5. The app creates a backup before writing and verifies the result by reading it back.
+- Preserve entry IDs, HDRezka IDs, original order, user statuses, notes, ratings, timestamps, unknown entry fields, and top-level `library.json` metadata.
+- Legacy stored values `Жду перевод` and `Жду следующий сезон` are displayed under the single Ukrainian UI label **Очікую нові серії**. Stored values are not migrated.
+- Legacy `Брошено` is shown as **Припинив перегляд (старий статус)**. It is not silently mapped to **Не зацікавило**.
+- **Не зацікавило** is a new UI status option; it is only written when the user explicitly selects it.
+- Every write/restore uses ScriptLock, checks the expected library revision where applicable, creates a backup first, writes, then verifies the complete document by read-back.
+- The initial JSON import is permitted only when the target library is empty. A non-empty library is rejected; it is never overwritten by the initial-import path.
 
-## Data compatibility safeguards
+## UI implementation
 
-- The complete top-level `library.json` document is preserved during saves/imports, including legacy `version` and unknown metadata fields.
-- Existing entry IDs, order, user statuses/notes/ratings, and unknown entry fields are preserved when source data is refreshed.
-- Missing/stale `expectedUpdatedAt` values are rejected.
-- The saved-page parser rejects rows it cannot safely identify; do not weaken validation just to force an import.
+The Google Edition now follows the approved 2026-12-05 direction: dark navy panels, violet accents, compact status cards, status/type summaries, Ukrainian labels, and a table-based library view. HDRezka is accurately labelled as a **manual HTML import** source; the UI does not claim that the Google Edition has direct HDRezka authorization. The **Продовження** card states that continuation search is not connected rather than showing a fabricated count.
 
-## Verification status
+The header and sidebar artwork currently reference the already existing public static assets on the Vercel domain. This is an image-host dependency only; no Vercel backend/API is used by the Google Edition. Confirm those image requests inside the Apps Script sandbox. If they are blocked, move the image bytes into the existing main Apps Script source as embedded assets; do not create another environment or data folder.
 
-Local checks currently pass for backend syntax, inline browser JavaScript syntax, merge contract behavior, and UI/data parity. These are code checks only. Real Apps Script runtime behavior, the existing main Drive folder, Sheets logging, the deployed Web App, and a real saved-HTML import still require verification in the user's actual main Google project. Do not report those as passed until observed there.
+## Local verification status — 2026-12-05
+
+- Apps Script source syntax compilation: PASS.
+- Inline browser JavaScript syntax compilation: PASS.
+- Ten in-memory merge/validation/metadata contract assertions: PASS.
+- DOM reference check: no missing element IDs.
+- The source manifest says owner-only, execute-as-deployer.
+- **Not verified:** live Apps Script runtime, actual Script Properties, actual Drive root/library/backup folder, Sheets logging, deployed access settings, image loading inside HtmlService, or any live write/restore/import.
+- The live resource inventory function is `inspectGoogleEditionResources()`. Run it only in the already designated main project and share its redacted result before any setup/import/write.
+
+See [PROJECT_INSTRUCTION.md](PROJECT_INSTRUCTION.md), [AUDIT.md](AUDIT.md), and [tests/TEST_PLAN.md](tests/TEST_PLAN.md) for operational rules and evidence.
