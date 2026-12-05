@@ -114,7 +114,7 @@ function inspectGoogleEditionResources() {
       root = DriveApp.getFolderById(rootId);
       report.rootFolder.exists = true;
       report.rootFolder.name = root.getName();
-      const files = root.getFilesByName(APP.LIBRARY_FILE);
+      const files = root.getFilesByName("library.json");
       let libraryFile = null;
       while (files.hasNext()) {
         const candidate = files.next();
@@ -123,12 +123,13 @@ function inspectGoogleEditionResources() {
       }
       if (report.library.fileCount === 1 && libraryFile) {
         try {
-          const data = parseLibraryText_(libraryFile.getBlob().getDataAsString("UTF-8"));
+          const data = JSON.parse(libraryFile.getBlob().getDataAsString("UTF-8"));
+          if (!data || !Array.isArray(data.entries)) throw new Error("Invalid library structure");
           report.library.valid = true;
           report.library.total = data.entries.length;
-          report.library.updatedAt = data.updatedAt;
+          report.library.updatedAt = data.updatedAt || null;
         } catch (err) {
-          report.library.error = safeMessage_(err);
+          report.library.error = "library.json is invalid or does not contain an entries array.";
         }
       } else if (report.library.fileCount === 0) {
         report.library.error = "library.json not found";
@@ -145,7 +146,10 @@ function inspectGoogleEditionResources() {
     try {
       const backup = DriveApp.getFolderById(backupId);
       report.backupFolder.exists = true;
-      report.backupFolder.belongsToRoot = Boolean(root && folderIsChildOf_(backup, rootId));
+      const parents = backup.getParents();
+      while (parents.hasNext()) {
+        if (rootId && parents.next().getId() === rootId) report.backupFolder.belongsToRoot = true;
+      }
       const files = backup.getFiles();
       while (files.hasNext()) if (/\.json$/i.test(files.next().getName())) report.backupFolder.jsonCount++;
     } catch (err) {
