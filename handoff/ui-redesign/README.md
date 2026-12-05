@@ -8,7 +8,6 @@ Start with:
 3. `DESIGN_SPEC_RU.md`
 4. `MIGRATION_CHECKLIST_RU.md`
 
-Restore the two WEBP artwork files by running:
-`python RESTORE_ASSETS.py`
+The original binary WEBP artwork files are included alongside their Base64 text copies. If needed, regenerate them with `python RESTORE_ASSETS.py`.
 
 Nothing in this package has been deployed or copied into the live Apps Script project. It contains no real library data or secrets.
