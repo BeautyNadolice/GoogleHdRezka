@@ -6,7 +6,7 @@
 
 Продолжаем существующий проект **HDRezka Tracker**. Этот чат посвящён переносу утверждённого нового дизайна сайта в Google Apps Script Edition.
 
-Я приложил архив `HDREZKA_GOOGLE_UI_HANDOFF_2026-12-05`. Сначала полностью изучи его, не начинай сразу менять код.
+Я приложил архив `HDREZKA_GOOGLE_UI_HANDOFF_2026-12-05`. Сначала полностью изучи его, не начинай сразу менять код. В пакете есть две контрольные точки Google source: оригинальная 0.1.7-dev до предыдущей попытки визуальной подготовки и промежуточная 0.1.8-dev после неё. Прочитай `GOOGLE_SOURCE_STATE_RU.md` и не перепутай их.
 
 ## Цель
 Нужно перенести утверждённый внешний вид из React/Next.js версии HDRezka Tracker в существующую Google Apps Script страницу на HtmlService (`Index.html`), сохранив текущий Google backend (`Code.gs`) и все существующие функции.
@@ -21,9 +21,10 @@
 5. `reference/approved-ui-pr51/app/page.tsx`
 6. `reference/approved-ui-pr51/app/globals.css`
 7. `reference/approved-ui-pr51/components/SyncManager.tsx`
-8. `reference/google-current/Code.gs`
-9. `reference/google-current/Index.html`
-10. `reference/google-current/PROJECT_INSTRUCTION.md` и `AUDIT.md`
+8. `GOOGLE_SOURCE_STATE_RU.md`
+9. `reference/google-baseline-0.1.7/Code.gs` и `Index.html` — исходная контрольная точка 0.1.7-dev.
+10. `reference/google-current/Code.gs` и `Index.html` — промежуточный snapshot 0.1.8-dev; не считать финальным UI port.
+11. `reference/google-current/PROJECT_INSTRUCTION.md` и `AUDIT.md`
 
 ## Источник дизайна
 Точный эталон — GitHub:
@@ -51,7 +52,7 @@
 ## Как работать с кодом
 React/Next.js `page.tsx` — это визуальный и функциональный референс, а не файл для прямой замены Google `Index.html`. Нельзя вставлять JSX в Apps Script HtmlService.
 
-Нужно портировать HTML/CSS/inline SVG в текущий `Index.html`, адаптируя к существующей структуре и обработчикам Google Edition. Сохранить `google.script.run`, все backend-функции, DOM IDs и текущие контракты.
+Нужно портировать HTML/CSS/inline SVG в актуальный `Index.html`, сначала установив фактическую версию активного Apps Script проекта. `google-baseline-0.1.7` — исходная контрольная точка; `google-current` — промежуточный снимок репозитория после предыдущей подготовки, а не доказательство состояния live deployment. Сохранить `google.script.run`, все backend-функции, DOM IDs и текущие контракты. Не копировать старый UI draft целиком и не перезаписывать backend по архивному snapshot.
 
 Не переносить Next.js API routes, fetch endpoints, OAuth или Vercel backend в Apps Script. Не заменять текущий Google backend React-логикой.
 
