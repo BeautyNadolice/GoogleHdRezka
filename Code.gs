@@ -4,7 +4,7 @@
  * No external services, OAuth secrets, or production Drive IDs are embedded.
  */
 const APP = Object.freeze({
-  VERSION: "0.1.7-dev",
+  VERSION: "0.1.8-dev",
   LIBRARY_FILE: "library.json",
   ROOT_FOLDER_NAME: "HDRezka Tracker Google",
   BACKUP_FOLDER_NAME: "backups",
