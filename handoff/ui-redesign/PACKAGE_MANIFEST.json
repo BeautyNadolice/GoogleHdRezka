@@ -15,7 +15,8 @@
     "repository": "BeautyNadolice/GoogleHdRezka",
     "branch": "main",
     "sourceVersion": "0.1.8-dev",
-    "scope": "source snapshot only; verify live main head before edits"
+    "scope": "source snapshot only; verify live main head before edits",
+    "commit": "bfa490c9ac05f996de3eb4f5c76e5e0247661fce"
   },
   "includes": [
     "Approved React/Next.js page reference",
@@ -64,5 +65,7 @@
       "originalLibraryFile": "HDREZKA_TRACKER_APPROVED_UI_TARGET_2026-12-05.webp",
       "note": "Compressed preview for the archive; original full-resolution reference remains in ChatGPT Library."
     }
-  ]
+  ],
+  "packageCommit": "86df99b94459614e6334eccb89b28ea6305dc076",
+  "packageNote": "Download the commit-specific ZIP archive rather than the mutable branch archive."
 }
