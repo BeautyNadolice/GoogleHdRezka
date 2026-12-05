@@ -61,4 +61,4 @@ The header and sidebar artwork currently reference the already existing public s
 - **Not verified:** live Apps Script runtime, actual Script Properties, actual Drive root/library/backup folder, Sheets logging, deployed access settings, image loading inside HtmlService, or any live write/restore/import.
 - The live resource inventory function is `inspectGoogleEditionResources()`. Run it only in the already designated main project and share its redacted result before any setup/import/write.
 
-See [PROJECT_INSTRUCTION.md](PROJECT_INSTRUCTION.md), [AUDIT.md](AUDIT.md), and [tests/TEST_PLAN.md](tests/TEST_PLAN.md) for operational rules and evidence.
+See [PROJECT_INSTRUCTION.md](PROJECT_INSTRUCTION.md), [AUDIT.md](AUDIT.md), [CHANGELOG_2026-12-05.md](CHANGELOG_2026-12-05.md), and [tests/TEST_PLAN.md](tests/TEST_PLAN.md) for operating rules and evidence.
