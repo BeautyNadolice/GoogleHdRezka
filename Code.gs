@@ -85,6 +85,88 @@ function getAppInfo() {
     updatedAt: data.updatedAt, total: data.entries.length };
 }
 
+/**
+ * Read-only inventory of the existing main Apps Script / Drive resources.
+ * Does not create folders, files, sheets, properties, or change library.json.
+ * Run from the Apps Script editor only after confirming this is the main project.
+ */
+function inspectGoogleEditionResources() {
+  const props = PropertiesService.getScriptProperties();
+  const rootId = props.getProperty("ROOT_FOLDER_ID");
+  const backupId = props.getProperty("BACKUP_FOLDER_ID");
+  const logId = props.getProperty("LOG_SHEET_ID");
+  const report = {
+    checkedAt: new Date().toISOString(),
+    properties: {
+      ROOT_FOLDER_ID: Boolean(rootId),
+      BACKUP_FOLDER_ID: Boolean(backupId),
+      LOG_SHEET_ID: Boolean(logId)
+    },
+    rootFolder: { exists: false, name: null },
+    library: { fileCount: 0, valid: false, total: null, updatedAt: null, error: null },
+    backupFolder: { exists: false, belongsToRoot: false, jsonCount: 0 },
+    logs: { exists: false, hasRuns: false, hasEvents: false }
+  };
+
+  let root = null;
+  if (rootId) {
+    try {
+      root = DriveApp.getFolderById(rootId);
+      report.rootFolder.exists = true;
+      report.rootFolder.name = root.getName();
+      const files = root.getFilesByName(APP.LIBRARY_FILE);
+      let libraryFile = null;
+      while (files.hasNext()) {
+        const candidate = files.next();
+        report.library.fileCount++;
+        if (!libraryFile) libraryFile = candidate;
+      }
+      if (report.library.fileCount === 1 && libraryFile) {
+        try {
+          const data = parseLibraryText_(libraryFile.getBlob().getDataAsString("UTF-8"));
+          report.library.valid = true;
+          report.library.total = data.entries.length;
+          report.library.updatedAt = data.updatedAt;
+        } catch (err) {
+          report.library.error = safeMessage_(err);
+        }
+      } else if (report.library.fileCount === 0) {
+        report.library.error = "library.json not found";
+      } else {
+        report.library.error = "Multiple library.json files found";
+      }
+    } catch (err) {
+      report.rootFolder.exists = false;
+      report.library.error = safeMessage_(err);
+    }
+  }
+
+  if (backupId) {
+    try {
+      const backup = DriveApp.getFolderById(backupId);
+      report.backupFolder.exists = true;
+      report.backupFolder.belongsToRoot = Boolean(root && folderIsChildOf_(backup, rootId));
+      const files = backup.getFiles();
+      while (files.hasNext()) if (/\\.json$/i.test(files.next().getName())) report.backupFolder.jsonCount++;
+    } catch (err) {
+      report.backupFolder.error = safeMessage_(err);
+    }
+  }
+
+  if (logId) {
+    try {
+      const ss = SpreadsheetApp.openById(logId);
+      report.logs.exists = true;
+      report.logs.hasRuns = Boolean(ss.getSheetByName("SYNC_RUNS"));
+      report.logs.hasEvents = Boolean(ss.getSheetByName("SYNC_EVENTS"));
+    } catch (err) {
+      report.logs.error = safeMessage_(err);
+    }
+  }
+
+  return report;
+}
+
 function getAppData() {
   const data = readLibrary_();
   return { entries: data.entries, updatedAt: data.updatedAt, version: APP.VERSION };
@@ -266,7 +348,7 @@ function getOperationHistory(limit) {
   if (!id) throw new Error("Журнал ещё не настроен. Запусти setupGoogleEdition().");
   const ss = SpreadsheetApp.openById(id);
   const sheet = ss.getSheetByName("SYNC_RUNS");
-  if (!sheet || sheet.getLastRow() < 2) return { runs: [], eventsUrl: ss.getUrl() };
+  if (!sheet || sheet.getLastRow() < 2) return { runs: [], url: ss.getUrl(), eventsUrl: ss.getUrl() };
   const count = Math.min(Math.max(Number(limit) || 30, 1), 100);
   const start = Math.max(2, sheet.getLastRow() - count + 1);
   const values = sheet.getRange(start, 1, sheet.getLastRow() - start + 1, 9).getValues();
@@ -282,7 +364,10 @@ function getOperationHistory(limit) {
 function getBackupList(limit) {
   const id = PropertiesService.getScriptProperties().getProperty("BACKUP_FOLDER_ID");
   const folder = getFolderIfExists_(id);
-  if (!folder) throw new Error("Папка резервных копий недоступна.");
+  const rootId = PropertiesService.getScriptProperties().getProperty("ROOT_FOLDER_ID");
+  if (!folder || !rootId || !folderIsChildOf_(folder, rootId)) {
+    throw new Error("Папка резервных копий недоступна или не принадлежит папке основного приложения.");
+  }
   const files = folder.getFiles();
   const backups = [];
   while (files.hasNext()) {
@@ -495,7 +580,10 @@ function findLibraryFile_(folder) {
 function createBackup_(ctx, current, started) {
   const backupId = PropertiesService.getScriptProperties().getProperty("BACKUP_FOLDER_ID");
   const backup = getFolderIfExists_(backupId);
-  if (!backup) throw new Error("Папка резервных копий недоступна. Запись запрещена.");
+  const rootId = PropertiesService.getScriptProperties().getProperty("ROOT_FOLDER_ID");
+  if (!backup || !rootId || !folderIsChildOf_(backup, rootId)) {
+    throw new Error("Папка резервных копий недоступна или не принадлежит папке основного приложения. Запись запрещена.");
+  }
   const name = "library-" + started.toISOString().replace(/[:.]/g, "-") + ".json";
   backup.createFile(name, JSON.stringify(current, null, 2), MimeType.PLAIN_TEXT);
 }
@@ -503,6 +591,14 @@ function createBackup_(ctx, current, started) {
 function getFolderIfExists_(id) {
   if (!id) return null;
   try { return DriveApp.getFolderById(id); } catch (e) { return null; }
+}
+function folderIsChildOf_(folder, parentId) {
+  if (!folder || !parentId) return false;
+  const parents = folder.getParents();
+  while (parents.hasNext()) {
+    if (parents.next().getId() === parentId) return true;
+  }
+  return false;
 }
 function getSpreadsheetIfExists_(id) {
   if (!id) return null;
