@@ -22,7 +22,7 @@ This plan applies to the single designated main Apps Script project and its one 
 Before setup, import, or any write:
 
 1. Open the already designated main Apps Script project. Do not create another project.
-2. Run `inspectGoogleEditionResources()` from the Apps Script editor.
+2. Copy the standalone `inspectGoogleEditionResources()` function into the existing main Apps Script editor and run it.
 3. Review the report:
    - presence of `ROOT_FOLDER_ID`, `BACKUP_FOLDER_ID`, and `LOG_SHEET_ID`;
    - root folder exists and contains exactly one `library.json`;
