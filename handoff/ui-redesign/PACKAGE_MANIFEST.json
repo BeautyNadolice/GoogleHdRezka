@@ -30,7 +30,8 @@
     "Russian start instructions, design specification, migration checklist and new-chat prompt",
     "Original binary WEBP files are included alongside the Base64 text copies",
     "Approved target screenshot preview copy (480px wide) and full approved UI target specification",
-    "Original Google Edition baseline source snapshot 0.1.7-dev and intermediate Google main snapshot 0.1.8-dev, clearly separated"
+    "Original Google Edition baseline source snapshot 0.1.7-dev and intermediate Google main snapshot 0.1.8-dev, clearly separated",
+    "Asset/icon/font/dependency inventory with exact SVG icon names and artwork file sizes"
   ],
   "excludes": [
     "Real library.json",
