@@ -12,7 +12,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid
 .sidebar:after{content:"";position:absolute;z-index:0;left:0;right:0;bottom:0;height:39%;background-image:linear-gradient(180deg,#09132e 0%,rgba(9,19,46,.18) 30%,rgba(9,19,46,.05) 100%),url("https://hdrezka-tracker.vercel.app/images/hdrezka-desktop-sidebar.webp");background-size:100% auto;background-repeat:no-repeat;background-position:center bottom;pointer-events:none}
 .sidebar>*{position:relative;z-index:1}
 .brand{display:flex;align-items:center;gap:11px;padding:0 8px 18px}.mark{width:48px;height:48px;flex:0 0 48px;border-radius:15px;background:linear-gradient(135deg,#d45bf4,#6325c9);display:grid;place-items:center;font-size:21px;font-weight:950;box-shadow:0 8px 25px #9e37e955}.brand strong{display:block;font-size:17px;letter-spacing:.2px}.brand small{color:#b4bfdc;letter-spacing:2px;font-size:9px}
-.side-label{color:#8999bd;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:8px 10px 3px}
+.nav-divider{height:1px;background:#344267;margin:8px 7px}.side-label{color:#8999bd;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:8px 10px 3px}
 .nav{width:100%;background:transparent;color:#cbd5ef;text-align:left;display:flex;gap:12px;align-items:center;padding:11px 12px;border-color:transparent;border-radius:11px}.nav:hover,.nav.active{background:linear-gradient(100deg,#7630ad,#41206f);color:#fff;border-color:#9853d1;box-shadow:0 5px 18px #642c9d55}.nav .nav-icon{width:19px;color:#d47bff;font-size:17px;text-align:center}.nav .count{margin-left:auto;color:#d4c0ef;font-size:12px}
 .side-bottom{margin-top:auto;border-top:1px solid #344267;padding:13px 8px;color:#aab8d6;font-size:11px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d39a3c;margin-right:8px}.dot.ok{background:#00d39a}.dot.bad{background:#ed6b8f}
 .main{min-width:0;padding:0 18px 34px}
@@ -37,12 +37,14 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid
     <div class="brand"><div class="mark">HD</div><div><strong>HDRezka</strong><small>TRACKER</small></div></div>
     <div class="side-label">БІБЛІОТЕКА</div>
     <nav>
-      <button class="nav active" data-status="Все"><span class="nav-icon">▷</span>Дивлюся <span class="count" id="nav-all">0</span></button>
+      <button class="nav" data-status="Смотрю"><span class="nav-icon">▷</span>Дивлюся</button>
       <button class="nav" data-status="Новые серии"><span class="nav-icon">☆</span>Нові серії</button>
       <button class="nav" data-status="Просмотрено"><span class="nav-icon">✓</span>Переглянуто</button>
       <button class="nav" data-status="Очікую нові серії"><span class="nav-icon">◷</span>Очікую нові серії</button>
       <button class="nav" data-status="На потом"><span class="nav-icon">♧</span>На потім</button>
       <button class="nav" data-status="Не зацікавило"><span class="nav-icon">⊘</span>Не зацікавило</button>
+      <div class="nav-divider"></div>
+      <button class="nav active" data-status="Все"><span class="nav-icon">▦</span>Усі записи <span class="count" id="nav-all">0</span></button>
     </nav>
     <div class="side-bottom"><span class="dot" id="drive-dot"></span><span id="save-status">Перевірка підключення…</span></div>
   </aside>
@@ -231,7 +233,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid
     return '<tr><td><div class="title-cell">'+poster+'<div><strong>'+esc(x.title)+'</strong><small>'+esc(source)+(x.date?" · "+esc(x.date):"")+'</small></div></div></td><td><span class="tag '+(["Фильм","Сериал","Мультфильм"].includes(x.kind)?"film":"")+'">'+esc(kindLabel(x.kind))+'</span></td><td><span class="pill '+statusClass(x.status)+'">'+esc(statusLabel(x.status))+'</span></td><td>'+esc(season)+'</td><td>'+update+'</td><td><div class="row-actions"><button class="secondary" data-edit="'+esc(x.id)+'" title="Редагувати">✎</button>'+deleteButton+'</div></td></tr>';
   }
   function openModal(id){$("entry-modal").classList.remove("hidden");editingId=id||null;const x=id?entries.find(e=>String(e.id)===String(id)):null;
-    $("modal-title").textContent=x?"Редактировать тайтл":"Добавить тайтл";$("modal-eyebrow").textContent=x?"РЕДАКТИРОВАНИЕ":"НОВАЯ ЗАПИСЬ";
+    $("modal-title").textContent=x?"Редагувати тайтл":"Додати тайтл";$("modal-eyebrow").textContent=x?"РЕДАГУВАННЯ":"НОВИЙ ЗАПИС";
     const map={title:"title",original:"original",kind:"kind",status:"status",season:"season",episode:"episode",total:"totalEpisodes",dubbing:"dubbing",url:"url",sourceSite:"sourceSite",poster:"poster",note:"note"};
     Object.keys(map).forEach(k=>$( "f-"+k).value=x?(x[map[k]]||""):(k==="kind"?"Аниме":k==="status"?"Смотрю":""));
   }
@@ -254,20 +256,20 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid
   }
 
 
-  async function analyzeInitialLibrary(file){pendingLibraryJson=null;$("initial-import-commit").disabled=true;$("initial-import-preview").classList.add("hidden");if(!file){$("initial-import-message").textContent="Вибери файл library.json.";return;}$("initial-import-message").textContent="Проверяю JSON и записи…";try{const payload=JSON.parse(await file.text());if(!payload||!Array.isArray(payload.entries)||!payload.entries.length)throw new Error("Файл должен содержать непустой массив entries.");const p=await call("previewLibraryJsonImport",payload);pendingLibraryJson=payload;const statuses=Object.entries(p.statusCounts).map(([k,v])=>esc(k)+": "+v).join("<br>");$("initial-import-preview").innerHTML="<strong>Предварительный результат</strong><p>Записей: "+p.incomingTotal+"<br>HDRezka: "+p.rezkaCount+"<br>Ручные / другие источники: "+p.manualCount+"<br>Версия: "+esc(p.sourceVersion??"не указана")+"</p><strong>Статусы</strong><p>"+statuses+"</p><small>ID, порядок, заметки и дополнительные поля будут сохранены.</small>";$("initial-import-preview").classList.remove("hidden");$("initial-import-message").textContent="Проверка пройдена. Запись ещё не выполнялась.";$("initial-import-commit").disabled=false;}catch(e){$("initial-import-message").textContent="Перенос остановлен: "+e.message;pendingLibraryJson=null;}}
-  async function commitInitialLibrary(){if(!pendingLibraryJson||busy)return;if(!confirm("Перенести "+pendingLibraryJson.entries.length+" записів у порожню основну бібліотеку?"))return;$("initial-import-commit").disabled=true;$("initial-import-message").textContent="Переношу библиотеку…";try{const r=await call("commitLibraryJsonImport",pendingLibraryJson,updatedAt);pendingLibraryJson=null;$("initial-import-message").textContent="Перенос завершён: "+r.total+" записей. Контрольное чтение подтверждено.";$("initial-import-preview").classList.add("hidden");await load();}catch(e){$("initial-import-message").textContent="Перенос остановлен: "+e.message;}finally{$("initial-import-commit").disabled=!pendingLibraryJson;}}
+  async function analyzeInitialLibrary(file){pendingLibraryJson=null;$("initial-import-commit").disabled=true;$("initial-import-preview").classList.add("hidden");if(!file){$("initial-import-message").textContent="Вибери файл library.json.";return;}$("initial-import-message").textContent="Перевіряю JSON і записи…";try{const payload=JSON.parse(await file.text());if(!payload||!Array.isArray(payload.entries)||!payload.entries.length)throw new Error("Файл має містити непорожній масив entries.");const p=await call("previewLibraryJsonImport",payload);pendingLibraryJson=payload;const statuses=Object.entries(p.statusCounts).map(([k,v])=>esc(k)+": "+v).join("<br>");$("initial-import-preview").innerHTML="<strong>Предварительный результат</strong><p>Записів: "+p.incomingTotal+"<br>HDRezka: "+p.rezkaCount+"<br>Ручні / інші джерела: "+p.manualCount+"<br>Версия: "+esc(p.sourceVersion??"не вказано")+"</p><strong>Статусы</strong><p>"+statuses+"</p><small>ID, порядок, заметки и дополнительные поля будут сохранены.</small>";$("initial-import-preview").classList.remove("hidden");$("initial-import-message").textContent="Перевірку пройдено. Запис ще не виконувався.";$("initial-import-commit").disabled=false;}catch(e){$("initial-import-message").textContent="Перенос остановлен: "+e.message;pendingLibraryJson=null;}}
+  async function commitInitialLibrary(){if(!pendingLibraryJson||busy)return;if(!confirm("Перенести "+pendingLibraryJson.entries.length+" записів у порожню основну бібліотеку?"))return;$("initial-import-commit").disabled=true;$("initial-import-message").textContent="Переношу бібліотеку…";try{const r=await call("commitLibraryJsonImport",pendingLibraryJson,updatedAt);pendingLibraryJson=null;$("initial-import-message").textContent="Перенесення завершено: "+r.total+" записів. Контрольне читання підтверджено.";$("initial-import-preview").classList.add("hidden");await load();}catch(e){$("initial-import-message").textContent="Перенос остановлен: "+e.message;}finally{$("initial-import-commit").disabled=!pendingLibraryJson;}}
 
   async function loadHistory(){
-    $("history-list").textContent="Загружаю историю…";
-    $("backup-list").textContent="Загружаю резервные копии…";
+    $("history-list").textContent="Завантажую історію…";
+    $("backup-list").textContent="Завантажую резервні копії…";
     try{
       const data=await call("getOperationHistory",30);
-      $("history-list").innerHTML=data.runs.length?data.runs.map(r=>'<div style="padding:9px 0;border-bottom:1px solid #e6eaf1"><strong>'+esc(r.action)+'</strong> · '+esc(r.status)+'<br><small>'+esc(fmtDate(r.startedAt))+' · добавлено '+r.added+' · обновлено '+r.updated+' · всего '+r.total+'</small><br><small>'+esc(r.message)+'</small></div>').join(""):'Операций пока нет.';
+      $("history-list").innerHTML=data.runs.length?data.runs.map(r=>'<div style="padding:9px 0;border-bottom:1px solid #e6eaf1"><strong>'+esc(r.action)+'</strong> · '+esc(r.status)+'<br><small>'+esc(fmtDate(r.startedAt))+' · добавлено '+r.added+' · обновлено '+r.updated+' · всего '+r.total+'</small><br><small>'+esc(r.message)+'</small></div>').join(""):'Операцій поки немає.';
       if(data.url)$("history-list").innerHTML+='<p><a target="_blank" rel="noopener" href="'+esc(data.url)+'">Открыть журнал Google Sheets ↗</a></p>';
       const backups=await call("getBackupList",30);
-      $("backup-list").innerHTML=backups.backups.length?backups.backups.map(b=>'<div style="display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #e6eaf1"><div><strong>'+esc(b.name)+'</strong><br><small>'+esc(fmtDate(b.createdAt))+' · '+Math.round(b.size/1024)+' KB</small></div><button class="danger" data-restore="'+esc(b.id)+'">Восстановить</button></div>').join(""):'Резервных копий пока нет.';
+      $("backup-list").innerHTML=backups.backups.length?backups.backups.map(b=>'<div style="display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #e6eaf1"><div><strong>'+esc(b.name)+'</strong><br><small>'+esc(fmtDate(b.createdAt))+' · '+Math.round(b.size/1024)+' KB</small></div><button class="danger" data-restore="'+esc(b.id)+'">Восстановить</button></div>').join(""):'Резервних копій поки немає.';
       $("backup-list").querySelectorAll("[data-restore]").forEach(btn=>btn.addEventListener("click",()=>restoreSelected(btn.dataset.restore)));
-    }catch(e){$("history-list").textContent="Ошибка загрузки истории: "+e.message;$("backup-list").textContent="Ошибка загрузки копий: "+e.message;}
+    }catch(e){$("history-list").textContent="Помилка завантаження історії: "+e.message;$("backup-list").textContent="Помилка завантаження копій: "+e.message;}
   }
   async function restoreSelected(id){
     if(!confirm("Відновити вибрану копію? Поточний стан спочатку буде збережено в нову резервну копію."))return;
@@ -323,15 +325,15 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid
     });
 
     if(skipped.length){
-      throw new Error("Импорт остановлен: распознано "+records.length+" из "+sourceRows.length+" строк. Есть пропуски/повреждённые названия/дубликаты. Не будем импортировать неполный список.");
+      throw new Error("Імпорт зупинено: распознано "+records.length+" из "+sourceRows.length+" строк. Есть пропуски/повреждённые названия/дубликаты. Не будем импортировать неполный список.");
     }
     if(!records.length)throw new Error("В сохранённой странице не найдено ни одной корректной записи HDRezka.");
     return records;
   }
   async function analyzeImport(file){
     pendingImport=null;$("import-commit").disabled=true;$("preview").classList.add("hidden");
-    if(!file){$("import-message").textContent="Выбери HTML-файл.";return;}
-    $("import-message").textContent="Читаю и проверяю HTML…";
+    if(!file){$("import-message").textContent="Вибери HTML-файл.";return;}
+    $("import-message").textContent="Читаю та перевіряю HTML…";
     try{
       const html=await file.text();
       if(html.length<5000)throw new Error("Файл слишком маленький для сохранённой страницы библиотеки.");
@@ -339,7 +341,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid
       const preview=await call("previewHtmlImport",records);
       pendingImport=records;
       $("preview").innerHTML="<strong>Предварительный результат</strong><p>Найдено в HTML: "+records.length+"<br>Новых записей: "+preview.added+"<br>Обновлений: "+preview.updated+"<br>Без изменений: "+preview.unchanged+"<br>Всего после импорта: "+preview.resultTotal+"</p><small>Пользовательские статусы и заметки будут сохранены.</small>";
-      $("preview").classList.remove("hidden");$("import-message").textContent="Проверка пройдена. Запись на Drive ещё не выполнялась.";
+      $("preview").classList.remove("hidden");$("import-message").textContent="Перевірку пройдено. Запис у Drive ще не виконувався.";
       $("import-commit").disabled=false;
     }catch(e){$("import-message").textContent=e.message;pendingImport=null;}
   }
@@ -348,9 +350,9 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid
     $("import-commit").disabled=true;$("import-message").textContent="Импортирую…";
     try{
       const result=await call("commitHtmlImport",pendingImport);
-      $("import-message").textContent="Готово: добавлено "+result.added+", обновлено "+result.updated+", всего "+result.total+".";
+      $("import-message").textContent="Готово: додано "+result.added+", оновлено "+result.updated+", усього "+result.total+".";
       pendingImport=null;await load();
-    }catch(e){$("import-message").textContent="Импорт остановлен: "+e.message;}
+    }catch(e){$("import-message").textContent="Імпорт зупинено: "+e.message;}
     finally{$("import-commit").disabled=!pendingImport;}
   }
 
@@ -359,11 +361,11 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid
   $("initial-import-open").onclick=()=>{$("initial-import-modal").classList.remove("hidden");$("library-json-file").value="";$("initial-import-message").textContent="Выбери файл library.json.";pendingLibraryJson=null;$("initial-import-commit").disabled=true;$("initial-import-preview").classList.add("hidden");};
   $("initial-import-close").onclick=$("initial-import-cancel").onclick=()=>$("initial-import-modal").classList.add("hidden");
   $("library-json-file").addEventListener("change",e=>analyzeInitialLibrary(e.target.files[0]));$("initial-import-commit").onclick=commitInitialLibrary;
-  $("add-open").onclick=$("add-open-2").onclick=()=>openModal(null);
+  $("add-open").onclick=()=>openModal(null);
   $("history-open").onclick=()=>{$("history-panel").classList.toggle("hidden");if(!$("history-panel").classList.contains("hidden"))loadHistory();};
   $("history-refresh").onclick=$("backup-refresh").onclick=loadHistory;
   $("entry-close").onclick=$("entry-cancel").onclick=closeEntry;$("entry-save").onclick=saveEntry;
-  $("import-open").onclick=()=>{$("import-modal").classList.remove("hidden");$("html-file").value="";$("import-message").textContent="Выбери HTML-файл.";pendingImport=null;$("import-commit").disabled=true;$("preview").classList.add("hidden");};
+  $("import-open").onclick=()=>{$("import-modal").classList.remove("hidden");$("html-file").value="";$("import-message").textContent="Вибери HTML-файл.";pendingImport=null;$("import-commit").disabled=true;$("preview").classList.add("hidden");};
   $("import-close").onclick=$("import-cancel").onclick=()=>$("import-modal").classList.add("hidden");
   $("html-file").addEventListener("change",e=>analyzeImport(e.target.files[0]));$("import-commit").onclick=commitImport;$("reload").onclick=load;
   load();
