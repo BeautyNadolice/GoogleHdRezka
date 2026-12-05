@@ -1,36 +1,60 @@
-# Google Edition — main-version verification plan
+# Google Edition — main-project verification plan
 
-This plan applies to the single main Google Apps Script project and its one real Drive library. It does **not** authorize or require a second project, deployment, Drive folder, test library, or test dataset. Local automated checks may use synthetic in-memory fixtures only; never write synthetic records to the real library.
+This plan applies to the single designated main Apps Script project and its one real Drive library. It does not authorize or require another project, deployment, folder, test library, or test dataset. Local automated checks may use synthetic in-memory fixtures only.
 
-## Local code checks
+## 1. Local source checks
 
-- Syntax validation for `Code.gs` and the inline JavaScript in `Index.html`.
-- Contract checks for `validateEntries_`, `validateImportRecords_`, `normalizeImportedRecord_`, `mergeEntries_`, and `parseLibraryText_`.
-- Verify merge preserves status, note, notes, rating, userRating, arbitrary unknown properties, and top-level metadata.
-- Verify duplicate incoming IDs reject the import.
-- Verify preview functions do not write to Drive (static/code-level assertion; runtime confirmation is separate).
-- Verify setup is explicit and `getContext_` never calls setup.
-- Verify optimistic concurrency rejects stale `updatedAt`.
-- Verify the UI includes the required Vercel-compatible filters, statistics, search, source distinction, and sorting behavior.
+- [x] Compile `Code.gs` syntax in a V8-compatible JavaScript parser.
+- [x] Compile the inline JavaScript in `Index.html`.
+- [x] Check all JavaScript DOM ID references against the HTML; no missing IDs.
+- [x] Merge preserves stored status, note, rating, unknown entry fields, and stable IDs.
+- [x] Duplicate incoming HDRezka IDs are rejected.
+- [x] Duplicate existing HDRezka IDs are rejected.
+- [x] Top-level `library.json` metadata is preserved by parsing.
+- [x] Full-document read-back comparisons are used after save/import/restore writes.
+- [x] UI displays legacy waiting statuses under one Ukrainian label without changing stored values.
+- [x] Edit controls call a defined `openEdit()` handler.
+- [ ] Run the repository's complete Node test files in a local checkout and record the exact output.
 
-## Main Google project checks
+## 2. Read-only inspection of the existing main Google project
 
-Perform only in the already designated main Apps Script project, after confirming it is the correct project and its existing Drive target is understood.
+Before setup, import, or any write:
 
-1. Confirm the Web App deployment is owner-only and executes as the deploying owner. Do not create a second deployment for testing.
-2. Confirm Script Properties point to the intended main Drive folder, backup folder, and log spreadsheet.
-3. Confirm the existing `library.json` state and create/retain a backup before any migration or write.
-4. Add, edit, reload, and delete a manual record only if the user explicitly approves a live test record; remove it afterward and verify the resulting library.
-5. Import the verified initial library only if the main target is empty. Review preview counts before confirming. The expected source snapshot is 426 records, including the manual YummyAnime entry.
-6. Import a real saved HTML page only after reviewing the preview count and sample. Do not proceed if any source row is skipped, duplicated, malformed, or unrecognized.
-7. Verify user-owned fields survive import and stale-tab writes are rejected.
-8. Verify a backup is created before writes/restores and that restore performs validation and read-back.
-9. Verify `SYNC_RUNS` and `SYNC_EVENTS` contain accurate operation records.
-10. Check the page layout on desktop and phone.
+1. Open the already designated main Apps Script project. Do not create another project.
+2. Run `inspectGoogleEditionResources()` from the Apps Script editor.
+3. Review the report:
+   - presence of `ROOT_FOLDER_ID`, `BACKUP_FOLDER_ID`, and `LOG_SHEET_ID`;
+   - root folder exists and contains exactly one `library.json`;
+   - `library.json` parses and its entry count / updatedAt are plausible;
+   - backup folder exists and belongs to the same root folder;
+   - log spreadsheet exists and contains `SYNC_RUNS` and `SYNC_EVENTS`.
+4. The inspector is read-only. It must not be changed into an initializer or return actual IDs.
+5. If any property/resource is missing or ambiguous, stop. Do not run `setupGoogleEdition()` and do not create replacements until the current state is understood.
 
-## Required reporting discipline
+## 3. Main-project runtime checks
 
-- Mark each check passed only after its result is actually observed.
-- Distinguish local static/contract checks from real Apps Script, Drive, Sheets, and deployed-Web-App checks.
-- Never use personal production data in GitHub or synthetic data in the real library.
-- Never silently replace a non-empty library or change the main deployment URL.
+Perform only after the read-only inventory is reviewed and only with the user's explicit approval for each operation that writes data.
+
+- Confirm the existing deployment executes as the owner and is accessible only to the owner. Do not create a second deployment.
+- Confirm the current main Drive library and preserve its existing count, IDs, order, and user-owned fields.
+- Confirm the backup folder is within the main application root.
+- Check page load, filters, sorting, table rendering, edit, manual add, and delete behavior. Any live test record requires explicit approval and a documented cleanup/read-back.
+- For HTML import, preview first; compare source row count, parsed count, skipped count, duplicates, and sample titles. Do not commit partial/unrecognized input.
+- For JSON initial import, proceed only if the existing main target is genuinely empty. The non-empty target must be rejected.
+- Verify backup creation, full-document read-back, and restore only after an approved backup/restore plan.
+- Verify `SYNC_RUNS` and `SYNC_EVENTS` append real operation records; do not treat swallowed logging exceptions as proof of successful logging.
+- Check the desktop and mobile layouts, including external artwork loading inside HtmlService.
+
+## 4. Explicitly prohibited
+
+- No second Apps Script project or deployment.
+- No second Drive library, test folder, or test dataset.
+- No running `setupGoogleEdition()` before inspection.
+- No import into a non-empty target.
+- No synthetic records written to the real library.
+- No live sync or Drive write merely to prove that a button works.
+- No changes to Vercel Production, its GitHub repository, or its data.
+
+## 5. Reporting discipline
+
+Distinguish source checks, local tests, live Apps Script runtime, Drive/Sheets behavior, deployment settings, and actual user-visible verification. Mark a check passed only after observing that exact result.
