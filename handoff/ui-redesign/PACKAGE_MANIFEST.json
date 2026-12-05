@@ -1,0 +1,59 @@
+{
+  "package": "HDREZKA_GOOGLE_UI_HANDOFF_2026-12-05",
+  "purpose": "Transfer approved UI design into the existing Google Apps Script HtmlService edition; no deployment.",
+  "created": "2026-12-05",
+  "targetRepo": "BeautyNadolice/GoogleHdRezka",
+  "packageBranch": "handoff/approved-ui-google-transfer-2026-12-05",
+  "sourceDesign": {
+    "repository": "BeautyNadolice/hdrezka-tracker",
+    "pullRequest": 51,
+    "branch": "fix/approved-artwork-icons-2026-12-05",
+    "head": "0c649092f505daeabbd07f38324121d577dce361",
+    "state": "open_not_merged"
+  },
+  "googleSnapshot": {
+    "repository": "BeautyNadolice/GoogleHdRezka",
+    "branch": "main",
+    "sourceVersion": "0.1.8-dev",
+    "scope": "source snapshot only; verify live main head before edits"
+  },
+  "includes": [
+    "Approved React/Next.js page reference",
+    "Approved CSS reference",
+    "SyncManager icon/control reference",
+    "Original UI handoff document",
+    "Header and sidebar WEBP artwork as Base64 text, with restore script",
+    "Current Google Code.gs and Index.html snapshot",
+    "Google Apps Script manifest",
+    "Google Edition README, audit, project instruction, changelog, test plan and tests",
+    "Russian start instructions, design specification, migration checklist and new-chat prompt"
+  ],
+  "excludes": [
+    "Real library.json",
+    "Google Drive IDs",
+    "Script Properties",
+    "OAuth tokens or cookies",
+    "Vercel environment secrets",
+    "Production deployment changes"
+  ],
+  "safety": [
+    "Do not deploy",
+    "Do not sync",
+    "Do not run setupGoogleEdition",
+    "Do not write to Drive",
+    "Do not import/restore test data",
+    "Do not replace Google backend with Next.js code"
+  ],
+  "assets": [
+    {
+      "file": "reference/approved-ui-pr51/assets/hdrezka-desktop-header.webp.base64",
+      "decodedFile": "restored-assets/hdrezka-desktop-header.webp",
+      "originalBytes": 5642
+    },
+    {
+      "file": "reference/approved-ui-pr51/assets/hdrezka-desktop-sidebar.webp.base64",
+      "decodedFile": "restored-assets/hdrezka-desktop-sidebar.webp",
+      "originalBytes": 2930
+    }
+  ]
+}
