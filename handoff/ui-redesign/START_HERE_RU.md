@@ -24,11 +24,17 @@ PR #51 открыт и не слит в main. Он является визуал
 - `reference/APPROVED_UI_TARGET_SPEC_2026-12-05.md` — полная спецификация решений пользователя.
 - `docs/HDREZKA_TRACKER_UI_HANDOFF_2026-12-05.md` — исходная инструкция из PR #51.
 
-### `reference/google-current/` — текущая Google Edition на момент упаковки
+### `reference/google-baseline-0.1.7/` — исходная Google Edition до предыдущей визуальной подготовки
+- Commit `1f32dbfdf342a36e53767bcde5b869b248952e04`, version `0.1.7-dev`.
+- Первоначальные Code.gs, Index.html, manifest, README и baseline tests.
+
+### `reference/google-current/` — снимок Google main после предыдущей подготовки
 - `Code.gs` — действующий исходный backend snapshot.
 - `Index.html` — действующий исходный Google HtmlService frontend snapshot.
 - `appsscript.json` — manifest.
-- Остальные документы и тесты — текущие инструкции/аудит/план проверок, если присутствуют.
+- Остальные документы и тесты — инструкции/аудит/план проверок, созданные при предыдущей подготовке. Это промежуточный снимок, а не утверждённый окончательный порт UI.
+
+Сначала прочитай `GOOGLE_SOURCE_STATE_RU.md`, чтобы не перепутать две контрольные точки.
 
 ## Что требуется сделать в принимающем чате
 
