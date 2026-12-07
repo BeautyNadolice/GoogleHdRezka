@@ -72,7 +72,7 @@ Any missing container, partial list, duplicate ID, malformed title, or unrecogni
 - Do not claim direct HDRezka authorization; the Google Edition currently uses saved-HTML import.
 - Do not show a fabricated continuation count. Continuation search is not connected.
 - Use **Порядок бібліотеки** for the current ordering; do not label it "recently viewed" until a dedicated viewing timestamp is used.
-- The header/sidebar artwork currently references static assets from the existing Vercel domain. Confirm those requests in HtmlService. If blocked, embed the same image bytes in the main Apps Script source; do not create a second Drive folder or project.
+- The header/sidebar artwork now references the approved Nightscape assets `hdrezka-main-nightscape-4x.webp` and `hdrezka-sidebar-nightscape-4x.webp` from the existing Vercel static domain. The approved visual source and exact paths are in `ARTWORK_REFERENCE_2026-12-07.md`. Confirm those requests in HtmlService; this is still NOT VERIFIED. If blocked, embed the same image bytes in the existing main Apps Script source; do not create a second Drive folder or project.
 
 ## 8. Source update and deployment procedure
 
@@ -93,3 +93,13 @@ Any missing container, partial list, duplicate ID, malformed title, or unrecogni
 - Live Script Properties, Drive library, Sheets logs, Web App deployment settings, HtmlService runtime, and artwork loading remain unverified.
 
 **Next step:** run `inspectGoogleEditionResources()` in the existing main Apps Script project and review its redacted output. Do not run setup/import/restore/deploy before that.
+
+
+## 10. Approved artwork update — 2026-12-07
+
+- User approved the Nightscape look after viewing the Vercel Production screenshot.
+- Google `Index.html` source now uses the matching main/background and vertical sidebar Nightscape crops, with dark overlays and a mobile fallback.
+- `tests/ui-contract.test.js` now checks both approved asset names and rejects the superseded desktop artwork names.
+- Reference: `ARTWORK_REFERENCE_2026-12-07.md`.
+- This changes GitHub source only. Do not copy to Apps Script or update the existing Web App deployment until the read-only resource inventory has been reviewed and the user explicitly authorizes that live update.
+- HtmlService image loading remains unverified; if external URLs are blocked, embed the same approved bytes in the existing project rather than adding infrastructure.
