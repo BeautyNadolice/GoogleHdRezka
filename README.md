@@ -5,7 +5,7 @@
 **Branch:** `main`  
 **Scope:** the single designated Google Apps Script Web App and its one existing Google Drive library.
 
-This repository is the source of the Google Edition. It is not a second application environment. The existing Vercel application is retained untouched as a rollback/reference version.
+This repository is the source of the Google Edition. It is not a second application environment. Vercel remains a separate reference/rollback edition. Its Nightscape visual update was explicitly approved by the user on 2026-12-07; do not make further Vercel changes unless separately requested.
 
 ## Source files
 
