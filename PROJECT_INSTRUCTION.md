@@ -103,3 +103,4 @@ Any missing container, partial list, duplicate ID, malformed title, or unrecogni
 - Reference: `ARTWORK_REFERENCE_2026-12-07.md`.
 - This changes GitHub source only. Do not copy to Apps Script or update the existing Web App deployment until the read-only resource inventory has been reviewed and the user explicitly authorizes that live update.
 - HtmlService image loading remains unverified; if external URLs are blocked, embed the same approved bytes in the existing project rather than adding infrastructure.
+\n\n### Source-only test status — 2026-12-07\n\nThe current `tests/merge-contract.test.js` and `tests/ui-contract.test.js` assertions were executed against the current GitHub source in an isolated JavaScript harness using in-memory fixtures and no real `library.json`; both passed. The full Node CLI suite in a local checkout remains pending. HtmlService artwork loading and live Apps Script runtime remain unverified.\n
