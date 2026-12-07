@@ -49,7 +49,7 @@ If any Script Property is absent, a folder is missing, multiple `library.json` f
 
 The Google Edition now follows the approved 2026-12-05 direction: dark navy panels, violet accents, compact status cards, status/type summaries, Ukrainian labels, and a table-based library view. HDRezka is accurately labelled as a **manual HTML import** source; the UI does not claim that the Google Edition has direct HDRezka authorization. The **Продовження** card states that continuation search is not connected rather than showing a fabricated count.
 
-The header and sidebar artwork currently reference the already existing public static assets on the Vercel domain. This is an image-host dependency only; no Vercel backend/API is used by the Google Edition. Confirm those image requests inside the Apps Script sandbox. If they are blocked, move the image bytes into the existing main Apps Script source as embedded assets; do not create another environment or data folder.
+The header and sidebar now reference the approved Nightscape assets documented in `ARTWORK_REFERENCE_2026-12-07.md`: `hdrezka-main-nightscape-4x.webp` and `hdrezka-sidebar-nightscape-4x.webp`. This is a static-image dependency only; no Vercel backend/API is used by Google Edition. Actual image loading inside Apps Script HtmlService remains unverified. If blocked, embed the same image bytes into the existing main Apps Script source; do not create another environment or data folder.
 
 ## Local verification status — 2026-12-05
 
@@ -62,3 +62,8 @@ The header and sidebar artwork currently reference the already existing public s
 - The live resource inventory function is `inspectGoogleEditionResources()`. Run it only in the already designated main project and share its redacted result before any setup/import/write.
 
 See [PROJECT_INSTRUCTION.md](PROJECT_INSTRUCTION.md), [AUDIT.md](AUDIT.md), [CHANGELOG_2026-12-05.md](CHANGELOG_2026-12-05.md), and [tests/TEST_PLAN.md](tests/TEST_PLAN.md) for operating rules and evidence.
+
+
+## Approved visual baseline — 2026-12-07
+
+The user approved the Nightscape artwork after reviewing the live Vercel Production screenshot. Google `Index.html` now references the same main and sidebar crops. See [`ARTWORK_REFERENCE_2026-12-07.md`](ARTWORK_REFERENCE_2026-12-07.md) for asset paths, dimensions, production commit/deployment evidence and the remaining HtmlService verification gate. This is a source-only update; the existing Apps Script deployment has not been updated.
