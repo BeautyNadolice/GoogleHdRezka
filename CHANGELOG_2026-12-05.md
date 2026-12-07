@@ -34,3 +34,14 @@
 
 ### Deployment boundary
 No live Apps Script source synchronization or deployment was performed. No Drive library write/import/restore was performed. Vercel remains untouched.
+
+## 2026-12-07 — approved Nightscape visual baseline
+
+- User reviewed the live Vercel Production screenshot and approved the Nightscape artwork.
+- Vercel Production source commit: `94b32abff2ee15c1e0efbe05bc58a3569e741043`; deployment `dpl_FLmnQTnn4nnZHduZnCJ2Hj9M83KK` is `READY`.
+- Google `Index.html` now uses `hdrezka-main-nightscape-4x.webp` for the main background/hero and `hdrezka-sidebar-nightscape-4x.webp` for the sidebar, with contrast overlays and a mobile fallback.
+- Updated `tests/ui-contract.test.js`, `README.md`, `PROJECT_INSTRUCTION.md`, `AUDIT.md`, and `tests/TEST_PLAN.md`.
+- Added `ARTWORK_REFERENCE_2026-12-07.md` as the visual asset/source-of-truth note.
+- Google GitHub source only. The existing Apps Script project and deployment have not been updated; HtmlService image loading is not verified.
+- No Drive/Sheets/library writes, import, restore or live sync were performed.
+- Full Node test suite after this update remains pending.
