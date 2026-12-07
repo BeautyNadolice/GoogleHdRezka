@@ -45,4 +45,8 @@ No live Apps Script source synchronization or deployment was performed. No Drive
 - Google GitHub source only. The existing Apps Script project and deployment have not been updated; HtmlService image loading is not verified.
 - No Drive/Sheets/library writes, import, restore or live sync were performed.
 - Full Node test suite after this update remains pending.
-\n### Source test follow-up — 2026-12-07\n- `tests/merge-contract.test.js` assertions: PASS in an isolated JavaScript harness with synthetic in-memory fixtures; no real library file was read.\n- `tests/ui-contract.test.js` assertions: PASS in an isolated JavaScript harness against current `Index.html`.\n- Full Node CLI suite in a local checkout: pending.\n
+
+### Source test follow-up — 2026-12-07
+- `tests/merge-contract.test.js` assertions: PASS in an isolated JavaScript harness with synthetic in-memory fixtures; no real library file was read.
+- `tests/ui-contract.test.js` assertions: PASS in an isolated JavaScript harness against current `Index.html`.
+- Full Node CLI suite in a local checkout: pending.
