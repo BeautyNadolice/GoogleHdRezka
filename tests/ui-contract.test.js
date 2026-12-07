@@ -17,8 +17,9 @@ assert.match(html, /Очікую нові серії/, "The approved unified wai
 assert.match(html, /Не зацікавило/, "The not-interested status must be available");
 assert.match(html, /value="Жду перевод"/, "Legacy translation status value must remain unchanged");
 assert.match(html, /value="Жду следующий сезон"/, "Legacy next-season status value must remain unchanged");
-assert.match(html, /hdrezka-desktop-header\.jpg/, "Approved header artwork must be referenced");
-assert.match(html, /hdrezka-desktop-sidebar\.webp/, "Approved sidebar artwork must be referenced");
+assert.match(html, /hdrezka-main-nightscape-4x\.webp/, "Approved main Nightscape artwork must be referenced");
+assert.match(html, /hdrezka-sidebar-nightscape-4x\.webp/, "Approved sidebar Nightscape artwork must be referenced");
+assert.doesNotMatch(html, /hdrezka-desktop-(?:header\.jpg|sidebar\.webp)/, "Superseded artwork paths must not remain in the Google UI");
 assert.doesNotMatch(html, /Авторизовано/, "Google Edition must not claim direct HDRezka authorization");
 assert.doesNotMatch(script, /add-open-2/, "Removed duplicate add button must not be referenced");
 
