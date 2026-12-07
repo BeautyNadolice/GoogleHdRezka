@@ -70,3 +70,4 @@ Distinguish source checks, local tests, live Apps Script runtime, Drive/Sheets b
 - [ ] If HtmlService blocks external images, embed the same approved bytes into the existing Apps Script source; no new Drive folders or environments.
 
 Reference: `ARTWORK_REFERENCE_2026-12-07.md`. Source update only; live Apps Script remains unchanged.
+\n\n### 2026-12-07 source test result\n\n- [x] Execute `tests/merge-contract.test.js` assertions against current `Code.gs` in an isolated JavaScript harness with synthetic in-memory fixtures only — PASS.\n- [x] Execute `tests/ui-contract.test.js` assertions against current `Index.html` in an isolated JavaScript harness — PASS.\n- [ ] Run the complete repository test suite with the Node CLI from a local checkout and record exact output.\n- [ ] Verify artwork inside the existing HtmlService runtime.\n
