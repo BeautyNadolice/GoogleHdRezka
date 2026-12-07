@@ -80,7 +80,7 @@ This audit does **not** prove the source is synchronized to the live Apps Script
 
 The Google Edition source has been updated on the single `main` branch. It is **not yet a verified live Apps Script release**. The next required action is the read-only inventory in the existing main Apps Script project, followed by review of its redacted result. Do not run setup, import, restore, or deploy before that review.
 
-The Vercel application and its Production deployment remain untouched.
+The Vercel application is a separate reference/rollback edition. Its Nightscape visual update was approved and published on 2026-12-07; no Vercel changes were part of this Google source update.
 
 
 ## 6. Addendum — approved Nightscape artwork (2026-12-07)
