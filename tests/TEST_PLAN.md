@@ -14,7 +14,7 @@ This plan applies to the single designated main Apps Script project and its one 
 - [x] Full-document read-back comparisons are used after save/import/restore writes.
 - [x] UI displays legacy waiting statuses under one Ukrainian label without changing stored values.
 - [x] Edit controls call a defined `openEdit()` handler.
-- [x] `tests/ui-contract.test.js` is present and its source syntax compiles; its assertions cover DOM references, status mapping, artwork references and the edit handler.
+- [x] `tests/ui-contract.test.js` is present; its assertions cover DOM references, status mapping, the approved Nightscape main/sidebar asset names, rejection of superseded desktop asset names, and the edit handler.
 - [ ] Run the repository's complete Node test files in a local checkout and record the exact output.
 
 ## 2. Read-only inspection of the existing main Google project
@@ -59,3 +59,14 @@ Perform only after the read-only inventory is reviewed and only with the user's 
 ## 5. Reporting discipline
 
 Distinguish source checks, local tests, live Apps Script runtime, Drive/Sheets behavior, deployment settings, and actual user-visible verification. Mark a check passed only after observing that exact result.
+
+
+## 6. Approved artwork update — 2026-12-07
+
+- [x] Google `Index.html` references `hdrezka-main-nightscape-4x.webp` and `hdrezka-sidebar-nightscape-4x.webp` from the approved static host.
+- [x] UI contract assertions updated to require those filenames and reject the old `hdrezka-desktop-header.jpg` / `hdrezka-desktop-sidebar.webp` references.
+- [ ] Run `node tests/ui-contract.test.js` and the complete Node test suite after this source update; record exact output.
+- [ ] Verify both image requests inside the existing Apps Script HtmlService runtime. Do not create a second project or deployment.
+- [ ] If HtmlService blocks external images, embed the same approved bytes into the existing Apps Script source; no new Drive folders or environments.
+
+Reference: `ARTWORK_REFERENCE_2026-12-07.md`. Source update only; live Apps Script remains unchanged.
