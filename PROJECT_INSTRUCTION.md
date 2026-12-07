@@ -10,7 +10,7 @@
 - Work with the one already designated main Google Apps Script project.
 - Use its one existing Google Drive library and the repository's `main` branch.
 - Do not create a second Apps Script project, deployment, Drive folder, test library, or parallel dataset.
-- Keep the existing Vercel application untouched as the rollback/reference version.
+- Keep Vercel as a separate reference/rollback edition; the Nightscape visual update was approved and published on 2026-12-07. Do not make further Vercel changes unless separately requested.
 - Do not change the existing Google Web App URL or deployment identity without a separate explicit decision.
 - Never put personal library data, cookies, OAuth tokens, API keys, Script Property values, or private Drive IDs into GitHub or chat.
 
