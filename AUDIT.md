@@ -81,3 +81,32 @@ This audit does **not** prove the source is synchronized to the live Apps Script
 The Google Edition source has been updated on the single `main` branch. It is **not yet a verified live Apps Script release**. The next required action is the read-only inventory in the existing main Apps Script project, followed by review of its redacted result. Do not run setup, import, restore, or deploy before that review.
 
 The Vercel application and its Production deployment remain untouched.
+
+
+## 6. Addendum — approved Nightscape artwork (2026-12-07)
+
+### Evidence
+- The Vercel repository `BeautyNadolice/hdrezka-tracker` `main` contains both approved WebP assets:
+  - `public/images/hdrezka-main-nightscape-4x.webp` (5736 × 3548).
+  - `public/images/hdrezka-sidebar-nightscape-4x.webp` (1360 × 3548).
+- Vercel Production commit: `94b32abff2ee15c1e0efbe05bc58a3569e741043`.
+- Production deployment: `dpl_FLmnQTnn4nnZHduZnCJ2Hj9M83KK`, state `READY`, alias `hdrezka-tracker.vercel.app`.
+- The user reviewed the Production screenshot and approved the result (“super”).
+
+### Google source action
+- `Index.html` now references the main Nightscape crop for the dashboard background and hero, and the vertical crop for the sidebar.
+- Dark overlays preserve contrast; the sidebar artwork is hidden on narrow mobile layouts.
+- `tests/ui-contract.test.js` was updated to require both new filenames and reject the superseded desktop filenames.
+- Exact mapping and constraints: `ARTWORK_REFERENCE_2026-12-07.md`.
+
+### Status / limits
+- **Implemented in Google GitHub source:** YES.
+- **Test assertion updated:** YES.
+- **Full Node test suite rerun after this change:** NOT VERIFIED in this pass.
+- **Copied to the existing Apps Script editor:** NO.
+- **Existing Apps Script deployment updated:** NO.
+- **HtmlService image loading:** NOT VERIFIED.
+- **Drive/Sheets/live library:** not accessed or changed.
+- No Google runtime, Drive write, import, restore or deployment was performed.
+
+This is a targeted visual-source update, not a new general audit and not a change to the Google data contract or backend.
