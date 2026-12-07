@@ -102,7 +102,9 @@ The Vercel application is a separate reference/rollback edition. Its Nightscape 
 ### Status / limits
 - **Implemented in Google GitHub source:** YES.
 - **Test assertion updated:** YES.
-- **Full Node test suite rerun after this change:** NOT VERIFIED in this pass.
+- **`tests/merge-contract.test.js` assertions:** PASS in an isolated JavaScript harness with synthetic in-memory fixtures; no real library file was read.
+- **`tests/ui-contract.test.js` assertions:** PASS in an isolated JavaScript harness against current `Index.html`.
+- **Full Node CLI suite in a local checkout:** NOT RUN / pending.
 - **Copied to the existing Apps Script editor:** NO.
 - **Existing Apps Script deployment updated:** NO.
 - **HtmlService image loading:** NOT VERIFIED.
