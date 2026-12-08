@@ -78,3 +78,13 @@ Reference: `ARTWORK_REFERENCE_2026-12-07.md`. Source update only; live Apps Scri
 - [x] Execute `tests/ui-contract.test.js` assertions against current `Index.html` in an isolated JavaScript harness — PASS.
 - [ ] Run the complete repository test suite with the Node CLI from a local checkout and record exact output.
 - [ ] Verify artwork inside the existing HtmlService runtime.
+
+
+## 7. Source-record deletion guard — 2026-12-08
+
+- [x] Ordinary `saveEntries()` rejects removal of an existing HDRezka-sourced record (identified by `source === HDRezka` or a `rezkaId`).
+- [x] Ordinary deletion of manual records remains permitted.
+- [x] Retaining an existing HDRezka record remains permitted.
+- [x] Contract assertions executed in an isolated V8 harness against current GitHub source; no real `library.json` was accessed.
+- [ ] Run the complete Node CLI test files from a local checkout.
+- [ ] Verify the change in the existing Apps Script runtime only after the read-only resource inventory and explicit live-update approval.
