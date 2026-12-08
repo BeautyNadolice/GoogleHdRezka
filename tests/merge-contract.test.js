@@ -4,11 +4,11 @@ const vm = require('vm');
 const assert = require('assert');
 
 let source = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8');
-source += '\n;globalThis.__test={validateEntries_,validateImportRecords_,mergeEntries_,parseLibraryText_};';
+source += '\n;globalThis.__test={validateEntries_,validateImportRecords_,mergeEntries_,parseLibraryText_,validateNoSourceEntryLoss_};';
 const context = { Map, Set, Date, JSON, Object, String, Number, Array, Math };
 vm.createContext(context);
 vm.runInContext(source, context);
-const { validateEntries_, validateImportRecords_, mergeEntries_, parseLibraryText_ } = context.__test;
+const { validateEntries_, validateImportRecords_, mergeEntries_, parseLibraryText_, validateNoSourceEntryLoss_ } = context.__test;
 
 const current = [
   { id: 1, title: 'Manual title', source: 'Вручную', status: 'Смотрю' },
@@ -25,6 +25,21 @@ assert.strictEqual(merged.entries[1].rating, 9);
 assert.strictEqual(merged.entries[1].customField, 'keep');
 assert.strictEqual(merged.entries[1].episode, '4');
 assert.strictEqual(merged.stats.updated, 1);
+assert.throws(
+  () => validateNoSourceEntryLoss_(
+    [{ id: 22, rezkaId: "22", source: "HDRezka", title: "Keep me" }],
+    []
+  ),
+  /SOURCE_ENTRY_DELETE_BLOCKED/
+);
+assert.doesNotThrow(() => validateNoSourceEntryLoss_(
+  [{ id: "manual-1", source: "Вручну", title: "Can delete" }],
+  []
+));
+assert.doesNotThrow(() => validateNoSourceEntryLoss_(
+  [{ id: 22, rezkaId: "22", source: "HDRezka", title: "Keep me" }],
+  [{ id: 22, rezkaId: "22", source: "HDRezka", title: "Keep me" }]
+));
 assert.throws(() => validateImportRecords_([{ title: 'A', rezkaId: '1' }, { title: 'B', rezkaId: '1' }]), /Повторяющийся ID/);
 assert.throws(() => validateEntries_([{ id: 1, title: 'A' }, { id: 1, title: 'B' }]), /Повторяется ID/);
 const parsed = parseLibraryText_(JSON.stringify({ version: 1, updatedAt: '2026-01-01', customMeta: 'preserve', entries: [] }));
