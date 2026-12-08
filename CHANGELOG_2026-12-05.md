@@ -50,3 +50,12 @@ No live Apps Script source synchronization or deployment was performed. No Drive
 - `tests/merge-contract.test.js` assertions: PASS in an isolated JavaScript harness with synthetic in-memory fixtures; no real library file was read.
 - `tests/ui-contract.test.js` assertions: PASS in an isolated JavaScript harness against current `Index.html`.
 - Full Node CLI suite in a local checkout: pending.
+
+
+## 2026-12-08 — protect imported HDRezka records
+
+- Added a server-side guard to ordinary `saveEntries()` so an existing HDRezka-sourced record cannot be removed through a normal UI save, even if a stale/buggy client submits an incomplete array.
+- Manual-record deletion remains allowed; HTML import merge and explicit backup restore are unchanged.
+- Added merge-contract assertions for blocked source deletion, allowed manual deletion, and allowed source-record retention.
+- Isolated V8 contract run: PASS (24 assertions across merge/data-safety and UI contracts); no real `library.json` accessed.
+- Full Node CLI suite from a local checkout remains pending. Live Apps Script has not been updated.
