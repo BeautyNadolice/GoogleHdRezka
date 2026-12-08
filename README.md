@@ -67,3 +67,8 @@ See [PROJECT_INSTRUCTION.md](PROJECT_INSTRUCTION.md), [AUDIT.md](AUDIT.md), [CHA
 ## Approved visual baseline — 2026-12-07
 
 The user approved the Nightscape artwork after reviewing the live Vercel Production screenshot. Google `Index.html` now references the same main and sidebar crops. See [`ARTWORK_REFERENCE_2026-12-07.md`](ARTWORK_REFERENCE_2026-12-07.md) for asset paths, dimensions, production commit/deployment evidence and the remaining HtmlService verification gate. This is a source-only update; the existing Apps Script deployment has not been updated.
+
+
+## Data-loss safeguard — 2026-12-08
+
+The backend now rejects ordinary `saveEntries()` requests that omit an existing HDRezka record. This protects source records against accidental removal by an incomplete client payload. Manual records can still be deleted normally. The guard does not change HTML import merge behavior or explicit backup restoration. The current source-only contract checks pass; live Apps Script deployment remains unchanged.
