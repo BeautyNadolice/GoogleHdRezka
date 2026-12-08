@@ -180,6 +180,16 @@ function getAppData() {
  * Replace library with optimistic concurrency protection.
  * Client must send updatedAt returned by getAppData().
  */
+function validateNoSourceEntryLoss_(currentEntries, nextEntries) {
+  const nextIds = new Set(nextEntries.map(function (entry) { return String(entry.id); }));
+  (Array.isArray(currentEntries) ? currentEntries : []).forEach(function (entry) {
+    if ((entry.source === APP.SOURCE || entry.rezkaId != null) &&
+        !nextIds.has(String(entry.id))) {
+      throw new Error("SOURCE_ENTRY_DELETE_BLOCKED: HDRezka records cannot be removed through ordinary save.");
+    }
+  });
+}
+
 function saveEntries(entries, expectedUpdatedAt, action) {
   validateEntries_(entries);
   if (entries.length > APP.MAX_ENTRIES) throw new Error("Слишком много записей.");
@@ -196,7 +206,7 @@ function saveEntries(entries, expectedUpdatedAt, action) {
     if (!expectedUpdatedAt || current.updatedAt !== expectedUpdatedAt) {
       throw new Error("LIBRARY_CONFLICT: отсутствует или устарела версия библиотеки. Обнови страницу и повтори изменение.");
     }
-
+    validateNoSourceEntryLoss_(current.entries, entries);
     createBackup_(ctx, current, started);
     logEvent_(runId, "backup_created", "info", "Резервная копия создана до записи.");
     const next = Object.assign({}, current, {
