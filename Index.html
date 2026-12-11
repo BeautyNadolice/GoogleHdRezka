@@ -148,7 +148,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
   <section class="modal">
     <div class="modal-head"><div><div class="eyebrow">БЕЗПЕЧНИЙ ІМПОРТ</div><h2>Імпорт збереженої сторінки HDRezka</h2></div><button class="close" id="import-close">×</button></div>
     <p class="muted">Вибери HTML-файл, збережений у браузері після відкриття своєї бібліотеки HDRezka. Прямий запит з Apps Script не використовується: сайт повертає захисну сторінку.</p>
-    <div class="form-full"><label for="html-file">HTML-файл</label><input type="file" id="html-file" accept=".html,.htm,text/html"></div>
+    <div class="form-full"><label for="html-file">HTML або JSON-файл</label><input type="file" id="html-file" accept=".html,.htm,.json,text/html,application/json"></div>
     <div id="import-message" class="hint">Після аналізу з’явиться попередній перегляд. До підтвердження дані Google Drive не змінюються.</div>
     <div id="preview" class="import-preview hidden"></div>
     <div class="modal-actions"><button class="secondary" id="import-cancel">Закрыть</button><button class="primary" id="import-commit" disabled>Підтвердити імпорт</button></div>
@@ -340,15 +340,22 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
   }
   async function analyzeImport(file){
     pendingImport=null;$("import-commit").disabled=true;$("preview").classList.add("hidden");
-    if(!file){$("import-message").textContent="Вибери HTML-файл.";return;}
-    $("import-message").textContent="Читаю та перевіряю HTML…";
+    if(!file){$("import-message").textContent="Вибери HTML або JSON-файл.";return;}
+    $("import-message").textContent="Читаю та перевіряю файл…";
     try{
-      const html=await file.text();
-      if(html.length<5000)throw new Error("Файл слишком маленький для сохранённой страницы библиотеки.");
-      const records=parseSavedHtml(html);
+      const raw=await file.text();
+      let records;
+      if(/\\.json$/i.test(file.name)){
+        const payload=JSON.parse(raw);
+        records=Array.isArray(payload)?payload:payload.records;
+        if(!Array.isArray(records)||!records.length)throw new Error("JSON не містить непорожній масив records.");
+      }else{
+        if(raw.length<5000)throw new Error("Файл слишком маленький для сохранённой страницы библиотеки.");
+        records=parseSavedHtml(raw);
+      }
       const preview=await call("previewHtmlImport",records);
       pendingImport=records;
-      $("preview").innerHTML="<strong>Предварительный результат</strong><p>Найдено в HTML: "+records.length+"<br>Новых записей: "+preview.added+"<br>Обновлений: "+preview.updated+"<br>Без изменений: "+preview.unchanged+"<br>Всего после импорта: "+preview.resultTotal+"</p><small>Пользовательские статусы и заметки будут сохранены.</small>";
+      $("preview").innerHTML="<strong>Предварительный результат</strong><p>Записей в файле: "+records.length+"<br>Новых записей: "+preview.added+"<br>Обновлений: "+preview.updated+"<br>Без изменений: "+preview.unchanged+"<br>Всего после импорта: "+preview.resultTotal+"</p><small>Пользовательские статусы и заметки будут сохранены.</small>";
       $("preview").classList.remove("hidden");$("import-message").textContent="Перевірку пройдено. Запис у Drive ще не виконувався.";
       $("import-commit").disabled=false;
     }catch(e){$("import-message").textContent=e.message;pendingImport=null;}
