@@ -345,7 +345,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
     try{
       const raw=await file.text();
       let records;
-      if(/\\.json$/i.test(file.name)){
+      if(/\.json$/i.test(file.name)){
         const payload=JSON.parse(raw);
         records=Array.isArray(payload)?payload:payload.records;
         if(!Array.isArray(records)||!records.length)throw new Error("JSON не містить непорожній масив records.");
