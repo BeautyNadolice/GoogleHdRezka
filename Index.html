@@ -62,14 +62,14 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
       <div class="hero-title"><div class="hero-icon">▣</div><div><h1>Моя бібліотека</h1><p>Усе, що дивишся, плануєш і вже переглянув.</p></div></div>
       <div class="hero-actions">
         <button class="primary" id="add-open" title="Додати тайтл" aria-label="Додати тайтл">＋</button>
-        <button class="secondary" id="import-open">Імпорт HTML</button>
+        <button class="secondary" id="import-open">Імпорт HTML / JSON</button>
         <button class="secondary" id="history-open">Історія</button>
         <button class="secondary" id="reload">Оновити</button>
       </div>
     </header>
 
     <section class="servicebar">
-      <div class="service"><div class="service-logo">HD</div><div><strong>HDRezka</strong><small>Оновлення через збережену HTML-сторінку</small></div><span class="service-badge">Ручний імпорт</span></div>
+      <div class="service"><div class="service-logo">HD</div><div><strong>HDRezka</strong><small>Імпорт зі збереженої HTML-сторінки або JSON</small></div><span class="service-badge">Ручний імпорт</span></div>
       <div class="service"><div class="service-logo drive">◆</div><div><strong>Сховище Google Drive</strong><small id="connection-text">Завантаження бібліотеки…</small></div><span class="service-badge" id="drive-status">Перевірка</span></div>
       <div class="service-meta"><small id="updated-at">Останнє оновлення: —</small><small>Google Apps Script · один основний проєкт</small></div>
     </section>
@@ -147,7 +147,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
 <div id="import-modal" class="modal-bg hidden">
   <section class="modal">
     <div class="modal-head"><div><div class="eyebrow">БЕЗПЕЧНИЙ ІМПОРТ</div><h2>Імпорт збереженої сторінки HDRezka</h2></div><button class="close" id="import-close">×</button></div>
-    <p class="muted">Вибери HTML-файл, збережений у браузері після відкриття своєї бібліотеки HDRezka. Прямий запит з Apps Script не використовується: сайт повертає захисну сторінку.</p>
+    <p class="muted">Вибери HTML-файл, збережений у браузері після відкриття своєї бібліотеки HDRezka. Використовуй HTML-файл або JSON-експорт із Brave Extension.</p>
     <div class="form-full"><label for="html-file">HTML або JSON-файл</label><input type="file" id="html-file" accept=".html,.htm,.json,text/html,application/json"></div>
     <div id="import-message" class="hint">Після аналізу з’явиться попередній перегляд. До підтвердження дані Google Drive не змінюються.</div>
     <div id="preview" class="import-preview hidden"></div>
@@ -380,7 +380,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
   $("history-open").onclick=()=>{$("history-panel").classList.toggle("hidden");if(!$("history-panel").classList.contains("hidden"))loadHistory();};
   $("history-refresh").onclick=$("backup-refresh").onclick=loadHistory;
   $("entry-close").onclick=$("entry-cancel").onclick=closeEntry;$("entry-save").onclick=saveEntry;
-  $("import-open").onclick=()=>{$("import-modal").classList.remove("hidden");$("html-file").value="";$("import-message").textContent="Вибери HTML-файл.";pendingImport=null;$("import-commit").disabled=true;$("preview").classList.add("hidden");};
+  $("import-open").onclick=()=>{$("import-modal").classList.remove("hidden");$("html-file").value="";$("import-message").textContent="Вибери HTML або JSON-файл.";pendingImport=null;$("import-commit").disabled=true;$("preview").classList.add("hidden");};
   $("import-close").onclick=$("import-cancel").onclick=()=>$("import-modal").classList.add("hidden");
   $("html-file").addEventListener("change",e=>analyzeImport(e.target.files[0]));$("import-commit").onclick=commitImport;$("reload").onclick=load;
   load();
