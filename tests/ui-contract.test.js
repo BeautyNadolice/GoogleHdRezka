@@ -53,7 +53,7 @@ assert.doesNotMatch(script, /add-open-2/, "Removed duplicate add button must not
  */
 const vm = require("vm");
 const backend = fs.readFileSync(path.join(__dirname, "..", "Code.gs"), "utf8") +
-  '\\n;globalThis.__detailsTest={parseHdrezkaMetadataHtml_};';
+  '\n;globalThis.__detailsTest={parseHdrezkaMetadataHtml_};';
 const backendContext = { Map, Set, Date, JSON, Object, String, Number, Array, Math, URL };
 vm.createContext(backendContext);
 vm.runInContext(backend, backendContext);
