@@ -316,8 +316,8 @@ function extractFirstHtmlBlock_(html, tagName, className, attrName, attrValue) {
     const token = tokens[i];
     if (token.closing || token.tagName !== wantedTag) continue;
     if (className) {
-      const classes = getHtmlAttribute_(token.raw, "class").split(/\\s+/);
-      const required = className.split(/\\s+/);
+      const classes = getHtmlAttribute_(token.raw, "class").split(/\s+/);
+      const required = className.split(/\s+/);
       if (!required.every(function (name) { return classes.indexOf(name) !== -1; })) continue;
     }
     if (attrName && getHtmlAttribute_(token.raw, attrName) !== attrValue) continue;
@@ -401,7 +401,7 @@ function extractFirstTagByClass_(html, tagName, className) {
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
     if (token.closing || token.tagName !== tagName.toLowerCase()) continue;
-    const classes = getHtmlAttribute_(token.raw, "class").split(/\\s+/);
+    const classes = getHtmlAttribute_(token.raw, "class").split(/\s+/);
     if (classes.indexOf(className) !== -1) return token.raw;
   }
   return "";
@@ -414,7 +414,7 @@ function extractHtmlBlocksByClass_(html, className, tagName) {
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
     if (token.closing || (tagName && token.tagName !== tagName.toLowerCase())) continue;
-    const classes = getHtmlAttribute_(token.raw, "class").split(/\\s+/);
+    const classes = getHtmlAttribute_(token.raw, "class").split(/\s+/);
     if (classes.indexOf(className) === -1) continue;
     const block = extractFirstHtmlBlock_(html.slice(token.start), token.tagName, className);
     if (block) {
@@ -454,9 +454,9 @@ function extractMetaContent_(html, attrName, attrValue) {
 function htmlText_(html) {
   // Remove raw-text blocks and comments before token-based tag stripping.
   const source = String(html || "")
-    .replace(/<script\\b[\\s\\S]*?<\\/script>/gi, " ")
-    .replace(/<style\\b[\\s\\S]*?<\\/style>/gi, " ")
-    .replace(/<!--[\\s\\S]*?-->/g, " ");
+    .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ");
   const tokens = scanHtmlTagTokens_(source);
   const textParts = [];
   let cursor = 0;
@@ -465,7 +465,7 @@ function htmlText_(html) {
     cursor = token.end;
   });
   if (cursor < source.length) textParts.push(source.slice(cursor));
-  return htmlEntityDecode_(textParts.join(" ").replace(/\\s+/g, " ")).trim();
+  return htmlEntityDecode_(textParts.join(" ").replace(/\s+/g, " ")).trim();
 }
 
 function htmlEntityDecode_(value) {
