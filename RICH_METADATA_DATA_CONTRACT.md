@@ -277,3 +277,44 @@ Do not persist cookies, account credentials, or sync tokens in snapshots. Do not
 ### Data ownership
 
 Translator options and snapshots are source observations. The waiting status, user acknowledgement, and selected dubbing are user-owned. A source refresh may update source observations only; it must not overwrite those user decisions.
+
+## System-status precedence and pending-event contract (2026-12-12)
+
+### Display model
+
+- At most one primary system-status badge is displayed on a compact library item.
+- Progress-observation uncertainty («Статус перегляду неясний») is an independent small red secondary warning. It does not compete with the primary badge and never hides last-known progress.
+- Primary badge selection is presentation only. It must not delete, merge, or acknowledge any underlying event.
+- Progress/current episode/remaining count remains visible regardless of the primary badge.
+
+### Eligibility rules
+
+- «Реліз вийшов — перевір озвучку»: explicit source release transition for a title whose personal status is «Не вийшов».
+- «Вийшла нова озвучка»: released title, personal status «Ожидается хорошая озвучка», and a newly available option explicitly identified as non-Premium.
+- «Нова частина»: new part discovered through a successful complete HDRezka franchise snapshot and not already represented/linked in the library.
+- «Нові серії»: source-verified available episodes exceed last user-confirmed progress, except ordinary new episodes do not replace the watched status «Переглянуто».
+- Initial baseline, unchanged snapshots, incomplete captures and unknown source values do not create events.
+
+### Primary badge order
+
+When more than one eligible event exists, show the first eligible item in this order:
+
+1. release_became_available → «Реліз вийшов — перевір озвучку»
+2. ordinary_translator_added → «Вийшла нова озвучка»
+3. franchise_part_added → «Нова частина»
+4. episodes_added → «Нові серії»
+
+Release and translator events normally belong to different personal-status contexts; the fixed order is a defensive deterministic rule for legacy or inconsistent records. A franchise continuation takes precedence over routine episode availability. Episode counts/progress remain visible even when the episode event is not the primary badge.
+
+### Pending events and acknowledgement
+
+- Store eligible events independently, each with a stable event identity, source snapshot reference/time, state and acknowledgement time when applicable.
+- Only one event is shown as the primary badge, but lower-priority events remain pending and are promoted after higher-priority events are acknowledged or become ineligible.
+- Displaying a badge alone does not acknowledge it. Acknowledgement is specific to the event and requires the relevant detail content to have been reviewed or an explicit confirmation action.
+- An acknowledged event does not return on unchanged subsequent snapshots. A genuinely distinct later addition creates a new event.
+- If a personal status change makes an event ineligible, hide it but preserve its history. If the status later changes back, do not resurrect an already acknowledged unchanged event.
+- Progress uncertainty is cleared by a later successful progress observation, not by opening or acknowledging a card.
+
+### Compact UI
+
+Show one primary badge, optionally one independent red uncertainty note, and the existing progress/availability text. Do not stack multiple colored status badges on narrow screens. Pending lower-priority events remain available in the detail view with concise labels and review actions.
