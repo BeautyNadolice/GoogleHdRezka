@@ -346,3 +346,61 @@ Use a responsive modal/detail panel with a clear close/back action and this orde
 14. Translator checks never mutate personal status, selected dubbing, watch progress, or unknown record fields.
 
 No parser, UI, Drive data or deployment changes are included in this design update.
+
+## 15. System-status precedence and simultaneous events (2026-12-12)
+
+### One primary badge, independent secondary warning
+
+- A compact library row has one primary system-status badge at a time. Never concatenate several long statuses into one badge.
+- Progress-observation uncertainty («Статус перегляду неясний») is a separate small red secondary warning, not a competing primary badge. It must not hide the last-known progress or replace a meaningful primary event.
+- Keep source facts, personal status, derived primary status, secondary warning and event acknowledgement as separate state. Choosing which badge to display must never delete or acknowledge the underlying event.
+
+### Eligibility before precedence
+
+First determine which states are genuinely eligible; do not rank states that should not exist:
+
+- «Реліз вийшов — перевір озвучку»: only after explicit source evidence of release for a title whose personal status is «Не вийшов». It asks the user to inspect release/translation availability.
+- «Вийшла нова озвучка»: only for an already released title whose personal status is «Ожидается хорошая озвучка», and only for a newly available explicitly non-Premium option under the translator snapshot contract.
+- «Нова частина»: only for a newly detected HDRezka franchise part/continuation not already linked to the library record, based on a successful complete franchise snapshot.
+- «Нові серії»: only when verified available episodes exceed the user's last confirmed progress, and the personal status is not «Переглянуто» under the existing watched-title exception.
+- No event should be generated from missing/partial source data, first-baseline discovery, or an unchanged previously observed condition.
+
+### Primary badge precedence when multiple eligible states coexist
+
+Use this deterministic order for the single primary badge:
+
+1. «Реліз вийшов — перевір озвучку»
+2. «Вийшла нова озвучка»
+3. «Нова частина»
+4. «Нові серії»
+
+The first two are tied to mutually exclusive personal-status contexts in normal operation, but the order remains deterministic if imported/legacy data temporarily makes both eligible. A newly discovered franchise continuation takes precedence over routine episode availability because it may represent a separate title to inspect/add. Episode availability remains visible in the progress/remaining-episodes text even when another primary badge is shown.
+
+### Multiple events and acknowledgement
+
+- Keep all eligible event records internally, even when only one can occupy the primary badge.
+- A lower-priority event is pending, not discarded. When the higher-priority event is acknowledged or no longer eligible, promote the next pending event without requiring a new source change.
+- Acknowledgement is per event/identity, not a global “clear all” operation. Merely displaying a badge does not acknowledge it.
+- A user opening the relevant detail section may acknowledge the corresponding event only if that interaction clearly presents the new item/option; otherwise require explicit review/confirmation.
+- Do not repeatedly show an acknowledged event while its source snapshot remains unchanged. If a distinct new episode batch, franchise part or translator identity appears later, it is a new event.
+- If a user changes personal status, recompute eligibility but preserve event history. A state that becomes ineligible should be hidden, not deleted; if it becomes eligible again, do not resurrect an already acknowledged unchanged event.
+- The small progress-uncertainty warning is resolved only by a later successful progress observation; it is not acknowledged by opening the card.
+
+### Presentation fallback
+
+- Keep one primary badge and, when applicable, the independent red uncertainty note.
+- Do not add a row of multiple colored badges on narrow screens. Pending lower-priority events remain discoverable in the detail card, with concise labels and explicit review actions.
+- Progress and remaining episode count remain visible regardless of which primary badge wins.
+
+### Isolated precedence tests
+
+1. New franchise part plus new episodes: primary «Нова частина»; progress still reports available episodes.
+2. New dub plus new franchise part: primary «Вийшла нова озвучка»; franchise event remains pending.
+3. Release detected plus any stale lower-priority pending event: release status is primary; other event history is retained.
+4. Multiple pending events: acknowledging the primary promotes the next eligible pending event.
+5. Progress uncertainty plus any primary event: primary badge remains; uncertainty is a separate red secondary note.
+6. Watched title plus ordinary new episodes: no «Нові серії»; separately verified new franchise part may still appear.
+7. Acknowledged unchanged event does not return on repeated sync.
+8. Changing personal status hides ineligible states without deleting history or silently changing the personal status.
+
+No parser, UI, Drive data or deployment changes are included in this design update.
