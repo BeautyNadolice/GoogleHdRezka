@@ -8,9 +8,9 @@
 ## 1. Project boundaries
 
 - Work with the one already designated main Google Apps Script project.
-- Use its one existing Google Drive library and the repository's `main` branch.
+- Use its one existing Google Drive library. For this approved rich-metadata work, make repository changes only on `feature/rich-hdrezka-metadata-draft` until the user separately authorizes another branch.
 - Do not create a second Apps Script project, deployment, Drive folder, test library, or parallel dataset.
-- Keep Vercel as a separate reference/rollback edition; the Nightscape visual update was approved and published on 2026-12-07. Do not make further Vercel changes unless separately requested.
+- Google Edition is the canonical primary site. Vercel is a read-only visual/behavioral reference only. Do not change Vercel source, data, settings or Production deployment.
 - Do not change the existing Google Web App URL or deployment identity without a separate explicit decision.
 - Never put personal library data, cookies, OAuth tokens, API keys, Script Property values, or private Drive IDs into GitHub or chat.
 
@@ -76,13 +76,13 @@ Any missing container, partial list, duplicate ID, malformed title, or unrecogni
 
 ## 8. Source update and deployment procedure
 
-- Update source only in `BeautyNadolice/GoogleHdRezka` `main`.
+- Update source only in `BeautyNadolice/GoogleHdRezka` branch `feature/rich-hdrezka-metadata-draft`. Do not merge/rebase/cherry-pick into `main` without explicit approval.
 - Preserve the previous Git commits as rollback history.
 - After source changes, run syntax checks, in-memory contract checks, DOM reference checks, and repository tests.
 - A GitHub commit does not update the live Apps Script project automatically.
 - Before copying source into the existing Apps Script editor, confirm the editor is the main project and preserve its Script Properties and deployment identity.
 - Do not create a new Web App deployment as a test. Update the existing deployment only when the user explicitly asks for a live update and the main project's resources/settings have been audited.
-- Do not modify Vercel, its GitHub repository, its deployment, or its data.
+- Do not modify Vercel, its GitHub repository, its deployment, or its data. It remains a read-only reference.
 
 ## 9. Current source status
 
@@ -108,3 +108,21 @@ Any missing container, partial list, duplicate ID, malformed title, or unrecogni
 ### Source-only test status — 2026-12-07
 
 The current `tests/merge-contract.test.js` and `tests/ui-contract.test.js` assertions were executed against the current GitHub source in an isolated JavaScript harness using in-memory fixtures and no real `library.json`; both passed. The full Node CLI suite in a local checkout remains pending. HtmlService artwork loading and live Apps Script runtime remain unverified.
+
+
+## 11. Architecture decision confirmed — 2026-12-12
+
+The user explicitly confirmed:
+- **Google Edition is the primary and canonical site** for the Tracker.
+- **Vercel remains a read-only reference version** for visual/behavioral comparison only.
+- Rich metadata UI, library cards, Details, system statuses and future integration work target Google Edition (`Index.html` + `Code.gs`).
+- Google Drive `library.json` remains the canonical personal library; Google Sheets remain operation/sync logs.
+- Do not change Vercel source, data or Production deployment.
+
+## 12. Active branch and production boundary
+
+- All current source/documentation changes for this work stay on `feature/rich-hdrezka-metadata-draft`.
+- Do not merge, rebase, cherry-pick or push changes to `main` without separate explicit approval.
+- A GitHub commit on the feature branch does not update the existing Apps Script project or deployment.
+- Do not run `setupGoogleEdition()`, do not create a deployment, and do not write to Drive or the live library as part of audit/design work.
+- The existing live Apps Script project must be inspected read-only before any separately approved live source update.
