@@ -88,3 +88,21 @@ parseHdrezkaMetadataHtml_ in Code.gs now handles:
 - Missing/null/blank/empty arrays omitted, not deleted.
 - Before any future write: user explicit approval, lock, fresh re-read, optimistic concurrency, backup, validated patch, write, read-back comparison and audit.
 - Browser capture must not expose or transfer cookies/tokens into library/logs/GitHub.
+
+
+## Follow-up progress after the initial handoff — 2026-12-12
+
+The parser review continued on the same feature branch:
+- Parser now prefers visible `.b-post__description_text` over potentially truncated schema/Open Graph synopsis copies.
+- The balanced HTML fragment scanner now respects quoted `>` characters, skips HTML comments and ignores self-closing tags for nesting depth. It remains a limited fragment scanner, not a standards-compliant parser.
+- Added regression assertions for quoted `>` attributes, fake closing tags inside comments, self-closing elements, and a current franchise row with no link. Previous franchise rows with verified anchors retain their URLs.
+
+New commits:
+- `0712816658fa55d7285a27fc745a1c4be814929f` — synopsis priority and scanner hardening draft.
+- `7159950f1d0684e6b5d62847d38530151b155789` — scanner edge and unlinked current franchise tests.
+- `daa967b0c92afdb616f8d1c5e8b8dc8b23b57611` — scanner regex correction.
+- `a8883f267a0577af7798cbd16ec0e29b36d4e2df` — findings document update.
+
+Important validation note: GitHub Actions success for the earlier parser state (run `48925609660`) remains valid only for that earlier commit. A CI run covering these latest changes has not yet been confirmed. Do not call this new work CI-passed until a run for the new commit is observed.
+
+The repository fixtures still do not contain the full observed Doctor Stone popularity/franchise block as a sanitized real-fragment regression. Existing coverage for those selectors remains synthetic. The saved Project files could be searched, but raw-byte materialization was unavailable; do not claim the existing synthetic markup is a byte-extracted real fixture. Continue by obtaining or reconstructing a clearly labeled sanitized fragment, then run CI. No production Drive/Apps Script/Vercel operations were performed.
