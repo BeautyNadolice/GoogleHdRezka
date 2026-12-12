@@ -86,11 +86,24 @@ assert.ok(openDetailsStart >= 0 && openDetailsEnd > openDetailsStart, "Details h
 const openDetailsSource = script.slice(openDetailsStart, openDetailsEnd).trim();
 const renderDetails = new Function("entries", "$", "esc", "kindLabel", "safeWebUrl", "return (" + openDetailsSource + ");");
 
-let lastRenderedDetailsTitle = "";
-function renderRecord(record, libraryEntries) {
+let lastRenderedDetailsTitle = "";\nlet lastRenderedFranchisePreview = "";
+function renderRecord(record, libraryEntries, clickFranchiseIndex) {
   const nodes = {
     "details-title": { textContent: "" },
-    "details-content": { innerHTML: "" },
+    "details-content": {
+      innerHTML: "",
+      buttons: [],
+      querySelectorAll(selector) {
+        if (selector !== "[data-franchise-select]") return [];
+        const matches=[...this.innerHTML.matchAll(/data-franchise-select="(\\d+)"/g)];
+        this.buttons=matches.map(match=>{
+          const button={dataset:{franchiseSelect:match[1]},listeners:{},classList:{toggle(name,value){this[name]=value;}},addEventListener(name,fn){this.listeners[name]=fn;}};
+          return button;
+        });
+        return this.buttons;
+      }
+    },
+    "franchise-preview": { innerHTML: "", classList: { hidden: true, remove() { this.hidden = false; } } },
     "details-modal": { classList: { removed: false, remove() { this.removed = true; } } }
   };
   const before = JSON.stringify(record);
@@ -101,6 +114,8 @@ function renderRecord(record, libraryEntries) {
     value => { if (typeof value !== "string" || !value.trim()) return ""; try { const u = new URL(value.trim(), "https://rezka.ag/"); return /^https?:$/.test(u.protocol) ? u.href : ""; } catch (_) { return ""; } }
   );
   handler(record.id || "test");
+  if(clickFranchiseIndex!=null&&nodes["details-content"].buttons[clickFranchiseIndex])nodes["details-content"].buttons[clickFranchiseIndex].listeners.click();
+  lastRenderedFranchisePreview=nodes["franchise-preview"].innerHTML;
   assert.strictEqual(nodes["details-modal"].classList.removed, true, "Details modal should open");
   assert.strictEqual(nodes["details-title"].textContent, record.title || "Деталі тайтлу");
   lastRenderedDetailsTitle = nodes["details-title"].textContent;
@@ -139,7 +154,7 @@ assert.doesNotMatch(legacyDetails, /href="https:\/\/rezka\.ag\//, "Missing franc
 
 
 const richRecord = { id: "rich", title: "Тест", url: "https://rezka.ag/film/test.html", poster: "https://rezka.ag/poster.jpg", original: "Original title", releaseState: "Очікується прем'єра", imdbRating: 8.4, translationPopularity: [{ name: "AniLibria", percentage: 72, rank: 1 }], translators: [{ name: "AniLibria", language: "Українська", premium: true, active: true }], franchiseParts: [{ title: "Поточний тайтл", year: 2026, url: "https://rezka.ag/film/test.html", current: true }, { title: "Інша частина", year: 2025, url: "https://rezka.ag/film/other.html", current: false }] };
-const richDetails = renderRecord(richRecord, [richRecord, { id: "other", url: "https://rezka.ag/film/other.html" }]);
+const richDetails = renderRecord(richRecord, [richRecord, { id: "other", url: "https://rezka.ag/film/other.html" }], 1);
 assert.match(richDetails, /Original title/);
 assert.match(richDetails, /Очікується прем&#39;єра/);
 assert.match(richDetails, /IMDb/);
@@ -147,8 +162,8 @@ assert.match(richDetails, /8\.4/);
 assert.match(richDetails, /72%/);
 assert.match(richDetails, /PREMIUM/);
 assert.match(richDetails, /franchise-current/);
-assert.match(richDetails, /Вже є у бібліотеці/);
-assert.doesNotMatch(richDetails, /Kinopoisk|Кинопоиск/);
+assert.match(richDetails, /Переглянути частину/);\nassert.match(richDetails, /Вже є у бібліотеці/);\nassert.match(lastRenderedFranchisePreview, /Попередній перегляд частини/);\nassert.match(lastRenderedFranchisePreview, /Ця частина вже є у бібліотеці/);\nassert.match(lastRenderedFranchisePreview, /без запису/);
+assert.doesNotMatch(richDetails, /Kinopoisk|Кинопоиск/);\nassert.doesNotMatch(lastRenderedFranchisePreview, /saveEntries|commitHtmlImport/);
 
 const hostileDetails = renderRecord({
   id: "hostile", title: '<img src=x onerror="alert(1)">',
