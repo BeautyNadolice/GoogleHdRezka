@@ -138,3 +138,8 @@ Corrections:
 Added `tests/fixtures/doctor-stone-relations.html` as a minimized/reconstructed sanitized fragment based on source-extracted values and observed structure, not a byte-for-byte copy. No session/account material, scripts, player payloads or `.td.rating` values were included.
 
 CI run `48926832497` for commit `e79ccb2` — SUCCESS; all four steps passed. The parser still has no live Drive write or deployment path. Continue only on the feature branch.
+
+
+## Branch isolation check
+
+GitHub compare `main...feature/rich-hdrezka-metadata-draft` reports the feature branch as diverged: 115 commits ahead and 1 commit behind `main`. No merge, rebase or cherry-pick was performed. Keep the work isolated and do not merge to `main` without separate user approval. The latest parser/test code state was CI-verified in run `48926832497` (`e79ccb2`); later commits only updated project documentation/handoff and are outside the workflow's code/test path filters.
