@@ -184,10 +184,6 @@ function parseHdrezkaMetadataHtml_(html, options) {
         if (year) result.releaseYear = Number(year[1]);
       } else if (label === "страна") {
         result.country = value;
-      } else if (label === "из серии") {
-        // Preserve only an explicit catalogue category; do not infer format
-        // (TV/movie/OVA) from the title or franchise label.
-        if (/^аниме\b/i.test(value)) result.kind = "Аниме";
       } else if (label === "в качестве" || label === "качество") {
         result.quality = value;
       } else if (label === "возраст") {
