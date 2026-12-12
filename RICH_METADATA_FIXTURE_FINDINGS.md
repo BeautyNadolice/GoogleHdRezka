@@ -245,3 +245,26 @@ Verified from the saved page:
 The same franchise URL is present on the saved TV2 page «Избранный богами». This confirms a cross-season franchise relation, not the contents or ordering of the franchise page.
 
 Regression assertions added for translator IDs/order/names, active state, absence of Premium, franchise URL, and omission of popularity/franchise parts/Kinopoisk. This is a sanitized reconstructed fragment, not a byte-for-byte original HTML extract.
+
+
+## 22. Cartoon template validation — Horton (2026-12-12)
+
+A user-supplied ZIP contained a full browser-saved «Хортон» title page. The archive was inspected locally. Only a minimized, reconstructed sanitized fragment was added as `tests/fixtures/horton-cartoon.html`; the original HTML, companion assets, scripts, player payloads, actor identifiers, account/session values and unrelated extension files were not committed.
+
+Verified from the saved page:
+- Title: «Хортон»; original title: `Dr. Seuss's Horton!`.
+- IMDb rating: 6.6.
+- Release date: 6 October 2025; parsed year: 2025.
+- Country: США, Ирландия.
+- Genres: Приключения, Комедии, Фэнтези, Мюзиклы, Семейные, Детские, Мультсериалы, Зарубежные.
+- Quality: 720p; age label: `0+` with the visible family-viewing text; duration: 21 мин.
+- Full visible synopsis is present.
+- Explicit franchise link: `https://hdrezka-home.tv/franchises/4249-vse-chasti-multfilma-horton/`.
+
+Template limits observed:
+- The saved title page has no `.b-translators__list` / `#translators-list` block; translator options and popularity are therefore unknown/omitted, not empty.
+- The page visibly contains two season controls and episode controls for the selected season, but `parseHdrezkaMetadataHtml_` does not extract season/episode navigation or watch progress. Tests assert those fields are not emitted.
+- The page has a franchise link but no franchise-parts table; `franchiseParts` remains omitted.
+- The parser test covers shared title-page fields and the franchise URL only. It does not claim support for all cartoon templates.
+
+A second «Кис-Мяу» title-page HTML was also present in the ZIP and was inspected at a high level. It confirms another cartoon page with a season/episode navigation layout, but it has not been added as a fixture; no parser claims are based on it.
