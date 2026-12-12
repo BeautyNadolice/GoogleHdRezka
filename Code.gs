@@ -201,7 +201,7 @@ function parseHdrezkaMetadataHtml_(html, options) {
       const className = getHtmlAttribute_(item, "class");
       const id = getHtmlAttribute_(item, "data-translator_id");
       const titleAttr = getHtmlAttribute_(item, "title");
-      const name = titleAttr || htmlText_(item);
+      const name = (titleAttr || htmlText_(item)).trim();
       if (!name) return;
       const translator = { name: name };
       if (id && /^\d+$/.test(id)) translator.translatorId = id;
