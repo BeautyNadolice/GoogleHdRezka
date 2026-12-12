@@ -326,6 +326,27 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
     Object.keys(map).forEach(k=>$( "f-"+k).value=x?(x[map[k]]||""):(k==="kind"?"Аниме":k==="status"?"Смотрю":""));
   }
   function openEdit(id){openModal(id);}
+  function findFranchiseLocalMatch(candidateRezkaId, partUrl, currentEntryId, library){
+    const records=Array.isArray(library)?library:[];
+    const id=String(candidateRezkaId||"").trim();
+    const canonicalUrl=value=>{
+      const safe=safeWebUrl(value);if(!safe)return "";
+      try{const u=new URL(safe);return (u.origin+u.pathname).replace(/\\/$/,"").toLowerCase();}catch(_){return "";}
+    };
+    let matches=[],matchBy="";
+    if(id&&/^\\d+$/.test(id)){
+      matchBy="rezkaId";
+      matches=records.filter(entry=>entry&&String(entry.id)!==String(currentEntryId)&&String(entry.rezkaId||"").trim()===id);
+    }else{
+      const url=canonicalUrl(partUrl);
+      if(!url)return {state:"unverifiable",matchBy:null,matches:[]};
+      matchBy="canonicalUrl";
+      matches=records.filter(entry=>entry&&String(entry.id)!==String(currentEntryId)&&canonicalUrl(entry.url)===url);
+    }
+    if(matches.length>1)return {state:"ambiguous",matchBy:matchBy,matches:matches};
+    if(matches.length===1)return {state:"existing",matchBy:matchBy,matches:matches};
+    return {state:"not_found",matchBy:matchBy,matches:[]};
+  }
   function openDetails(id){
     const x=entries.find(e=>String(e.id)===String(id));if(!x)return;
     $("details-title").textContent=x.title||"Деталі тайтлу";
@@ -415,12 +436,15 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
           const partUrl=safeWebUrl(part.url);
           const idMatch=partUrl?new URL(partUrl).pathname.match(/\/(\d+)-[^/]+\.html$/i):null;
           const candidateRezkaId=idMatch?idMatch[1]:"";
-          const byId=candidateRezkaId?entries.find(entry=>entry.id!==x.id&&String(entry.rezkaId||"")===candidateRezkaId):null;
-          const byUrl=partUrl?entries.find(entry=>entry.id!==x.id&&safeWebUrl(entry.url)===partUrl):null;
-          const existing=byId||byUrl;
-          const presence=existing
-            ?'<strong class="local-part-mark">Ця частина вже є у бібліотеці'+(byId?' (збіг за HDRezka ID).':' (збіг за URL).')+'</strong>'
-            :partUrl?'<strong class="preview-new-mark">У бібліотеці не знайдена за HDRezka ID та точним URL.</strong>':'<strong class="metadata-muted">Наявність неможливо перевірити: джерело не надало посилання.</strong>';
+          const localMatch=findFranchiseLocalMatch(candidateRezkaId,partUrl,x.id,entries);
+          const existing=localMatch.state==="existing"?localMatch.matches[0]:null;
+          const presence=localMatch.state==="existing"
+            ?'<strong class="local-part-mark">Ця частина вже є у бібліотеці (збіг за '+(localMatch.matchBy==="rezkaId"?'HDRezka ID':'точним URL')+').</strong>'
+            :localMatch.state==="ambiguous"
+              ?'<strong class="metadata-muted">Знайдено кілька записів із однаковою ідентичністю. Автоматичний вибір заблоковано.</strong>'
+              :localMatch.state==="not_found"
+                ?'<strong class="preview-new-mark">Збігів у бібліотеці не знайдено за '+(localMatch.matchBy==="rezkaId"?'HDRezka ID':'точним URL')+'.</strong>'
+                :'<strong class="metadata-muted">Наявність неможливо перевірити: немає безпечного URL або HDRezka ID.</strong>';
           previewHost.innerHTML='<div class="franchise-preview-head"><strong>Попередній перегляд частини</strong><span>Кандидат · без запису</span></div>'+
             '<div class="metadata-row"><strong>'+esc(part.title||"Частина без назви")+'</strong>'+(part.year?'<small>Рік: '+esc(part.year)+'</small>':"")+
             '<small>Тип: не надано у списку франшизи</small>'+
