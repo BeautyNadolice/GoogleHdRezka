@@ -98,6 +98,7 @@ function previewMetadataEnrichment_(currentEntries, patches) {
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
       throw new Error("METADATA_CURRENT_INVALID: invalid current record.");
     }
+    if (entry.source !== APP.SOURCE && entry.rezkaId == null) return;
     if (entry.rezkaId != null && String(entry.rezkaId).trim()) {
       const key = String(entry.rezkaId).trim();
       if (!idIndex.has(key)) idIndex.set(key, []);
