@@ -225,3 +225,16 @@ Next:
 - Run #40 `48931775710` on `dcf9b68...` failed at the Horton country assertion only. Fixture safety passed; the parser returned the source-preserving text `США , Ирландия`, while the test expected `США, Ирландия`.
 - Test corrected to assert the parser's actual source-preserving output in commit `970039a6420d2a1ca1a53a016ca3b03947e9981d`. No parser code was changed.
 - Run #41 `48931842931` for `970039a...` was observed in progress. At the last check, checkout had passed and Node setup was still running; final result remains pending.
+
+
+### Horton cartoon CI resolved — run #42 SUCCESS
+
+GitHub Actions run #42 (`48931895711`) for code commit `66846a03bba73402b632aff4ce8b48d95e0ca406` completed SUCCESS. All four checks passed:
+- Fixture safety
+- Metadata parser and merge contracts
+- Merge contract
+- UI contract
+
+The only code adjustment for this cartoon template was to let duration extraction fall back to `td[itemprop="duration"]` after the existing `time[itemprop="duration"]` selector. The Horton test now passes for the source-observed `21 мин.` value. No season/episode progress parsing was added.
+
+Branch comparison after this work: `main...feature/rich-hdrezka-metadata-draft` remains diverged, 135 commits ahead / 1 behind at the time of check. No merge/rebase/cherry-pick. Keep all existing production boundaries unchanged.
