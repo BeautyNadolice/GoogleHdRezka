@@ -221,7 +221,7 @@ function parseHdrezkaMetadataHtml_(html, options) {
 
 function extractFirstHtmlBlock_(html, tagName, className, attrName, attrValue) {
   if (!/^[a-z][a-z0-9]*$/i.test(tagName)) return "";
-  const re = new RegExp("<" + tag + "\\b[^>]*>[\\s\\S]*?<\\/" + tag + "\\s*>", "gi");
+  const re = new RegExp("<" + tagName + "\\b[^>]*>[\\s\\S]*?<\\/" + tagName + "\\s*>", "gi");
   const blocks = html.match(re) || [];
   for (let i = 0; i < blocks.length; i++) {
     const opening = blocks[i].match(/^<[^>]+>/);
