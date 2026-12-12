@@ -167,5 +167,6 @@ assert.strictEqual(film.translators[5].premium, false);
 assert.strictEqual(film.translators[5].language, 'Украинский');
 assert.strictEqual(Object.prototype.hasOwnProperty.call(film, 'kinopoisk'), false);
 assert.throws(() => parseHdrezkaMetadataHtml_(''), /HDREZKA_HTML_INVALID/);
-assert.throws(() => parseHdrezkaMetadataHtml_('<html></html>', { expectedRezkaId: '' }), error => false);
+const unsafeUrl = parseHdrezkaMetadataHtml_('<main class="b-post"><meta itemprop="url" content="https://attacker.example/title"></main>');
+assert.strictEqual(Object.prototype.hasOwnProperty.call(unsafeUrl, 'url'), false);
 console.log('HDRezka sanitized fixture parser checks passed.');
