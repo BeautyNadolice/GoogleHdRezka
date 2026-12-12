@@ -556,9 +556,19 @@ assert.strictEqual(integratedRecord.watchedAt, '2026-11-30T10:00:00.000Z');
 assert.strictEqual(integratedRecord.lastViewedAt, '2026-12-01T10:00:00.000Z');
 assert.deepStrictEqual(toPlain(integratedRecord.customUserData), { pinned: true, source: 'manual' });
 assert.strictEqual(JSON.stringify(integratedOriginal), integratedBefore, 'Preview must not mutate the input library object');
+const integratedChangedFields = toPlain(integratedPreview.outcomes[0].changedFields).sort();
 assert.deepStrictEqual(
-  toPlain(integratedPreview.outcomes[0].changedFields).sort(),
-  ['description', 'duration', 'franchiseParts', 'franchiseUrl', 'genres', 'imdbRating', 'kind', 'original', 'poster', 'releaseDate', 'releaseYear', 'seasonNavigation', 'selectedEpisode', 'title', 'translators', 'url'].filter(field => field !== 'url').sort(),
-  'Only source-owned fields observed in the parser fixture should be listed as changed'
+  integratedChangedFields,
+  ['country', 'description', 'duration', 'episodeSchedule', 'franchiseParts', 'franchiseUrl', 'genres', 'imdbRating', 'original', 'poster', 'quality', 'releaseDate', 'releaseYear', 'seasonNavigation', 'selectedEpisode', 'title', 'translators'].sort(),
+  'The parser-to-preview pipeline should update exactly the source-owned fields present in this fixture'
 );
+assert.ok(!integratedChangedFields.includes('status'));
+assert.ok(!integratedChangedFields.includes('season'));
+assert.ok(!integratedChangedFields.includes('episode'));
+assert.ok(!integratedChangedFields.includes('totalEpisodes'));
+assert.ok(!integratedChangedFields.includes('dubbing'));
+assert.ok(!integratedChangedFields.includes('note'));
+assert.ok(!integratedChangedFields.includes('rating'));
+assert.ok(!integratedChangedFields.includes('favorite'));
+assert.ok(!integratedChangedFields.includes('url'));
 console.log('Integrated parser → metadata preview → personal-data preservation checks passed.');
