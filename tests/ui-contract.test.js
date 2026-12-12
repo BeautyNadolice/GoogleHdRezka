@@ -41,6 +41,13 @@ assert.match(html, /esc\(e\.title\)/, "Episode titles must be HTML-escaped");
 assert.match(html, /safeWebUrl\(p\.url\)/, "Franchise links must pass the HTTP(S)-only URL validator");
 assert.match(html, /rel="noopener"/, "External franchise links must use noopener");
 assert.match(html, /if\(!out\.replace\(\/<\[\^>\]\*>\/g,""\)\.trim\(\)\)/, "Empty metadata must show a safe empty-state message");
+assert.match(html, /details-hero/, "Details must use a poster-and-core-facts header");
+assert.match(html, /details-poster/, "Details must show the source poster when available");
+assert.match(html, /details-imdb/, "Details must show the IMDb-only score distinctly");
+assert.match(html, /translationPopularity/, "Translation popularity must be a separate section from translation quality");
+assert.match(html, /premium-mark/, "Premium translators must be visibly distinguished");
+assert.match(html, /franchise-current/, "The current franchise part must be highlighted");
+assert.match(html, /Вже є у бібліотеці/, "A franchise part already present in the library must be identified");
 
 
 assert.match(html, /Очікую нові серії/, "The approved unified waiting label must be present");
@@ -80,14 +87,14 @@ const openDetailsSource = script.slice(openDetailsStart, openDetailsEnd).trim();
 const renderDetails = new Function("entries", "$", "esc", "kindLabel", "safeWebUrl", "return (" + openDetailsSource + ");");
 
 let lastRenderedDetailsTitle = "";
-function renderRecord(record) {
+function renderRecord(record, libraryEntries) {
   const nodes = {
     "details-title": { textContent: "" },
     "details-content": { innerHTML: "" },
     "details-modal": { classList: { removed: false, remove() { this.removed = true; } } }
   };
   const before = JSON.stringify(record);
-  const handler = renderDetails([record], id => nodes[id], value =>
+  const handler = renderDetails(libraryEntries || [record], id => nodes[id], value =>
     String(value == null ? "" : value).replace(/[&<>"']/g, c =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
     value => value || "Інше",
@@ -129,6 +136,18 @@ const legacyDetails = renderRecord(legacy);
 assert.match(legacyDetails, /Додаткових метаданих для цього запису поки немає/);
 assert.doesNotMatch(legacyDetails, /undefined|null/);
 assert.doesNotMatch(legacyDetails, /href="https:\/\/rezka\.ag\//, "Missing franchise URL must not become a link to the site root");
+
+
+const richDetails = renderRecord(Object.assign({ id: "rich", title: "Тест", url: "https://rezka.ag/film/test.html", poster: "https://rezka.ag/poster.jpg", original: "Original title", releaseState: "Очікується прем'єра", imdbRating: 8.4, translationPopularity: [{ name: "AniLibria", percentage: 72, rank: 1 }], translators: [{ name: "AniLibria", language: "Українська", premium: true, active: true }], franchiseParts: [{ title: "Поточний тайтл", year: 2026, url: "https://rezka.ag/film/test.html", current: true }, { title: "Інша частина", year: 2025, url: "https://rezka.ag/film/other.html", current: false }] }, {}), [{ id: "rich", url: "https://rezka.ag/film/test.html" }, { id: "other", url: "https://rezka.ag/film/other.html" }]);
+assert.match(richDetails, /Original title/);
+assert.match(richDetails, /Очікується прем'єра/);
+assert.match(richDetails, /IMDb/);
+assert.match(richDetails, /8\\.4/);
+assert.match(richDetails, /72%/);
+assert.match(richDetails, /PREMIUM/);
+assert.match(richDetails, /franchise-current/);
+assert.match(richDetails, /Вже є у бібліотеці/);
+assert.doesNotMatch(richDetails, /Kinopoisk|Кинопоиск/);
 
 const hostileDetails = renderRecord({
   id: "hostile", title: '<img src=x onerror="alert(1)">',
