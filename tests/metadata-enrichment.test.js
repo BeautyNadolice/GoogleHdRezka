@@ -188,4 +188,38 @@ assert.strictEqual(Object.prototype.hasOwnProperty.call(film, 'kinopoisk'), fals
 assert.throws(() => parseHdrezkaMetadataHtml_(''), /HDREZKA_HTML_INVALID/);
 const unsafeUrl = parseHdrezkaMetadataHtml_('<main class="b-post"><meta itemprop="url" content="https://attacker.example/title"></main>');
 assert.strictEqual(Object.prototype.hasOwnProperty.call(unsafeUrl, 'url'), false);
+
+const richRelationsHtml = '<main class="b-post">' +
+  '<div id="translators-list">' +
+    '<div class="b-translator__item active" data-translator_id="111" title="HDrezka Studio"><span class="b-prem_translator">Premium</span></div>' +
+    '<div class="b-translator__item" data-translator_id="222" title="Украинский двухголосый"><img alt="Украинский"></div>' +
+  '</div>' +
+  '<span class="b-rgstats__help" title="&lt;div class=&quot;b-rgstats__list_item&quot;&gt;&lt;span class=&quot;title&quot;&gt;AniLibria&lt;/span&gt;&lt;span class=&quot;count&quot;&gt;50.91%&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;b-rgstats__list_item&quot;&gt;&lt;span class=&quot;title&quot;&gt;HDrezka Studio&lt;/span&gt;&lt;span class=&quot;count&quot;&gt;25.42%&lt;/span&gt;&lt;/div&gt;"></span>' +
+  '<a class="b-post__franchise_link_title" href="https://hdrezka-home.tv/franchises/1454-doctor-stone/"></a>' +
+  '<div class="b-post__partcontent">' +
+    '<div class="b-post__partcontent_item"><div class="td num">1</div><div class="td title"><a href="https://hdrezka-home.tv/anime/one.html">Doctor Stone TV4</a></div><div class="td year">2025</div><div class="td rating">9.1</div></div>' +
+    '<div class="b-post__partcontent_item current" data-url="https://hdrezka-home.tv/anime/two.html"><div class="td num">2</div><div class="td title">Doctor Stone TV5</div><div class="td year">2027</div><div class="td rating">9.8</div></div>' +
+  '</div>' +
+'</main>';
+const richRelations = parseHdrezkaMetadataHtml_(richRelationsHtml);
+assert.strictEqual(richRelations.translators.length, 2);
+assert.strictEqual(richRelations.translators[0].translatorId, '111');
+assert.strictEqual(richRelations.translators[0].premium, true);
+assert.strictEqual(richRelations.translators[0].active, true);
+assert.strictEqual(richRelations.translators[1].language, 'Украинский');
+assert.deepStrictEqual(toPlain(richRelations.translationPopularity), [
+  { name: 'AniLibria', percentage: 50.91, rank: 1 },
+  { name: 'HDrezka Studio', percentage: 25.42, rank: 2 }
+]);
+assert.strictEqual(richRelations.franchiseUrl, 'https://hdrezka-home.tv/franchises/1454-doctor-stone/');
+assert.strictEqual(richRelations.franchiseParts.length, 2);
+assert.strictEqual(richRelations.franchiseParts[0].title, 'Doctor Stone TV4');
+assert.strictEqual(richRelations.franchiseParts[0].sourceOrder, 1);
+assert.strictEqual(richRelations.franchiseParts[0].year, 2025);
+assert.strictEqual(richRelations.franchiseParts[0].url, 'https://hdrezka-home.tv/anime/one.html');
+assert.strictEqual(richRelations.franchiseParts[0].current, false);
+assert.strictEqual(richRelations.franchiseParts[1].current, true);
+assert.strictEqual(richRelations.franchiseParts[1].url, 'https://hdrezka-home.tv/anime/two.html');
+assert.strictEqual(Object.prototype.hasOwnProperty.call(richRelations.franchiseParts[0], 'rating'), false);
+
 console.log('HDRezka sanitized fixture parser checks passed.');
