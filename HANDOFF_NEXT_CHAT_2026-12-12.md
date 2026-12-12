@@ -280,3 +280,14 @@ Google Edition `Index.html` now exposes a read-only **Details** action for each 
 The details view is read-only. It does not call `saveEntries`, does not change the user's personal `status`, `season`, `episode`, `watchedAt`, notes, ratings, or selected dubbing, and does not infer personal watch progress from HDRezka catalogue availability. All displayed text is HTML-escaped; external links are passed through the existing HTTP(S)-only URL validator and use `rel="noopener"`.
 
 The UI contract test checks the modal, row action, handler, and rendering paths for `seasonNavigation`, `selectedEpisode`, and `episodeSchedule`. CI run #63 (`48933292416`) passed all four checks on commit `e16ef37a670adf144fd5ef73a3da95cade618af9`. CI #62 also passed for the UI implementation commit `0ec95edabe3dd3b0624dd7aac012d12b2e740105`.
+
+
+## Details UI follow-up — unknown episode availability (2026-12-12)
+
+A review found that the episode schedule renderer displayed “Не позначено” whenever `ep.available` was falsy. That incorrectly treated a missing/unknown value as an explicit negative catalogue marker. The renderer now shows the availability line only when `ep.available` is a boolean, matching the selected-episode rendering rule. A separate UI contract assertion guards this behavior.
+
+Commits:
+- `b54cfe2d9be55e5cf1b77e4c7478ce5865e628f7` — omit unknown episode availability in Details.
+- `468e5772c167be07ccd2eaa33d8c210c7e479d6a` — assert the omission contract.
+
+The latest UI files were re-read from the feature branch after these commits. No workflow run was returned for the latest test commit at handoff update time, so CI must be checked before declaring this follow-up verified. No production/Drive/Apps Script/Vercel operations were performed.
