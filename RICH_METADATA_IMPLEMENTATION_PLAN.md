@@ -762,3 +762,20 @@ The failed intermediate runs #121–#125 exposed test harness/escaping issues wh
 - UI contract regression checks the removed control and exercises the actual `saveEntry` handler against a legacy record, asserting preservation of `sourceSite`, unknown fields, and source metadata.
 - This is a branch-only UI change. It does not update the live Apps Script project or Google Drive library.
 
+
+
+## 26. Episode-position and personal-progress ownership audit — 2026-12-12
+
+Read-only inspection of the Vercel Production reference (`BeautyNadolice/hdrezka-tracker`, commit `94b32abff2ee15c1e0efbe05bc58a3569e741043`) confirmed that `season` and `episode` are parsed from the saved-list `.td.info` text. They are catalogue/list position, not a per-episode user watch record. The Vercel `watched` flag is only a title-level `.watched-row` / `.view.watched` marker. Its library merge explicitly refreshes source-owned `season`, `episode`, `availableUpdate` and `date`.
+
+Google Edition follows the same saved-list parsing semantics. The current Details UI previously called those values `Мій прогрес`; it now labels them `Дані зі списку HDRezka` for source records and shows a separate `Мій прогрес` section only when the explicit `userProgress` object exists.
+
+Backend ownership was made explicit: `userProgress` is now part of `USER_FIELDS`, but not `SOURCE_FIELDS` or `METADATA_ENRICHMENT_FIELDS`. A regression contract verifies that a source refresh can update the catalogue episode while preserving the user's independent episode, status and note. No migration of the existing 425 records was performed; the recorded read-only inventory found no usable episode progress in legacy `season` / `episode` / `totalEpisodes` values.
+
+Remaining implementation tasks:
+- Add an explicit editor control for `userProgress` (positive integer season/episode, with validation) and save it only through the ordinary user-edit path.
+- Decide how the Tracker obtains a verified latest-available episode per season. Do not equate `selectedEpisode` with the latest episode; it is merely the page's selected player row.
+- Keep `totalEpisodes` as legacy/uncategorized until its source semantics are verified. Do not use it to calculate remaining episodes by assumption.
+- Derive a remaining-episode phrase only when user and source positions can be compared within a verified season and a complete available-episode count is known.
+- Define progress-observation health and its repeated-failure threshold before implementing uncertainty warnings.
+- Keep `availableUpdate` as an independent source signal; never overwrite `userProgress` or personal status.
