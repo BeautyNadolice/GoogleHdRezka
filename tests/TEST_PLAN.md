@@ -88,3 +88,16 @@ Reference: `ARTWORK_REFERENCE_2026-12-07.md`. Source update only; live Apps Scri
 - [x] Contract assertions executed in an isolated V8 harness against current GitHub source; no real `library.json` was accessed.
 - [ ] Run the complete Node CLI test files from a local checkout.
 - [ ] Verify the change in the existing Apps Script runtime only after the read-only resource inventory and explicit live-update approval.
+
+
+## 8. Sanitized metadata HTML fixtures — 2026-12-12
+
+- [x] Add minimized Doctor Stone page markup containing the confirmed title, original title, IMDb-only score/votes, release date, country, genres, quality, age, duration, poster and trailer action selectors.
+- [x] Add minimized film markup containing the confirmed title/original title, IMDb-only score/votes, poster structure, translator IDs, active marker and Premium marker.
+- [x] Add `tests/fixtures/safety-check.test.js` to reject account/session fields, token-like fields, account navigation and scripts in fixture HTML.
+- [ ] Run `node tests/fixtures/safety-check.test.js` from a local checkout and record exact output.
+- [ ] Run `node tests/metadata-enrichment.test.js`, `node tests/merge-contract.test.js`, `node tests/ui-contract.test.js`, and the fixture safety check from a local checkout.
+- [ ] Build and test the parser against these fixtures only after its implementation is reviewed. Do not claim parser coverage from the fixture-presence checks.
+- [ ] Add further page-template fixtures for series and cartoons before treating those templates as supported.
+
+Fixture files are minimized selector-preserving extracts, not full raw captures. Values not directly confirmed by source inspection must not be added as fixture facts. Raw user-supplied HTML captures remain outside GitHub.
