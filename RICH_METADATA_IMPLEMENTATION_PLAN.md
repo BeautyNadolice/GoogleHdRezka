@@ -253,3 +253,47 @@ The initial scan is complete only when every existing record has an explicit out
 - New source-order items create discovery candidates. Reordering or changed labels update franchise metadata but do not create a new title if identity matches.
 - Missing rows in a later incomplete snapshot do not delete stored relationships. Removal requires a verified complete source snapshot or explicit user action.
 - The source's `current` flag identifies the current page's row in the franchise list; it is not a watch-progress field and must not overwrite the user's season/episode.
+
+
+## 15. Title detail card and responsive library UI (design baseline, 2026-12-12)
+
+### Library row/card
+
+- Retain the compact information hierarchy shown in the user's Vercel reference screenshot: poster, title, type, status badge, season/current episode and remaining available episodes, plus edit action.
+- On wide screens, use a responsive two-column library grid; on narrow screens, one column. Do not force a horizontally scrolling table on mobile.
+- System status occupies the status-badge position while active, but personal status remains stored. Progress/availability and the red progress-uncertainty note are separate lines.
+- The uncertainty note is small and red, secondary to the main status/progress. Do not replace last-known progress.
+- Poster and title open the detail card. Edit remains a separate explicit action and must not accidentally open the detail card.
+
+### Detail card layout
+
+Use a responsive modal/detail panel with a clear close/back action and this order:
+
+1. **Header:** poster on the left; title, original title, kind/year and compact status/progress facts on the right. Source release state is shown separately from personal/system status.
+2. **Core facts:** IMDb rating and IMDb link only when verified; release date/year, country, genres, quality, age rating and duration. Omit unavailable fields rather than showing empty labels or placeholders.
+3. **Synopsis:** full available HDRezka description below the header/core facts. Do not use the heading «Про что фильм»; use no heading or a concise «Анотація».
+4. **Translations:** list available translator names, language where known, Premium marker, and active/selected marker. Show source popularity percentages separately and label them as popularity, not quality. Do not infer a translator is good based on popularity. Premium must be visibly distinguished as paid and must not count as an acceptable non-Premium option for the user's waiting rule.
+5. **Franchise:** show ordered related parts with title/year; highlight current part; show IMDb rating only if verified from an IMDb-specific source. Selecting a part opens its local detail if present, otherwise shows a compact source preview with explicit add action.
+6. **Technical/source details:** avoid cluttering the main card with parser IDs, sync diagnostics, source metadata timestamps or raw URLs. Keep them in an optional expandable technical section only if needed for troubleshooting. No trailer-play button.
+
+### Missing data and loading states
+
+- Do not display fake placeholders, zero ratings, blank labels or invented values.
+- If a section has no verified data, omit it or show a concise neutral “not available” state only when the user needs to understand why a feature is absent.
+- Loading, source unavailable, parse failure and stale cached metadata are distinct states. A failed refresh must not make previously saved metadata disappear.
+- Clearly distinguish stored/cached metadata from newly refreshed data when a refresh failed.
+
+### Interaction and accessibility
+
+- Poster/title opens details; edit button opens editor; franchise part selection is separate from edit.
+- Close/back returns to the same filtered/sorted library position.
+- Keep keyboard focus usable in modal and provide visible focus states; buttons need descriptive labels, not icon-only actions without accessible text.
+- On mobile, stack poster above or beside title facts depending on available width; collapse long sections (translations/franchise) behind compact section headings without hiding the most important status/progress.
+- Keep personal status editing in the editor. System statuses are read-only and cannot appear as selectable editor options.
+
+### Preserve existing workflows
+
+- Keep current search, filters, sorting, editing and delete protections.
+- Remove the visible Source/site editor input as previously agreed, while preserving legacy stored `sourceSite` values.
+- Keep poster URL as an internal technical field if needed; do not make the user manage it in the main detail view.
+- Do not add a trailer-play control to the detail card.
