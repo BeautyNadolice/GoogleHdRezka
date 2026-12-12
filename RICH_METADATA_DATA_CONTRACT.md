@@ -234,3 +234,46 @@ No trailer-play button. Do not show empty labels, fake placeholders or guessed v
 - Personal statuses remain editable; system statuses are read-only and are not offered in the personal-status selector.
 - Retain existing search, filters, sorting, editing and deletion safeguards.
 - The visible Source/site editor field is removed, but legacy `sourceSite` data is preserved. Poster URL remains a technical field rather than a prominent detail-card field.
+
+
+## Translator snapshot and review-event contract (confirmed design, 2026-12-12)
+
+### Snapshot shape
+
+A complete translator observation should be represented separately from the current display list. Suggested logical shape (field names may be finalized during implementation):
+
+- snapshot: `capturedAt`, `sourceUrl`, `complete`;
+- each option: `translatorId` when supplied, `name`, `language` only when explicitly verified, `ageLabel` only when explicit, `premium` only when explicit, `active` only when explicit.
+
+Do not persist cookies, account credentials, or sync tokens in snapshots. Do not treat a partial parse as a complete snapshot.
+
+### Stable identity
+
+1. Use source `data-translator_id` as the primary identity.
+2. If the source ID is absent, use a conservative normalized composite of visible name and only those language/age attributes explicitly supported by the source.
+3. Do not use list position, active state, popularity, or Premium state as identity.
+4. A stable ID with a changed display label remains the same translator option.
+5. If fallback identity is ambiguous, mark the diff ambiguous; do not confidently classify it as a new option.
+
+### Snapshot comparison
+
+- Compare only two successful, complete observations.
+- The first complete observation establishes baseline and produces no new-translation event.
+- A newly observed identity triggers review only if `premium === false` is explicitly established.
+- A known Premium option changing to explicitly non-Premium can trigger one review event because an ordinary option has become available.
+- A new Premium option, unknown Premium state, or ordinary-to-Premium transition does not trigger an acceptable-voice-over event.
+- Changes to active selection, list order, popularity percentages/rank, or cosmetic label for the same stable ID do not create an event.
+- A missing, partial, inaccessible or failed translator observation does not delete prior options, reset the baseline, or create an event.
+
+### Waiting-status acknowledgement
+
+- Run this comparison only for a released title whose user-owned personal status is «Ожидается хорошая озвучка».
+- When the user manually re-applies/confirms this status after reviewing the options, save the latest complete translator snapshot as the reviewed baseline. All options already present in that snapshot are considered seen and must not trigger on the next sync.
+- When the user selects another personal status, pause this check without deleting snapshot history. If the user later selects the waiting status again, establish a fresh reviewed baseline at that time.
+- A newly qualifying ordinary option creates a single review event associated with that option's identity and first-seen snapshot. Unchanged subsequent snapshots must not repeat it.
+- Opening/reviewing the options or explicitly confirming the waiting status acknowledges the event. Event acknowledgement is separate from personal status.
+- Never change personal status or the selected legacy `dubbing` field automatically. The user decides whether the new option is suitable and which translation to select.
+
+### Data ownership
+
+Translator options and snapshots are source observations. The waiting status, user acknowledgement, and selected dubbing are user-owned. A source refresh may update source observations only; it must not overwrite those user decisions.
