@@ -321,3 +321,41 @@ The first isolated Google Edition UI implementation slice is committed on the ac
 CI workflow #75 / run `48934725175` passed on commit `00ae276830cc45a0c5851832b15b19de5d575e71`; all four jobs passed (fixture safety, metadata parser/merge, merge contract, UI contract). Documentation-only follow-up commits updated project instructions, plan and handoff; they do not alter the tested code.
 
 Next: complete Details layout and interaction gaps, then define and test the personal/system status model before adding status UI. Actual HtmlService visual verification remains pending and must not use Production without separate approval.
+
+## Continuation update — 2026-12-12 evening
+
+### Personal status vs. HDRezka system update
+The feature branch now separates the stored personal status from source update signals:
+- availableUpdate remains source-owned and is populated from the saved HDRezka continue-list link text.
+- hasSystemUpdate(record) returns true for a non-empty availableUpdate or the legacy stored value status === Новые серии.
+- The sidebar filter is labelled Оновлення HDRezka; legacy Новые серии remains discoverable but is disabled in the personal-status editor.
+- Legacy Новые серии is excluded from personal-status statistics and is not rendered as a personal-status pill.
+- On a card with an update, the concise system badge Нові серії occupies the personal-status badge position. The personal status remains stored unchanged and reappears when the system update is absent.
+- HTML import no longer emits a status property. New imported records get the existing backend default На потом; existing personal status and notes are preserved by mergeEntries_.
+- No migration was run on the 425 existing records.
+
+### Latest branch changes
+Latest known feature-branch commit at this handoff: 420efff2457a8b4e9f27a0c5b1b5c7ae269f90e3.
+Relevant commits in this continuation:
+- 478d0733339cb7f16102380d347ef8aa2ee52504 — separate system update signal from personal status in UI.
+- 72d30f3017f08aee5e62cd44e9f493f57a95848 — UI regression assertions.
+- 89dbf81f862cdcb30e83bce698e3b83a9bc14b26 — code comment clarifying ownership.
+- 0ea253dc9c31d1c4a32a3910bbae7aaae106f084 — system filter heading.
+- 279467bf3952559505ff507976efcd290d7a0e7a — merge contract for status preservation and separate update field.
+- ca16bac28509b48781a4c664547bbf9925023195 — system badge replaces personal-status badge visually.
+- 420efff2457a8b4e9f27a0c5b1b5c7ae269f90e3 — regression test for badge replacement.
+
+### Verification actually performed
+- Targeted V8 execution against current Code.gs: existing Просмотрено status and note remain unchanged when incoming source update says Новая серия; availableUpdate is stored separately.
+- Targeted V8 execution against current Code.gs: new imported record receives На потом, with availableUpdate retained separately.
+- Frontend inline JavaScript, UI test file and merge test file syntax compilation: PASS.
+- Card rendering contract: system badge replaces rather than accompanies personal status: PASS.
+- HTML scanner edge checks: quoted >, comments, self-closing tags, entity decoding and script raw-text handling: PASS.
+- Seven sanitized repository fixtures parsed successfully: Doctor Stone anime, Amziah King film, Doctor Stone relations, Grace of the Gods series relations, Horton cartoon, Kis-Meow cartoon and Returner's Magic TV2. Verified output included IMDb-only ratings, translator lists, franchise parts, season navigation, selected episode and episode schedule where present.
+- GitHub Actions run #134 succeeded on 478d073, before the later UI/merge regression test commits. No Actions run was returned for latest commit 420efff; do not claim the full current test suite or CI passed.
+
+### Next steps
+1. Run the complete repository Node test suite / GitHub Actions on latest branch head. The GitHub connector in the previous session did not expose a workflow-dispatch action; do not treat source compilation as a substitute for CI.
+2. Review the system progress contract in RICH_METADATA_DATA_CONTRACT.md: keep last known user progress separate from source's latest available episode. Do not infer or overwrite progress when source data is missing.
+3. Before implementing progress comparisons, confirm exact field semantics from sanitized representative fixtures and the existing Vercel reference. Do not migrate current season / episode fields without evidence.
+4. Keep all production boundaries above: no Drive/library.json writes, no Apps Script deployment changes, no setup function, no Vercel Production changes.
