@@ -12,9 +12,9 @@ const { validateEntries_, validateImportRecords_, mergeEntries_, parseLibraryTex
 
 const current = [
   { id: 1, title: 'Manual title', source: 'Вручную', status: 'Смотрю' },
-  { id: 22, rezkaId: '22', title: 'Old title', source: 'HDRezka', status: 'Просмотрено', note: 'my note', rating: 9, customField: 'keep', episode: '3' }
+  { id: 22, rezkaId: '22', title: 'Old title', source: 'HDRezka', status: 'Просмотрено', note: 'my note', rating: 9, customField: 'keep', season: '1 сезон', episode: '3 серия', userProgress: { season: 1, episode: 2, updatedAt: '2026-12-01T10:00:00.000Z' } }
 ];
-const imported = [{ id: 'rezka-22', rezkaId: '22', title: 'New title', source: 'HDRezka', episode: '4', status: 'На потом', note: 'parser note' }];
+const imported = [{ id: 'rezka-22', rezkaId: '22', title: 'New title', source: 'HDRezka', season: '1 сезон', episode: '4 серия', totalEpisodes: '12', userProgress: { season: 1, episode: 4 } , status: 'На потом', note: 'parser note' }];
 const merged = mergeEntries_(current, imported);
 assert.strictEqual(merged.entries.length, 2);
 assert.strictEqual(merged.entries[0].title, 'Manual title');
@@ -23,7 +23,10 @@ assert.strictEqual(merged.entries[1].status, 'Просмотрено');
 assert.strictEqual(merged.entries[1].note, 'my note');
 assert.strictEqual(merged.entries[1].rating, 9);
 assert.strictEqual(merged.entries[1].customField, 'keep');
-assert.strictEqual(merged.entries[1].episode, '4');
+assert.strictEqual(merged.entries[1].season, '1 сезон');
+assert.strictEqual(merged.entries[1].episode, '4 серия');
+assert.strictEqual(merged.entries[1].totalEpisodes, '12');
+assert.deepStrictEqual(merged.entries[1].userProgress, { season: 1, episode: 2, updatedAt: '2026-12-01T10:00:00.000Z' }, 'User watch progress must survive source season/episode refresh');
 assert.strictEqual(merged.entries[1].availableUpdate, undefined);
 assert.strictEqual(merged.stats.updated, 1);
 
