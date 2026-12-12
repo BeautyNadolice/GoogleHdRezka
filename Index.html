@@ -306,7 +306,8 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
         return '<div class="metadata-row"><strong>'+esc(label)+'</strong>'+(ep.title?'<div>'+esc(ep.title)+'</div>':"")+
           (ep.originalTitle?'<small>'+esc(ep.originalTitle)+'</small>':"")+
           (ep.releaseDate?'<small>Дата: '+esc(ep.releaseDate)+'</small>':"")+
-          '<small>'+(ep.selected?"Вибрана на сторінці · ":"")+'Доступність: '+(ep.available?"Є":"Не позначено")+'</small></div>';
+          (ep.selected?'<small>Вибрана на сторінці</small>':"")+
+          (typeof ep.available==="boolean"?'<small>Доступність у каталозі: '+(ep.available?"Є":"Не позначено")+'</small>':"")+'</div>';
       }).join("")+'</div>';
       out+=section("Розклад серій",body);
     }
