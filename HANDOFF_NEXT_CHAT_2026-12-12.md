@@ -249,3 +249,12 @@ Verified against sanitized saved-page fixtures:
 - Kis-Meow (Rezka ID 88323): season 1 has 31 episodes; selected season 1 / episode 1; only that selected episode carries `480p` in the capture.
 
 The `data-cdn_url` player value is deliberately not retained. `null` quality on non-selected entries means the saved HTML did not expose a quality value; it is not proof that an episode is unavailable. CI run #49 passed all four checks on commit `9c58dda234025a596972086992c45141de578993`.
+
+
+## Selected episode row details (2026-12-12)
+
+The parser also extracts the page's `tr.current-episode` row into `selectedEpisode`: `seasonNumber`, `episodeNumber`, localized `title`, `originalTitle`, `releaseDate`, and `available` when the corresponding cells are present. This is the episode currently selected on the page, not proof that the user watched it. The field is included in source metadata and metadata-enrichment allowlists; it does not overwrite the user's `season`, `episode`, status, watched dates, or other progress.
+
+The row also contains a `.watch-episode-action` control whose title/action reflects account-specific watched state. That control, its action IDs, and any account watch-state are deliberately excluded from fixtures and parser output. The episode's internal `data-id` and player URL fields are not retained. The `.exists-episode` marker is interpreted only as catalogue availability, not as watched state.
+
+Verified against the saved Horton page: selected season 2 episode 6, localized title «Рыбка не в своей стихии / Путешествие с икотой», original title "Fish Out of Water/Hiccup Trip", release date 5 May 2026, availability marker present. CI run #54 (`48932851245`) passed all four checks on code commit `84b6e2ba61475d9a3274a2080045498837ee4718`.
