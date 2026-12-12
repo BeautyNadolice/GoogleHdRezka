@@ -450,4 +450,51 @@ assert.throws(() => previewFranchiseCandidateHtml(
   "56426"
 ), /FRANCHISE_CANONICAL_MISSING/);
 
+
+// Sanitized real-page fixture: A Returner's Magic Should Be Special TV2.
+// Personal watch-action IDs and account-specific controls are intentionally removed.
+const returnersHtml = fs.readFileSync(path.join(fixtureDir, 'returners-magic-tv2.html'), 'utf8');
+const returners = parseHdrezkaMetadataHtml_(returnersHtml);
+assert.strictEqual(returners.url, 'https://hdrezka-home.tv/animation/fantasy/93021-magiya-vernuvshegosya-dolzhna-byt-osobennoy-tv-2-2026.html');
+assert.strictEqual(returners.title, 'Магия вернувшегося должна быть особенной [ТВ-2]');
+assert.strictEqual(returners.original, 'Kikansha no Mahou wa Tokubetsu desu 2 / A Returner\'s Magic Should Be Special 2');
+assert.strictEqual(returners.poster, 'https://static.hdrezka.ac/i/2026/10/8/i6c961c493337or42c62l.jpg');
+assert.ok(returners.description.startsWith('В далеком будущем большая часть человечества'));
+assert.strictEqual(returners.imdbRating, 6.8);
+assert.strictEqual(returners.releaseYear, 2026);
+assert.strictEqual(returners.country, 'Япония, Корея Южная');
+assert.deepStrictEqual(toPlain(returners.genres), ['Фэнтези', 'Боевики', 'Приключения', 'Этти']);
+assert.strictEqual(returners.quality, '720p');
+assert.strictEqual(returners.duration, '24 мин.');
+assert.strictEqual(returners.translators.length, 5);
+assert.strictEqual(returners.translators[0].name, 'AniLibria');
+assert.strictEqual(returners.translators[0].active, true);
+assert.strictEqual(returners.translators[3].language, 'Украинский');
+assert.strictEqual(Object.prototype.hasOwnProperty.call(returners, 'translationPopularity'), false);
+assert.strictEqual(returners.franchiseUrl, 'https://hdrezka-home.tv/franchises/4736-vse-chasti-anime-magiya-vernuvshegosya-dolzhna-byt-osobennoy/');
+assert.strictEqual(returners.franchiseParts.length, 2);
+assert.strictEqual(returners.franchiseParts[0].current, true);
+assert.strictEqual(returners.franchiseParts[0].url, returners.url);
+assert.strictEqual(returners.franchiseParts[1].url, 'https://hdrezka-home.tv/animation/fantasy/62552-magiya-vernuvshegosya-dolzhna-byt-osobennoy-2023.html');
+assert.strictEqual(returners.seasonNavigation.length, 1);
+assert.strictEqual(returners.seasonNavigation[0].seasonNumber, 2);
+assert.strictEqual(returners.seasonNavigation[0].episodeCount, 10);
+assert.strictEqual(returners.seasonNavigation[0].episodes[9].episodeNumber, 10);
+assert.strictEqual(returners.seasonNavigation[0].episodes[9].selected, true);
+assert.deepStrictEqual(toPlain(returners.selectedEpisode), {
+  seasonNumber: 2,
+  episodeNumber: 10,
+  title: 'Штурм подземелья',
+  originalTitle: 'Dungeon Attack',
+  releaseDate: '10 декабря 2026',
+  available: true
+});
+assert.strictEqual(returners.episodeSchedule.length, 3);
+assert.strictEqual(returners.episodeSchedule[0].episodeNumber, 12);
+assert.strictEqual(returners.episodeSchedule[2].selected, true);
+assert.strictEqual(returners.episodeSchedule[2].available, true);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(returners, 'kind'), false);
+
+console.log('Real-page metadata fixture checks passed.');
+
 console.log('Franchise candidate HTML preview checks passed.');
