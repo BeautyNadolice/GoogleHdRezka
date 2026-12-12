@@ -162,7 +162,7 @@ function parseHdrezkaMetadataHtml_(html, options) {
       const labelBlock = extractFirstHtmlBlock_(row, "td", "l");
       const cells = row.match(/<td\b[^>]*>[\s\S]*?<\/td>/gi) || [];
       if (!labelBlock || cells.length < 2) return;
-      const label = htmlText_(labelBlock).replace(/\\s*[:：]\\s*$/, "").trim().toLowerCase();
+      const label = htmlText_(labelBlock).replace(/\s*[:：]\s*$/, "").trim().toLowerCase();
       const valueHtml = cells[1];
       const value = htmlText_(valueHtml);
       if (!value) return;
