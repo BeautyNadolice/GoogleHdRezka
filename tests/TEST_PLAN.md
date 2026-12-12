@@ -151,4 +151,4 @@ Fixture files are minimized selector-preserving extracts, not full raw captures.
 - [x] Add same-season card summary from explicit userProgress and a contiguous selector list only.
 - [x] Suppress estimates for season mismatch, gaps, invalid sequences, and a higher schedule episode explicitly marked available.
 - [x] Keep `totalEpisodes`, selected player episode, and unmarked schedule rows out of remaining-count calculation.
-- [ ] Verify CI run #164 for the UI selector-summary regression; CI #162 and #163 passed.
+- [x] CI #164 passed all four checks, including the selector-summary UI regression.
