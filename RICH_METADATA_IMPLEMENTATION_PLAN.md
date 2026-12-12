@@ -627,3 +627,8 @@ A reinspection of the actual saved Project HTML files corrected earlier inventor
 A new minimized/reconstructed sanitized relations fixture is at `tests/fixtures/doctor-stone-relations.html`. It preserves only observed translator/franchise values and selector structure; it is not a byte-for-byte raw capture. No account/session values, scripts, comments, player payloads or Kinopoisk rating cells are retained.
 
 CI run `48926832497` for commit `e79ccb2` passed all four checks. The parser remains isolated from Drive writes and deployment.
+
+
+## 17. Additional page-template inventory
+
+A Project-file search for saved HDRezka series and cartoon title-page captures did not surface representative HTML fixtures. Do not extend template-coverage claims or change selectors for those page types yet. The next safe step is to obtain one saved series page and one saved cartoon page, sanitize the relevant metadata blocks, and run the same parser/merge contracts. Do not use direct fetch or anti-bot workarounds to fill this gap.
