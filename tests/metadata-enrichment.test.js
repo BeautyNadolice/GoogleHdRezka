@@ -134,6 +134,13 @@ console.log('Metadata enrichment preview contract checks passed.');
 const fixtureDir = path.join(__dirname, 'fixtures');
 const doctorHtml = fs.readFileSync(path.join(fixtureDir, 'doctor-stone.html'), 'utf8');
 const filmHtml = fs.readFileSync(path.join(fixtureDir, 'amziah-king-film.html'), 'utf8');
+const divWrappedDoctorHtml = doctorHtml
+  .replace('<main class="b-post"', '<div class="b-post"')
+  .replace('</main>', '</div>');
+const divWrappedDoctor = parseHdrezkaMetadataHtml_(divWrappedDoctorHtml);
+assert.strictEqual(divWrappedDoctor.title, 'Доктор Стоун: Научное будущее [ТВ-4]');
+assert.strictEqual(divWrappedDoctor.imdbRating, 8.1);
+
 const doctor = parseHdrezkaMetadataHtml_(doctorHtml, { expectedRezkaId: '76759' });
 assert.strictEqual(doctor.rezkaId, '76759');
 assert.strictEqual(doctor.title, 'Доктор Стоун: Научное будущее [ТВ-4]');
