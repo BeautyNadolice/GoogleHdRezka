@@ -45,4 +45,90 @@ assert.doesNotMatch(html, /hdrezka-desktop-(?:header\.jpg|sidebar\.webp)/, "Supe
 assert.doesNotMatch(html, /Авторизовано/, "Google Edition must not claim direct HDRezka authorization");
 assert.doesNotMatch(script, /add-open-2/, "Removed duplicate add button must not be referenced");
 
+
+/*
+ * Behavioral Details-modal checks. Execute the actual openDetails function
+ * against sanitized parser fixtures and a tiny in-memory DOM, without loading
+ * Google Apps Script, Drive, or a live library.
+ */
+const vm = require("vm");
+const backend = fs.readFileSync(path.join(__dirname, "..", "Code.gs"), "utf8") +
+  '\\n;globalThis.__detailsTest={parseHdrezkaMetadataHtml_};';
+const backendContext = { Map, Set, Date, JSON, Object, String, Number, Array, Math, URL };
+vm.createContext(backendContext);
+vm.runInContext(backend, backendContext);
+const parseMetadata = backendContext.__detailsTest.parseHdrezkaMetadataHtml_;
+const fixtureDir = path.join(__dirname, "fixtures");
+const horton = parseMetadata(fs.readFileSync(path.join(fixtureDir, "horton-cartoon.html"), "utf8"));
+const kisMeow = parseMetadata(fs.readFileSync(path.join(fixtureDir, "kis-meow-cartoon.html"), "utf8"));
+const doctor = parseMetadata(fs.readFileSync(path.join(fixtureDir, "doctor-stone-relations.html"), "utf8"));
+const film = parseMetadata(fs.readFileSync(path.join(fixtureDir, "amziah-king-film.html"), "utf8"));
+const legacy = { id: "legacy", title: "Старий запис", kind: "Аниме", status: "Смотрю", season: "", episode: "", note: "keep" };
+
+const openDetailsStart = script.indexOf("function openDetails(id){");
+const openDetailsEnd = script.indexOf("function closeEntry()", openDetailsStart);
+assert.ok(openDetailsStart >= 0 && openDetailsEnd > openDetailsStart, "Details handler must be extractable for isolated rendering tests");
+const openDetailsSource = script.slice(openDetailsStart, openDetailsEnd).trim();
+const renderDetails = new Function("entries", "$", "esc", "kindLabel", "safeWebUrl", "return (" + openDetailsSource + ");");
+
+function renderRecord(record) {
+  const nodes = {
+    "details-title": { textContent: "" },
+    "details-content": { innerHTML: "" },
+    "details-modal": { classList: { removed: false, remove() { this.removed = true; } } }
+  };
+  const before = JSON.stringify(record);
+  const handler = renderDetails([record], id => nodes[id], value =>
+    String(value == null ? "" : value).replace(/[&<>"']/g, c =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
+    value => value || "Інше",
+    value => { try { const u = new URL(String(value || ""), "https://rezka.ag/"); return /^https?:$/.test(u.protocol) ? u.href : ""; } catch (_) { return ""; } }
+  );
+  handler(record.id || "test");
+  assert.strictEqual(nodes["details-modal"].classList.removed, true, "Details modal should open");
+  assert.strictEqual(nodes["details-title"].textContent, record.title || "Деталі тайтлу");
+  assert.strictEqual(JSON.stringify(record), before, "Opening Details must not mutate library data");
+  return nodes["details-content"].innerHTML;
+}
+
+const hortonDetails = renderRecord(Object.assign({ id: "horton" }, horton));
+assert.match(hortonDetails, /Сезони та навігація/);
+assert.match(hortonDetails, /Розклад серій/);
+assert.match(hortonDetails, /Вибрана на сторінці серія/);
+assert.match(hortonDetails, /Доступність у каталозі: Є/);
+assert.match(hortonDetails, /Fish Out of Water\/Hiccup Trip/);
+
+const kisDetails = renderRecord(Object.assign({ id: "kis" }, kisMeow));
+assert.match(kisDetails, /31 серій/);
+assert.match(kisDetails, /Lovestruck/);
+assert.doesNotMatch(kisDetails, /IMDb/);
+
+const doctorDetails = renderRecord(Object.assign({ id: "doctor" }, doctor));
+assert.match(doctorDetails, /Переклади та озвучення/);
+assert.match(doctorDetails, /AniLibria/);
+assert.match(doctorDetails, /Частини франшизи/);
+assert.match(doctorDetails, /Doctor Stone TV4/);
+assert.doesNotMatch(doctorDetails, /9\.1|9\.8/, "Franchise rating cells must not be surfaced");
+
+const filmDetails = renderRecord(Object.assign({ id: "film" }, film));
+assert.match(filmDetails, /Переклади та озвучення/);
+assert.match(filmDetails, /Украинский двухголосый|Український/);
+assert.doesNotMatch(filmDetails, /Розклад серій|Сезони та навігація/);
+
+const legacyDetails = renderRecord(legacy);
+assert.match(legacyDetails, /Додаткових метаданих для цього запису поки немає/);
+assert.doesNotMatch(legacyDetails, /undefined|null/);
+
+const hostileDetails = renderRecord({
+  id: "hostile", title: '<img src=x onerror="alert(1)">',
+  description: '<script>alert(1)</script>',
+  franchiseUrl: "javascript:alert(1)",
+  franchiseParts: [{ title: '<svg onload="alert(1)">', url: "javascript:alert(1)" }]
+});
+assert.match(hostileDetails, /&lt;img/);
+assert.match(hostileDetails, /&lt;script&gt;/);
+assert.doesNotMatch(hostileDetails, /<img|<script|<svg|javascript:/);
+
+console.log("Google Edition Details behavioral rendering checks passed.");
+
 console.log("Google Edition UI contract checks passed.");
