@@ -359,3 +359,42 @@ Relevant commits in this continuation:
 2. Review the system progress contract in RICH_METADATA_DATA_CONTRACT.md: keep last known user progress separate from source's latest available episode. Do not infer or overwrite progress when source data is missing.
 3. Before implementing progress comparisons, confirm exact field semantics from sanitized representative fixtures and the existing Vercel reference. Do not migrate current season / episode fields without evidence.
 4. Keep all production boundaries above: no Drive/library.json writes, no Apps Script deployment changes, no setup function, no Vercel Production changes.
+
+## Continuation update — episode position vs. personal watch progress
+
+### Verified field semantics
+- Read-only Vercel reference: `BeautyNadolice/hdrezka-tracker`, Production commit `94b32abff2ee15c1e0efbe05bc58a3569e741043`, deployment `dpl_FLmnQTnn4nnZHduZnCJ2Hj9M83KK` (READY). No Vercel files, settings or deployments were changed.
+- Vercel `app/api/cron/hdrezka-sync/route.ts` extracts `season` and `episode` from saved-list `.td.info`; `availableUpdate` comes from `a.new-episode` text. `watched` is only a title-level `.watched-row` / `.view.watched` marker, not per-episode watch history.
+- Vercel `lib/library-integrity.ts` explicitly refreshes `season`, `episode`, `availableUpdate` and `date` as parser-owned source fields.
+- Google `Index.html` `parseSavedHtml()` uses the same saved-list fields. Google `Code.gs` likewise has `season` / `episode` / `totalEpisodes` in `SOURCE_FIELDS`.
+- The old Google Details label `Мій прогрес` was therefore misleading for imported HDRezka values. It now labels them `Дані зі списку HDRezka`; a separate `Мій прогрес` section reads only from `userProgress`.
+
+### Branch changes
+- `Code.gs`: added `userProgress` to `USER_FIELDS`, explicitly preserving it against source refresh. It remains absent from `SOURCE_FIELDS` and `METADATA_ENRICHMENT_FIELDS`.
+- `tests/merge-contract.test.js`: verifies HDRezka episode position can refresh (e.g. episode 5 → 8) while `userProgress` stays at episode 3, and personal status/note remain unchanged.
+- `Index.html`: renders source list position and explicit personal progress separately; retains raw source labels without appending duplicate season/episode suffixes.
+- `tests/ui-contract.test.js`: asserts the source position label, separate personal progress section, and no duplicate episode suffix.
+- `RICH_METADATA_DATA_CONTRACT.md`, `RICH_METADATA_IMPLEMENTATION_PLAN.md`, `tests/TEST_PLAN.md` updated with source evidence and the next implementation gates.
+- No migration of the existing 425 records. Read-only inventory found all 425 with status `Смотрю`; legacy season/episode/totalEpisodes were blank on the only record where present and absent on the other 424. No usable personal episode progress was found in those fields.
+
+### CI verification
+- CI #141: SUCCESS on `636d5059e53ef12fe3cd6e6e3eac091dd508ce71`.
+- CI #142: SUCCESS on `cab98ef31e763e674e721f07c9cc655a942a69ba`.
+- CI #143: SUCCESS on `7d48e4f3b28004b698a3f2b7997d427474432fbe`.
+- CI #144: SUCCESS on `b2985b0c03d4245307582447b63a2609b65b1be1`.
+- CI #145: SUCCESS on `69144ee34cf680763d0376bcdc07e49d85860f5d`.
+- CI #146: SUCCESS on `2ae419f0bac67680062737ba180bba672d73d842`; all four steps passed: fixture safety, metadata parser/merge contracts, merge contract and UI contract.
+- Latest verified workflow: https://github.com/BeautyNadolice/GoogleHdRezka/actions/runs/49030819780
+
+### Next implementation tasks
+1. Add explicit editor controls and validation for `userProgress` (positive integer season and episode); save it only via user edits.
+2. Determine a verified source for the latest available episode per season. Do not equate `selectedEpisode` with the latest episode; it is only the selected player row.
+3. Keep `totalEpisodes` as legacy/uncategorized until its origin and meaning are verified.
+4. Calculate remaining episodes only when the user's position and a complete source episode count are comparable within a verified season.
+5. Settle progress-observation health and its repeated-failure threshold before adding uncertainty warnings.
+6. Keep `availableUpdate` independent; source refresh must never advance `userProgress` or overwrite personal status.
+
+### Boundaries unchanged
+- Work only on `feature/rich-hdrezka-metadata-draft`; no main merge/rebase/cherry-pick.
+- No Drive/library.json writes, imports/restores, Apps Script deployment changes, `setupGoogleEdition()`, or Vercel modifications.
+- Preserve all existing 425 records and every unknown/personal field.
