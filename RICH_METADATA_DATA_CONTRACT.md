@@ -202,3 +202,35 @@ Initial metadata enrichment must not reset watch progress or personal status and
 - One actual title page has one library record even if it appears in several franchise lists. Store franchise relationships separately from the title record.
 - Ambiguous title-only matches must be reviewed, not merged or added automatically.
 - Update franchise membership only from a successfully parsed complete snapshot. Missing data or a failed/partial parse must not erase previously known parts. Reordering/renaming an existing part updates its relationship metadata, not create another record.
+
+
+## Title detail and library presentation contract (2026-12-12)
+
+### Compact library item
+
+- Preserve the hierarchy in the user's Vercel reference: poster, title, type, one compact status badge, season/current episode, remaining available episodes, and a distinct edit action.
+- Two columns on wide screens; one column on narrow/mobile screens. Mobile must not require horizontal scrolling through a wide table.
+- A derived system status may replace the visible personal-status badge while active, but never overwrites the stored personal status.
+- Progress text always uses last-known verified values. If progress health is uncertain, show a small red secondary «Статус перегляду неясний» line without deleting or hiding progress.
+- Poster/title opens details; edit opens editor only.
+
+### Detail card sections and order
+
+1. Header: poster, title, original title, type/year, source release state, personal/system status and compact progress.
+2. Core facts: IMDb rating/link (IMDb only), release date/year, country, genres, quality, age rating and duration. Omit unavailable values and labels.
+3. Synopsis: source description below header/facts. No heading «Про что фильм»; optional concise «Анотація».
+4. Translation options: name, language if verified, explicit Premium marker and active/selected marker. Popularity percentages are a separate viewer-preference metric, never quality. Premium is paid and excluded from the user's acceptable-voice-over check.
+5. Franchise parts: source order, title/year, current-part highlight, IMDb rating only if independently verified from IMDb. A part outside the library can be inspected and explicitly added; never auto-add.
+6. Optional technical diagnostics may be hidden in an expandable section; keep parser IDs, raw URLs and sync diagnostics out of the normal reading flow.
+
+No trailer-play button. Do not show empty labels, fake placeholders or guessed values. Failed refreshes preserve cached metadata and must be distinguishable from successful refreshes. The detail view should close back to the same library filter/sort/scroll position.
+
+### Responsive and interaction rules
+
+- Stack/adjust the poster and header facts on narrow screens; keep key status/progress visible.
+- Long translation and franchise lists may be collapsible on mobile.
+- Provide clear close/back, edit, and franchise selection actions. Do not make edit and detail-open targets overlap.
+- Keyboard focus and visible focus states must remain usable in the detail panel.
+- Personal statuses remain editable; system statuses are read-only and are not offered in the personal-status selector.
+- Retain existing search, filters, sorting, editing and deletion safeguards.
+- The visible Source/site editor field is removed, but legacy `sourceSite` data is preserved. Poster URL remains a technical field rather than a prominent detail-card field.
