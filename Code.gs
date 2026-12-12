@@ -202,7 +202,8 @@ function parseHdrezkaMetadataHtml_(html, options) {
   if (duration) result.duration = duration;
 
   const translatorsBlock = extractFirstHtmlBlock_(post, "ul", "b-translators__list") ||
-    extractFirstHtmlBlock_(post, "ul", null, "id", "translators-list");
+    extractFirstHtmlBlock_(post, "div", "b-translators__list") ||
+    extractFirstHtmlBlockByAttribute_(post, "id", "translators-list");
   if (translatorsBlock) {
     const items = translatorsBlock.match(/<li\b[^>]*>[\s\S]*?<\/li>/gi) || [];
     const translators = [];
@@ -250,6 +251,50 @@ function extractFirstHtmlBlock_(html, tagName, className, attrName, attrValue) {
     }
   }
   return "";
+}
+
+function extractFirstHtmlBlockByAttribute_(html, attributeName, attributeValue) {
+  const openingRe = /<([a-z][a-z0-9]*)\b[^>]*>/gi;
+  let match;
+  while ((match = openingRe.exec(html)) !== null) {
+    if (getHtmlAttribute_(match[0], attributeName) !== attributeValue) continue;
+    return extractFirstHtmlBlock_(html.slice(match.index), match[1]);
+  }
+  return "";
+}
+
+function hasHtmlClass_(html, className) {
+  const tags = html.match(/<[a-z][a-z0-9]*\b[^>]*>/gi) || [];
+  return tags.some(function (tag) {
+    return getHtmlAttribute_(tag, "class").split(/\s+/).indexOf(className) !== -1;
+  });
+}
+
+function extractFirstTagByClass_(html, tagName, className) {
+  const blocks = extractHtmlBlocksByClass_(html, className, tagName);
+  if (!blocks.length) return "";
+  const match = blocks[0].match(new RegExp("<" + tagName + "\\b[^>]*>", "i"));
+  return match ? match[0] : "";
+}
+
+/** Extract balanced HTML blocks carrying a required class, optionally by tag. */
+function extractHtmlBlocksByClass_(html, className, tagName) {
+  const blocks = [];
+  const openingRe = tagName ?
+    new RegExp("<" + tagName + "\\b[^>]*>", "gi") :
+    /<([a-z][a-z0-9]*)\b[^>]*>/gi;
+  let match;
+  while ((match = openingRe.exec(html)) !== null) {
+    const opening = match[0];
+    const actualTag = tagName || opening.match(/^<([a-z][a-z0-9]*)/i)[1];
+    if (getHtmlAttribute_(opening, "class").split(/\s+/).indexOf(className) === -1) continue;
+    const block = extractFirstHtmlBlock_(html.slice(match.index), actualTag, className);
+    if (block) {
+      blocks.push(block);
+      openingRe.lastIndex = match.index + block.length;
+    }
+  }
+  return blocks;
 }
 
 function extractFirstTag_(html, tagName) {
