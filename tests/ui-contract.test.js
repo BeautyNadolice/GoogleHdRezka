@@ -170,6 +170,7 @@ assert.match(richDetails, /Переглянути частину/);
 assert.match(richDetails, /Вже є у бібліотеці/);
 assert.match(lastRenderedFranchisePreview, /Попередній перегляд частини/);
 assert.match(lastRenderedFranchisePreview, /Ця частина вже є у бібліотеці/);
+assert.match(lastRenderedFranchisePreview, /збіг за HDRezka ID/);
 assert.match(lastRenderedFranchisePreview, /Тип: не надано у списку франшизи/);
 assert.match(lastRenderedFranchisePreview, /HDRezka ID: 56426/);
 assert.match(lastRenderedFranchisePreview, /Повні метадані/);
