@@ -275,7 +275,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
     const line=(label,value)=>value==null||value===""?"":'<div class="metadata-item"><small>'+esc(label)+'</small><strong>'+esc(Array.isArray(value)?value.join(", "):value)+'</strong></div>';
     const section=(title,body)=>body?'<section class="metadata-section"><h3>'+esc(title)+'</h3>'+body+'</section>':"";
     let out='<div class="metadata-grid">'+[
-      line("Оригінальна назва",x.original),line("Тип",kindLabel(x.kind)),
+      line("Оригінальна назва",x.original),line("Тип",x.kind?kindLabel(x.kind):null),
       line("Рік",x.releaseYear),line("Дата виходу",x.releaseDate),
       line("Країна",x.country),line("Жанри",x.genres),
       line("IMDb",x.imdbRating),line("Тривалість",x.duration),
