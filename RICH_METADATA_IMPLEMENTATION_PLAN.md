@@ -690,3 +690,31 @@ Google Edition `Index.html` now exposes a read-only **Details** action for each 
 The details view is read-only. It does not call `saveEntries`, does not change the user's personal `status`, `season`, `episode`, `watchedAt`, notes, ratings, or selected dubbing, and does not infer personal watch progress from HDRezka catalogue availability. All displayed text is HTML-escaped; external links are passed through the existing HTTP(S)-only URL validator and use `rel="noopener"`.
 
 The UI contract test checks the modal, row action, handler, and rendering paths for `seasonNavigation`, `selectedEpisode`, and `episodeSchedule`. CI run #63 (`48933292416`) passed all four checks on commit `e16ef37a670adf144fd5ef73a3da95cade618af9`. CI #62 also passed for the UI implementation commit `0ec95edabe3dd3b0624dd7aac012d12b2e740105`.
+
+
+## 22. Canonical target and audit reconciliation — 2026-12-12
+
+### Confirmed architecture decision
+
+The user explicitly confirmed that **Google Edition is the primary/canonical site**. Vercel remains a **read-only reference version** for visual and behavioral comparison. All rich-metadata UI, Details, library-card, system-status and integration work in this plan targets Google Edition (`Index.html` + `Code.gs`). Google Drive `library.json` remains the canonical personal library; Google Sheets remain operation/sync logs. No Vercel source, data, settings or Production deployment may be changed.
+
+### Active source boundary
+
+- Work only on `feature/rich-hdrezka-metadata-draft`.
+- Do not merge, rebase, cherry-pick or update `main` without separate explicit approval.
+- A GitHub commit does not update the existing Apps Script project or deployment.
+- No `setupGoogleEdition()`, Drive writes, library imports/restores, or live Apps Script deployment during audit/design stages.
+
+### Reconciled current-code observations
+
+- The current Google Edition already contains a read-only Details modal and fixture-backed rendering tests. Earlier statements in this plan that Details is absent are historical and superseded by the later implementation sections and current code.
+- The current library renderer still emits a single HTML table with `<tr>` rows. The approved two-column responsive card grid is not implemented.
+- The editor still renders the visible Source/site input (`f-sourceSite`). The agreed UI must hide/remove this control while preserving legacy stored `sourceSite` data and unknown fields.
+- The editor does not yet expose the two separately approved personal statuses `Не вышел` and `Ожидается хорошая озвучка`. Existing legacy statuses and display aliases must remain backward compatible.
+- The Details modal renders available metadata sections but still needs the approved complete layout and behavior: poster/core-facts header, verified IMDb-only rating/link, synopsis, translation popularity separated from quality, Premium distinction, current franchise-part highlight and safe local-part selection/add preview.
+- System-event eligibility, precedence, acknowledgement, source snapshots and progress-health state remain design contracts; they are not yet a complete runtime feature.
+- The existing `commitHtmlImport`/general merge path must not be reused for metadata-only enrichment. The dedicated preview helper is in-memory only; a separately gated metadata-only commit path is still absent.
+
+### Audit conclusion / next implementation gate
+
+The architecture decision is settled. Before changing UI code, finish the source-contract audit by recording exact current field ownership, editor/status legacy mapping, current render/filter/sort/delete event wiring, and the complete Details rendering gaps. Then implement the responsive card UI as an isolated feature-branch change with updated DOM/behavioral tests. No live library or Apps Script changes are part of that step.
