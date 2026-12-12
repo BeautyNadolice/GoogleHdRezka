@@ -17,7 +17,7 @@
 ## 2. Before touching the existing Google project
 
 1. Confirm that the Apps Script editor is open on the already designated main project.
-2. Read the current source and manifest; compare them with this repository's `main`.
+2. Read the current source and manifest; compare them with the current working branch `feature/rich-hdrezka-metadata-draft` and the live Apps Script project.
 3. Copy only the standalone `inspectGoogleEditionResources()` function into the existing main Apps Script editor and run it. It is read-only, uses only Apps Script built-ins, and does not create resources or write to Drive.
 4. Review the report for the presence of `ROOT_FOLDER_ID`, `BACKUP_FOLDER_ID`, `LOG_SHEET_ID`; root folder; exactly one valid `library.json`; backup folder ownership; and `SYNC_RUNS` / `SYNC_EVENTS` sheets.
 5. If any resource is missing, ambiguous, invalid, or outside the main root, stop and investigate. Do not run `setupGoogleEdition()` and do not create replacement folders/files.
@@ -78,7 +78,7 @@ Any missing container, partial list, duplicate ID, malformed title, or unrecogni
 
 - Update source only in `BeautyNadolice/GoogleHdRezka` branch `feature/rich-hdrezka-metadata-draft`. Do not merge/rebase/cherry-pick into `main` without explicit approval.
 - Preserve the previous Git commits as rollback history.
-- After source changes, run syntax checks, in-memory contract checks, DOM reference checks, and repository tests.
+- After source changes on the feature branch, run syntax checks, in-memory contract checks, DOM reference checks, and repository tests.
 - A GitHub commit does not update the live Apps Script project automatically.
 - Before copying source into the existing Apps Script editor, confirm the editor is the main project and preserve its Script Properties and deployment identity.
 - Do not create a new Web App deployment as a test. Update the existing deployment only when the user explicitly asks for a live update and the main project's resources/settings have been audited.
