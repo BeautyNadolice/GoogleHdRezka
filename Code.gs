@@ -123,6 +123,15 @@ function parseHdrezkaMetadataHtml_(html, options) {
   const canonical = extractMetaContent_(post, "itemprop", "url") ||
     extractMetaContent_(post, "property", "og:url");
   if (canonical && isApprovedHdrezkaPageUrl_(canonical)) result.url = canonical;
+
+  // Prefer the full schema synopsis; Open Graph may contain a shortened copy.
+  const description = extractMetaContent_(post, "itemprop", "description") ||
+    extractMetaContent_(post, "property", "og:description");
+  if (description) result.description = description;
+
+  const releaseStateBlock = extractFirstHtmlBlock_(post, "div", "b-post__go_status");
+  const releaseState = releaseStateBlock ? htmlText_(releaseStateBlock) : "";
+  if (releaseState) result.releaseState = releaseState;
   if (opts.expectedRezkaId != null && String(opts.expectedRezkaId).trim()) {
     result.rezkaId = String(opts.expectedRezkaId).trim();
   }
