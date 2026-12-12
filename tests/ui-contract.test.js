@@ -292,8 +292,8 @@ editorSave(editorGet, [legacyEditorRecord], "legacy-edit", saveEditor, () => { e
  * Status compatibility contract: new personal statuses are additive.
  * Legacy stored values remain unchanged and retain their existing labels/classes.
  */
-const statusClassSource = script.match(/function statusClass\(s\)\{[^}]*\}/)?.[0];
-const statusLabelSource = script.match(/function statusLabel\(s\)\{[^}]*\}/)?.[0];
+const statusClassSource = script.split("\n").find(line => line.trim().startsWith("function statusClass("))?.trim();
+const statusLabelSource = script.split("\n").find(line => line.trim().startsWith("function statusLabel("))?.trim();
 assert.ok(statusClassSource && statusLabelSource, "Status helpers must remain explicit and testable");
 const statusHelpers = new Function(statusClassSource + "\n" + statusLabelSource + "\nreturn { statusClass, statusLabel };")();
 assert.strictEqual(statusHelpers.statusLabel("Не вышел"), "Не вийшов");
