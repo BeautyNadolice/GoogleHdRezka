@@ -4,11 +4,11 @@ const vm = require('vm');
 const assert = require('assert');
 
 let source = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8');
-source += '\n;globalThis.__test={APP,previewMetadataEnrichment_,normalizeCanonicalMetadataUrl_};';
+source += '\n;globalThis.__test={APP,previewMetadataEnrichment_,normalizeCanonicalMetadataUrl_,parseHdrezkaMetadataHtml_};';
 const context = { Map, Set, Date, JSON, Object, String, Number, Array, Math, URL };
 vm.createContext(context);
 vm.runInContext(source, context);
-const { APP, previewMetadataEnrichment_, normalizeCanonicalMetadataUrl_ } = context.__test;
+const { APP, previewMetadataEnrichment_, normalizeCanonicalMetadataUrl_, parseHdrezkaMetadataHtml_ } = context.__test;
 
 const base = [
   {
@@ -129,3 +129,43 @@ assert.strictEqual(normalizeCanonicalMetadataUrl_('javascript:alert(1)'), null);
 assert.strictEqual(normalizeCanonicalMetadataUrl_('https://user:pass@example.com/path'), null);
 
 console.log('Metadata enrichment preview contract checks passed.');
+
+
+const fixtureDir = path.join(__dirname, 'fixtures');
+const doctorHtml = fs.readFileSync(path.join(fixtureDir, 'doctor-stone.html'), 'utf8');
+const filmHtml = fs.readFileSync(path.join(fixtureDir, 'amziah-king-film.html'), 'utf8');
+const doctor = parseHdrezkaMetadataHtml_(doctorHtml, { expectedRezkaId: '76759' });
+assert.strictEqual(doctor.rezkaId, '76759');
+assert.strictEqual(doctor.title, 'Доктор Стоун: Научное будущее [ТВ-4]');
+assert.strictEqual(doctor.original, 'Dr. Stone: Science Future');
+assert.strictEqual(doctor.imdbRating, 8.1);
+assert.strictEqual(doctor.releaseDate, '9 января 2025 года');
+assert.strictEqual(doctor.releaseYear, 2025);
+assert.strictEqual(doctor.country, 'Япония');
+assert.deepStrictEqual(doctor.genres, ['Приключения', 'Фантастика', 'Боевики']);
+assert.strictEqual(doctor.quality, '720p');
+assert.strictEqual(doctor.ageRating, '18+');
+assert.strictEqual(doctor.duration, '24 мин.');
+assert.strictEqual(doctor.poster, 'https://static.hdrezka.ac/i/2025/1/10/w94b09fd1b942uu14t24p.png');
+assert.strictEqual(Object.prototype.hasOwnProperty.call(doctor, 'rating'), false);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(doctor, 'kinopoisk'), false);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(doctor, 'trailerUrl'), false);
+
+const film = parseHdrezkaMetadataHtml_(filmHtml);
+assert.strictEqual(film.title, 'Соперники Амзиа Кинга / Гнев улья');
+assert.strictEqual(film.original, 'The Rivals of Amziah King');
+assert.strictEqual(film.imdbRating, 6.5);
+assert.strictEqual(film.poster, 'https://static.hdrezka.ac/i/2026/9/17/r855393ce8d9axl34h83l.jpg');
+assert.strictEqual(film.translators.length, 6);
+assert.deepStrictEqual(
+  film.translators.map(item => item.translatorId),
+  ['111', '355', '376', '673', '565', '628']
+);
+assert.strictEqual(film.translators[0].premium, true);
+assert.strictEqual(film.translators[4].active, true);
+assert.strictEqual(film.translators[5].premium, false);
+assert.strictEqual(film.translators[5].language, 'Украинский');
+assert.strictEqual(Object.prototype.hasOwnProperty.call(film, 'kinopoisk'), false);
+assert.throws(() => parseHdrezkaMetadataHtml_(''), /HDREZKA_HTML_INVALID/);
+assert.throws(() => parseHdrezkaMetadataHtml_('<html></html>', { expectedRezkaId: '' }), error => false);
+console.log('HDRezka sanitized fixture parser checks passed.');
