@@ -11,6 +11,7 @@
 4. Existing fields remain compatible: `date`, `dubbing`, `sourceSite`, `season`, `episode`, `totalEpisodes`.
 5. Do not treat the HDRezka release state as the user's personal watch status.
 6. Do not infer Premium from a translator's display name. Use an explicit source marker.
+9. Ratings policy: collect and display IMDb only. Never fetch, parse, store, map, or display Kinopoisk ratings. If a source block contains only a Kinopoisk rating, ignore that rating entirely.
 7. Do not infer translator quality from popularity. Popularity is a separate optional signal.
 8. Keep cookies, sync tokens, account credentials and other secrets out of metadata and logs.
 
@@ -23,7 +24,7 @@
 | `kind` | string | Anime, film, series, cartoon, etc. |
 | `poster` | string | Poster URL |
 | `url` | string | Canonical title-page URL |
-| `imdbRating` | string or number | IMDb rating only; do not substitute Kinopoisk |
+| `imdbRating` | string or number | IMDb rating only; the only rating provider collected |
 | `imdbUrl` | string | IMDb page URL, only if supplied by source |
 | `releaseDate` | string | Release / expected release date as displayed by source |
 | `releaseYear` | string or number | Release year |
@@ -80,13 +81,12 @@ A `franchiseParts` item may contain:
 
 - `title`: linked title;
 - `year`: year displayed on franchise page;
-- `rating`: rating displayed on franchise page, if present;
-- `ratingSource`: provider label, e.g. `Kinopoisk`, only when confirmed by source tooltip;
+- `imdbRating`: IMDb rating only, if independently available from a verified IMDb-specific source field for that franchise part;
 - `url`: linked title URL;
 - `sourceOrder`: position in the franchise list;
 - `current`: whether HDRezka marks this part as current/selected.
 
-Keep the franchise source order. The selected/current item is a visual state, not a replacement for the user's watch status. Do not map franchise `rating` to `imdbRating`: the captured Doctor Stone franchise tooltip identifies the rating as Kinopoisk.
+Keep the franchise source order. The selected/current item is a visual state, not a replacement for the user's watch status. The observed franchise row rating is Kinopoisk and must be ignored; do not parse or persist it. Populate `imdbRating` only from a verified IMDb-specific value.
 
 ## Release state and personal statuses
 
