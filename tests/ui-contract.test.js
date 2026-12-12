@@ -224,6 +224,8 @@ const progressSemanticsDetails = renderRecord({
 assert.match(progressSemanticsDetails, /Дані зі списку HDRezka/, "Imported season/episode values must be labelled as source catalogue data");
 assert.match(progressSemanticsDetails, /Мій прогрес/, "Explicit userProgress must have its own personal-progress section");
 assert.match(progressSemanticsDetails, /3 серія/, "Personal progress must display the user's episode, not the source's latest episode");
+assert.match(progressSemanticsDetails, /5 серия/, "The HDRezka list position must retain its source label");
+assert.doesNotMatch(progressSemanticsDetails, /5 серия серій/, "Do not append a second episode suffix to source text");
 const richDetails = renderRecord(richRecord, [richRecord, { id: "other", rezkaId: "56426", url: "https://rezka.ag/animation/adventures/56426-other.html" }], 1);
 assert.match(richDetails, /Original title/);
 assert.match(richDetails, /Очікується прем&#39;єра/);
