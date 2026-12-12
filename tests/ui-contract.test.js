@@ -36,7 +36,7 @@ assert.match(html, /if\(Array\.isArray\(x\.seasonNavigation\)&&x\.seasonNavigati
 assert.match(html, /if\(Array\.isArray\(x\.episodeSchedule\)&&x\.episodeSchedule\.length\)/, "Missing episode schedule must be safely omitted");
 assert.match(html, /if\(Array\.isArray\(x\.translators\)&&x\.translators\.length\)/, "Missing translators must be safely omitted");
 assert.match(html, /if\(Array\.isArray\(x\.franchiseParts\)&&x\.franchiseParts\.length\)/, "Missing franchise parts must be safely omitted");
-assert.match(html, /const line=\(label,value\)=>value==null\|\|value===""\?"":/, "Missing scalar metadata must not render empty placeholder fields");
+assert.match(html, /const line=\(label,value\)=>value==null\|\|value===""\|\|\(Array\.isArray\(value\)&&!value\.length\)\?"":/, "Missing scalar or empty-array metadata must not render empty placeholder fields");
 assert.match(html, /esc\(e\.title\)/, "Episode titles must be HTML-escaped");
 assert.match(html, /safeWebUrl\(p\.url\)/, "Franchise links must pass the HTTP(S)-only URL validator");
 assert.match(html, /rel="noopener"/, "External franchise links must use noopener");
