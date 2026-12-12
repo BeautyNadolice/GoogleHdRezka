@@ -78,6 +78,16 @@ The same page exposes a translation popularity tooltip:
 - Available translator buttons are separately listed in #translators-list; .b-translator__item.active marks the currently selected translation. The data-translator_id attribute provides the source translator ID.
 - Premium remains a separate marker: .b-prem_translator on translator item (observed in the film fixture). Popularity must not be interpreted as objective quality or Premium availability.
 
+## Cross-template IMDb confirmation: film fixture
+
+The saved film page `Смотреть фильм Соперники Амзиа Кинга / Гнев улья` was searched directly and confirms the same IMDb-specific structure on a film page:
+
+- `span.b-post__info_rates.imdb` contains the IMDb-only score in its nested `.bold` and vote count in its nested `i`.
+- Captured film values: IMDb 6.5 with 10 347 votes.
+- The adjacent `.kp` block is Kinopoisk and remains ignored.
+- The IMDb link is an HDRezka `/help/<base64>/` redirect. Validate decoded destination host before retaining an IMDb URL/ID.
+- This confirms the IMDb score/vote selectors on the inspected anime and film fixtures. It does not prove all HDRezka templates use them; keep missing IMDb as blank.
+
 ## Ratings policy (confirmed)
 
 The user explicitly requires IMDb only. Kinopoisk must not be fetched, parsed into the data model, stored, or displayed anywhere in the Tracker. The observed `.td.rating` franchise value is Kinopoisk and is ignored. IMDb may be populated only from a verified IMDb-specific source field; if unavailable, leave it blank.
