@@ -311,10 +311,10 @@ function parseHdrezkaMetadataHtml_(html, options) {
   const seasonItems = extractHtmlBlocksByClass_(post, "b-simple_season__item", "li");
   const seasonNavigation = [];
   seasonItems.forEach(function (seasonItem) {
-    const seasonOpen = seasonItem.match(/^<li\\b[^>]*>/i);
+    const seasonOpen = seasonItem.match(/^<li\b[^>]*>/i);
     if (!seasonOpen) return;
     const seasonNumberText = getHtmlAttribute_(seasonOpen[0], "data-tab_id");
-    if (!/^\\d+$/.test(seasonNumberText)) return;
+    if (!/^\d+$/.test(seasonNumberText)) return;
     const seasonNumber = Number(seasonNumberText);
     const episodeListId = "simple-episodes-list-" + seasonNumber;
     const episodeList = extractFirstHtmlBlockByAttribute_(post, "id", episodeListId);
@@ -322,21 +322,21 @@ function parseHdrezkaMetadataHtml_(html, options) {
     const episodeItems = extractHtmlBlocksByClass_(episodeList, "b-simple_episode__item", "li");
     const episodes = [];
     episodeItems.forEach(function (episodeItem) {
-      const episodeOpen = episodeItem.match(/^<li\\b[^>]*>/i);
+      const episodeOpen = episodeItem.match(/^<li\b[^>]*>/i);
       if (!episodeOpen) return;
       const episodeNumberText = getHtmlAttribute_(episodeOpen[0], "data-episode_id");
-      if (!/^\\d+$/.test(episodeNumberText)) return;
+      if (!/^\d+$/.test(episodeNumberText)) return;
       const quality = getHtmlAttribute_(episodeOpen[0], "data-cdn_quality");
       episodes.push({
         episodeNumber: Number(episodeNumberText),
-        selected: /(?:^|\\s)active(?:\\s|$)/.test(getHtmlAttribute_(episodeOpen[0], "class")),
+        selected: /(?:^|\s)active(?:\s|$)/.test(getHtmlAttribute_(episodeOpen[0], "class")),
         quality: quality && quality !== "null" ? quality : null
       });
     });
     if (episodes.length) {
       seasonNavigation.push({
         seasonNumber: seasonNumber,
-        selected: /(?:^|\\s)active(?:\\s|$)/.test(getHtmlAttribute_(seasonOpen[0], "class")),
+        selected: /(?:^|\s)active(?:\s|$)/.test(getHtmlAttribute_(seasonOpen[0], "class")),
         episodeCount: episodes.length,
         episodes: episodes
       });
