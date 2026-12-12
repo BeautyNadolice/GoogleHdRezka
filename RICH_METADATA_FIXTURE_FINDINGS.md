@@ -268,3 +268,8 @@ Template limits observed:
 - The parser test covers shared title-page fields and the franchise URL only. It does not claim support for all cartoon templates.
 
 A second «Кис-Мяу» title-page HTML was also present in the ZIP and was inspected at a high level. It confirms another cartoon page with a season/episode navigation layout, but it has not been added as a fixture; no parser claims are based on it.
+
+
+### Duration selector correction from Horton page
+
+The Horton source uses `td[itemprop="duration"]`, while earlier fixtures used `time[itemprop="duration"]`. `parseHdrezkaMetadataHtml_` now checks both forms (the existing `time` selector remains first). The Horton regression assertion expects the observed value `21 мин.`. This selector extension is isolated to duration extraction; no season/episode progress parsing was added. CI run #42 is pending at the time of this note.
