@@ -298,7 +298,8 @@ function parseHdrezkaMetadataHtml_(html, options) {
         sourceOrder: /^\d+$/.test(orderText) ? Number(orderText) : parts.length + 1,
         current: /(?:^|\s)current(?:\s|$)/.test(rowClass)
       };
-      if (/^(19|20|21)\d{2}$/.test(yearText)) part.year = Number(yearText);
+      const yearMatch = yearText.match(/\b((?:19|20|21)\d{2})\b/);
+      if (yearMatch) part.year = Number(yearMatch[1]);
       if (href && isApprovedHdrezkaPageUrl_(href)) part.url = href;
       parts.push(part);
     });
