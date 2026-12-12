@@ -466,3 +466,9 @@ The helper returns a copied entries array, per-patch match outcomes, changed/omi
 - It does not create backups, acquire a lock, re-read the live library, check a library hash/version, write, or perform read-back verification. A separate explicitly approved commit operation is still required.
 - The prototype has not yet been executed against the repository's Node test runner or the Apps Script runtime. Do not mark its tests passed until exact execution output is captured.
 - The helper is intentionally not called by `commitHtmlImport` and does not change the existing HTML import behavior.
+
+### Prototype verification result (2026-12-12)
+
+The current feature-branch `Code.gs` compiled successfully in an isolated V8 harness. Eleven behavior groups executed against the exact fetched source and passed: stable-ID match, canonical-URL fallback, no append, preservation of personal status/progress/selected dubbing/notes/ratings/favorites, preservation of unknown fields and identity, exclusion of manual records from URL fallback, ambiguous ID and URL handling, no URL fallback after a supplied ID misses, empty-value non-deletion, duplicate patch-target rejection, and rejection of unsafe URL forms.
+
+The committed `tests/metadata-enrichment.test.js` file is present but has **not** yet been run through the Node CLI. Existing merge/UI test files have also not been rerun. No Apps Script runtime test or live Drive write has occurred.
