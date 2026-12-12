@@ -203,11 +203,13 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
     <div class="form-grid">
       <label>Тип<select id="f-kind"><option value="Аниме">Аніме</option><option value="Дунхуа">Дунхуа</option><option value="Мультсериал">Мультсеріал</option><option value="Фильм">Фільм</option><option value="Сериал">Серіал</option><option value="Мультфильм">Мультфільм</option><option value="Другое">Інше</option></select></label>
       <label>Статус<select id="f-status"><option value="Смотрю">Дивлюся</option><option value="Новые серии" disabled>Нові серії (застарілий статус)</option><option value="Просмотрено">Переглянуто</option><option value="Жду перевод">Очікую нові серії · переклад</option><option value="Жду следующий сезон">Очікую нові серії · сезон</option><option value="На потом">На потім</option><option value="Не зацікавило">Не зацікавило</option><option value="Не вышел">Не вийшов</option><option value="Ожидается хорошая озвучка">Очікується хороша озвучка</option><option value="Брошено">Припинив перегляд (старий статус)</option></select></label>
-      <label>Сезон<input id="f-season" placeholder="1 сезон"></label>
-      <label>Поточна серія<input id="f-episode" placeholder="5 серия"></label>
-      <label>Усього серій<input id="f-total" placeholder="12"></label>
+      <label>Сезон у джерелі<input id="f-season" placeholder="1 сезон"></label>
+      <label>Серія у джерелі<input id="f-episode" placeholder="5 серия"></label>
+      <label>Усього серій (джерело)<input id="f-total" placeholder="12"></label>
       <label>Озвучення / переклад<input id="f-dubbing" placeholder="Если известно"></label>
     </div>
+    <div class="form-full"><strong>Мій прогрес</strong><p class="hint">Ці значення належать тобі й не змінюються під час оновлення даних HDRezka.</p></div>
+    <div class="form-grid"><label>Мій сезон<input id="f-user-season" type="number" min="1" step="1" inputmode="numeric" placeholder="1"></label><label>Переглянута серія<input id="f-user-episode" type="number" min="1" step="1" inputmode="numeric" placeholder="5"></label></div>
     <div class="form-full"><label for="f-url">Посилання на сторінку</label><input id="f-url" placeholder="https://…"></div>
     <div class="form-full"><label for="f-poster">Посилання на постер</label><input id="f-poster" placeholder="https://…"></div>
     <div class="form-full"><label for="f-note">Нотатка</label><textarea id="f-note" rows="2" placeholder="Твої нотатки"></textarea></div>
@@ -318,8 +320,12 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
     const posterUrl=safeWebUrl(x.poster);
     const poster=posterUrl?'<img class="card-poster" loading="lazy" src="'+esc(posterUrl)+'" alt="">':'<div class="card-poster poster-empty" aria-hidden="true">✦</div>';
     const source=x.source==="HDRezka"?"HDRezka":("Вручну"+(x.sourceSite?" · "+x.sourceSite:""));
-    const progress=[x.season,x.episode].filter(Boolean).join(" · ");
-    const progressText=progress?'<div class="card-progress">'+esc(progress)+'</div>':"";
+    const sourcePosition=[x.season,x.episode].filter(Boolean).join(" · ");
+    const userProgress=x.userProgress&&typeof x.userProgress==="object"?x.userProgress:null;
+    const personalPosition=userProgress?[userProgress.season?userProgress.season+" сезон":"",userProgress.episode?userProgress.episode+" серія":""].filter(Boolean).join(" · "):"";
+    const progress=personalPosition||sourcePosition;
+    const progressPrefix=personalPosition?"Мій прогрес: ":(x.source==="HDRezka"&&sourcePosition?"HDRezka: ":"");
+    const progressText=progress?'<div class="card-progress">'+progressPrefix+esc(progress)+'</div>':"";
 
     const deleteButton=x.source==="Вручну"?'<button class="danger" data-delete="'+esc(x.id)+'" title="Видалити" aria-label="Видалити '+esc(x.title)+'">×</button>':"";
     return '<article class="library-card"><button class="card-open" type="button" data-detail="'+esc(x.id)+'" aria-label="Відкрити деталі: '+esc(x.title)+'">'+poster+'<span class="card-content"><span class="card-heading"><strong>'+esc(x.title)+'</strong><span class="tag '+(["Фильм","Сериал","Мультфильм"].includes(x.kind)?"film":"")+'">'+esc(kindLabel(x.kind))+'</span></span><span class="card-source">'+esc(source)+(x.date?" · "+esc(x.date):"")+'</span>'+(hasSystemUpdate(x)?'<span class="pill update">Нові серії</span>':(x.status!=="Новые серии"?'<span class="pill '+statusClass(x.status)+'">'+esc(statusLabel(x.status))+'</span>':""))+progressText+'</span></button><div class="card-actions"><button class="secondary" type="button" data-edit="'+esc(x.id)+'" title="Редагувати" aria-label="Редагувати '+esc(x.title)+'">✎</button>'+deleteButton+'</div></article>';
@@ -328,6 +334,8 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
     $("modal-title").textContent=x?"Редагувати тайтл":"Додати тайтл";$("modal-eyebrow").textContent=x?"РЕДАГУВАННЯ":"НОВИЙ ЗАПИС";
     const map={title:"title",original:"original",kind:"kind",status:"status",season:"season",episode:"episode",total:"totalEpisodes",dubbing:"dubbing",url:"url",sourceSite:"sourceSite",poster:"poster",note:"note"};
     Object.keys(map).forEach(k=>$( "f-"+k).value=x?(x[map[k]]||""):(k==="kind"?"Аниме":k==="status"?"Смотрю":""));
+    $("f-user-season").value=x&&x.userProgress&&x.userProgress.season!=null?x.userProgress.season:"";
+    $("f-user-episode").value=x&&x.userProgress&&x.userProgress.episode!=null?x.userProgress.episode:"";
   }
   function openEdit(id){openModal(id);}
   function findFranchiseLocalMatch(candidateRezkaId, partUrl, currentEntryId, library){
@@ -512,11 +520,15 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
   function closeEntry(){$("entry-modal").classList.add("hidden");editingId=null;}
   async function saveEntry(){
     const title=$("f-title").value.trim();if(!title){alert("Введи назву.");return;}
+    const userSeasonRaw=$("f-user-season").value.trim(),userEpisodeRaw=$("f-user-episode").value.trim();
+    if(Boolean(userSeasonRaw)!==Boolean(userEpisodeRaw)){alert("Для особистого прогресу вкажи і сезон, і переглянуту серію.");return;}
+    if(userSeasonRaw&&(!/^[1-9]\\d*$/.test(userSeasonRaw)||!/^[1-9]\\d*$/.test(userEpisodeRaw))){alert("Сезон і серія мають бути цілими числами більше нуля.");return;}
+    const userProgress=userSeasonRaw?{season:Number(userSeasonRaw),episode:Number(userEpisodeRaw),updatedAt:new Date().toISOString()}:null;
     const fields={title,original:$("f-original").value.trim(),kind:$("f-kind").value,status:$("f-status").value,season:$("f-season").value.trim(),episode:$("f-episode").value.trim(),totalEpisodes:$("f-total").value.trim(),dubbing:$("f-dubbing").value.trim(),url:$("f-url").value.trim(),poster:$("f-poster").value.trim(),note:$("f-note").value.trim()};
     try{
       let next;
-      if(editingId){next=entries.map(x=>String(x.id)===String(editingId)?Object.assign({},x,fields):x);}
-      else{next=[Object.assign({id:"manual-"+Date.now(),source:"Вручную"},fields),...entries];}
+      if(editingId){next=entries.map(x=>{if(String(x.id)!==String(editingId))return x;const updated=Object.assign({},x,fields);if(userProgress)updated.userProgress=userProgress;else delete updated.userProgress;return updated;});}
+      else{const created=Object.assign({id:"manual-"+Date.now(),source:"Вручную"},fields);if(userProgress)created.userProgress=userProgress;next=[created,...entries];}
       await save(next,editingId?"edit_entry":"add_entry");closeEntry();
     }catch(e){alert(e.message);}
   }
