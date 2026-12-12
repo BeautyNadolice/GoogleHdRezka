@@ -52,7 +52,7 @@ This note records observations from user-supplied saved HTML fixtures (two unrel
 - Order: `.td.num`
 - Title: `.td.title` (may be plain text for current item; other items may contain an anchor)
 - Year: `.td.year`
-- Rating: `.td.rating` (the rating label/tooltip in these franchise rows is Kinopoisk, not IMDb; do not map it to `imdbRating`)
+- `.td.rating` is present in the markup but is a Kinopoisk rating. It is explicitly ignored: do not extract, store, or display it. Tracker collects IMDb ratings only.
 - Part URL: row `data-url` or nested title anchor `href`; current row may have no link.
 - Example: «Дом у дороги 2» fixture links to franchise «Придорожная закусочная» and marks the current title as item 4 (2027); prior items include «Дом у дороги» (2024). Do not assume every franchise item has a URL.
 
@@ -64,7 +64,7 @@ The saved Doctor Stone TV4 page capture confirms the following source markup:
 - Franchise link selector: a.b-post__franchise_link_title
 - Franchise rows: .b-post__partcontent_item; current item has .current.
 - Per row: .td.num = source order, .td.title = title (current row may be plain text; prior rows may have a link), .td.year = year, .td.rating = rating.
-- The franchise rating tooltip identifies the rating as Kinopoisk. It must not be stored or displayed as IMDb.
+- The franchise rating tooltip identifies the rating as Kinopoisk. This field is ignored entirely; the Tracker does not collect Kinopoisk. Only IMDb ratings may be collected from a verified IMDb-specific source field.
 - The page shows five Doctor Stone parts: TV4 (2025), New World TV3 (2023), Ryusui (2022), TV2 (2021), TV1 (2019).
 
 The same page exposes a translation popularity tooltip:
@@ -77,6 +77,10 @@ The same page exposes a translation popularity tooltip:
 - These are percentages, not view counts. The fixture does not disclose a minimum-view threshold.
 - Available translator buttons are separately listed in #translators-list; .b-translator__item.active marks the currently selected translation. The data-translator_id attribute provides the source translator ID.
 - Premium remains a separate marker: .b-prem_translator on translator item (observed in the film fixture). Popularity must not be interpreted as objective quality or Premium availability.
+
+## Ratings policy (confirmed)
+
+The user explicitly requires IMDb only. Kinopoisk must not be fetched, parsed into the data model, stored, or displayed anywhere in the Tracker. The observed `.td.rating` franchise value is Kinopoisk and is ignored. IMDb may be populated only from a verified IMDb-specific source field; if unavailable, leave it blank.
 
 ## Data-model implications
 
