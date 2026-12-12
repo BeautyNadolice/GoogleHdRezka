@@ -49,7 +49,9 @@ assert.match(html, /premium-mark/, "Premium translators must be visibly distingu
 assert.match(html, /franchise-current/, "The current franchise part must be highlighted");
 assert.match(html, /data-franchise-select=/, "Franchise parts must offer a safe preview selection");
 assert.match(html, /franchise-preview/, "Details must provide a franchise preview panel");
-assert.match(html, /Автоматичного додавання немає/, "Franchise candidate preview must not write to the library");
+assert.match(html, /запису до бібліотеки не буде/, "Franchise candidate preview must remain read-only");
+assert.match(html, /data-franchise-html/, "Franchise candidate preview must accept a saved HTML page");
+assert.match(html, /previewFranchiseCandidateHtml/, "Franchise candidate preview must call the read-only HTML validator");
 assert.match(html, /Вже є у бібліотеці/, "A franchise part already present in the library must be identified");
 
 
