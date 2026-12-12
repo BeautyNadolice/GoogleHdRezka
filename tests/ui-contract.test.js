@@ -287,4 +287,26 @@ editorSave(editorGet, [legacyEditorRecord], "legacy-edit", saveEditor, () => { e
   assert.strictEqual(editorClosed, true);
 }).catch(error => { throw error; });
 
+
+/*
+ * Status compatibility contract: new personal statuses are additive.
+ * Legacy stored values remain unchanged and retain their existing labels/classes.
+ */
+const statusClassSource = script.match(/function statusClass\(s\)\{[^}]*\}/)?.[0];
+const statusLabelSource = script.match(/function statusLabel\(s\)\{[^}]*\}/)?.[0];
+assert.ok(statusClassSource && statusLabelSource, "Status helpers must remain explicit and testable");
+const statusHelpers = new Function(statusClassSource + "\n" + statusLabelSource + "\nreturn { statusClass, statusLabel };")();
+assert.strictEqual(statusHelpers.statusLabel("Не вышел"), "Не вийшов");
+assert.strictEqual(statusHelpers.statusLabel("Ожидается хорошая озвучка"), "Очікується хороша озвучка");
+assert.strictEqual(statusHelpers.statusClass("Не вышел"), "not-released");
+assert.strictEqual(statusHelpers.statusClass("Ожидается хорошая озвучка"), "awaiting-dub");
+assert.strictEqual(statusHelpers.statusLabel("Жду перевод"), "Очікую нові серії");
+assert.strictEqual(statusHelpers.statusLabel("Жду следующий сезон"), "Очікую нові серії");
+assert.strictEqual(statusHelpers.statusClass("Новые серии"), "update");
+assert.strictEqual(statusHelpers.statusLabel("Брошено"), "Припинив перегляд (старий статус)");
+assert.match(html, /data-status="Не вышел"/, "New not-released status must have its own sidebar filter");
+assert.match(html, /data-status="Ожидается хорошая озвучка"/, "New dubbing-wait status must have its own sidebar filter");
+assert.match(html, /<option value="Не вышел">/, "New not-released status must be selectable in the editor");
+assert.match(html, /<option value="Ожидается хорошая озвучка">/, "New dubbing-wait status must be selectable in the editor");
+
 console.log("Google Edition UI contract checks passed.");
