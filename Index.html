@@ -188,7 +188,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
   function statusClass(s){return s==="Смотрю"?"watching":s==="Новые серии"?"update":s==="Просмотрено"?"done":s==="На потом"?"later":s==="Не зацікавило"?"nointerest":String(s||"").startsWith("Жду")?"waiting":""}
   function statusLabel(s){const labels={"Смотрю":"Дивлюся","Новые серии":"Нові серії","Просмотрено":"Переглянуто","На потом":"На потім","Жду перевод":"Очікую нові серії","Жду следующий сезон":"Очікую нові серії","Не зацікавило":"Не зацікавило","Брошено":"Припинив перегляд (старий статус)","Без статуса":"Без статусу"};return labels[s]||s||"Без статусу";}
   function kindLabel(k){const labels={"Аниме":"Аніме","Дунхуа":"Дунхуа","Фильм":"Фільм","Фильмы":"Фільми","Сериал":"Серіал","Сериалы":"Серіали","Мультфильм":"Мультфільм","Мультфильмы":"Мультфільми","Мультсериал":"Мультсеріал","Другое":"Інше"};return labels[k]||k||"Інше";}
-  function safeWebUrl(value){try{const u=new URL(String(value||""),"https://rezka.ag/");return (u.protocol==="https:"||u.protocol==="http:")?u.href:"";}catch(e){return "";}}
+  function safeWebUrl(value){if(typeof value!=="string"||!value.trim())return "";try{const u=new URL(value.trim(),"https://rezka.ag/");return (u.protocol==="https:"||u.protocol==="http:")?u.href:"";}catch(e){return "";}}
   function setStatus(message,kind){$("save-status").textContent=message;$("drive-dot").className="dot "+(kind||"");$("drive-status").textContent=kind==="ok"?"Підключено":kind==="bad"?"Помилка":"Перевірка";}
   function fmtDate(value){if(!value)return "—";try{return new Date(value).toLocaleString("uk-UA",{timeZone:"Europe/Warsaw"});}catch(e){return value;}}
   async function load(){
