@@ -35,7 +35,7 @@ assert.doesNotMatch(html, /Доступність: .*ep\.available\?"Є":"Не �
 assert.match(html, /if\(Array\.isArray\(x\.seasonNavigation\)&&x\.seasonNavigation\.length\)/, "Missing season navigation must be safely omitted");
 assert.match(html, /if\(Array\.isArray\(x\.episodeSchedule\)&&x\.episodeSchedule\.length\)/, "Missing episode schedule must be safely omitted");
 assert.match(html, /if\(Array\.isArray\(x\.translators\)&&x\.translators\.length\)/, "Missing translators must be safely omitted");
-assert.match(html, /if\(Array\.isArray\(x\.franchiseParts\)&&x\.franchiseParts\.length\)/, "Missing franchise parts must be safely omitted");
+assert.match(html, /const franchiseParts=Array\.isArray\(x\.franchiseParts\)\?x\.franchiseParts:\[\]/, "Missing franchise parts must be safely omitted");
 assert.match(html, /const line=\(label,value\)=>value==null\|\|value===""\|\|\(Array\.isArray\(value\)&&!value\.length\)\?"":/, "Missing scalar or empty-array metadata must not render empty placeholder fields");
 assert.match(html, /esc\(e\.title\)/, "Episode titles must be HTML-escaped");
 assert.match(html, /safeWebUrl\(p\.url\)/, "Franchise links must pass the HTTP(S)-only URL validator");
@@ -47,6 +47,9 @@ assert.match(html, /details-imdb/, "Details must show the IMDb-only score distin
 assert.match(html, /translationPopularity/, "Translation popularity must be a separate section from translation quality");
 assert.match(html, /premium-mark/, "Premium translators must be visibly distinguished");
 assert.match(html, /franchise-current/, "The current franchise part must be highlighted");
+assert.match(html, /data-franchise-select=/, "Franchise parts must offer a safe preview selection");
+assert.match(html, /franchise-preview/, "Details must provide a franchise preview panel");
+assert.match(html, /Додавання до бібліотеки на цьому етапі вимкнене/, "Franchise preview must not write to the library");
 assert.match(html, /Вже є у бібліотеці/, "A franchise part already present in the library must be identified");
 
 
