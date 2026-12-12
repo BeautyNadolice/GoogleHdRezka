@@ -226,6 +226,41 @@ assert.match(progressSemanticsDetails, /Мій прогрес/, "Explicit userPr
 assert.match(progressSemanticsDetails, /3 серія/, "Personal progress must display the user's episode, not the source's latest episode");
 assert.match(progressSemanticsDetails, /5 серия/, "The HDRezka list position must retain its source label");
 assert.doesNotMatch(progressSemanticsDetails, /5 серия серій/, "Do not append a second episode suffix to source text");
+
+const selectorSummaryStart = script.indexOf("function episodeSelectorProgressSummary(record){");
+const selectorSummaryEnd = script.indexOf("function episodeCountLabel(", selectorSummaryStart);
+assert.ok(selectorSummaryStart >= 0 && selectorSummaryEnd > selectorSummaryStart, "Episode selector summary helper must be extractable");
+const selectorSummary = new Function(script.slice(selectorSummaryStart, selectorSummaryEnd) + "\nreturn episodeSelectorProgressSummary;")();
+const selectorRecord = {
+  source: "HDRezka",
+  userProgress: { season: 1, episode: 5 },
+  seasonNavigation: [{ seasonNumber: 1, episodes: Array.from({ length: 8 }, (_, i) => ({ episodeNumber: i + 1 })) }]
+};
+assert.deepStrictEqual(JSON.parse(JSON.stringify(selectorSummary(selectorRecord))), {
+  seasonNumber: 1, latestListedEpisode: 8, remainingCount: 3
+}, "The same-season selector should report three listed episodes after personal progress");
+assert.strictEqual(selectorSummary(Object.assign({}, selectorRecord, { userProgress: { season: 2, episode: 5 } })), null, "Do not compare progress across different seasons");
+assert.strictEqual(selectorSummary(Object.assign({}, selectorRecord, { seasonNavigation: [{ seasonNumber: 1, episodes: [{ episodeNumber: 1 }, { episodeNumber: 2 }, { episodeNumber: 4 }] }] })), null, "A gapped selector must not produce a remaining count");
+assert.strictEqual(selectorSummary(Object.assign({}, selectorRecord, { episodeSchedule: [{ seasonNumber: 1, episodeNumber: 9, available: true }] })), null, "A confirmed available schedule episode beyond the selector makes the snapshot inconsistent");
+assert.strictEqual(selectorSummary(Object.assign({}, selectorRecord, { userProgress: { season: 1, episode: 8 } })).remainingCount, 0);
+const selectorPluralStart = script.indexOf("function episodeCountLabel(");
+const selectorPluralEnd = script.indexOf("function statusClass(", selectorPluralStart);
+const selectorPlural = new Function(script.slice(selectorPluralStart, selectorPluralEnd) + "\nreturn episodeCountLabel;")();
+assert.strictEqual(selectorPlural(1), "серія");
+assert.strictEqual(selectorPlural(3), "серії");
+assert.strictEqual(selectorPlural(5), "серій");
+assert.strictEqual(selectorPlural(11), "серій");
+const cardStart = script.indexOf("function cardHtml(x){");
+const cardEnd = script.indexOf("function openModal(", cardStart);
+assert.ok(cardStart >= 0 && cardEnd > cardStart, "Library card renderer must be extractable");
+const cardRenderer = new Function("safeWebUrl", "esc", "kindLabel", "hasSystemUpdate", "statusClass", "statusLabel", "episodeSelectorProgressSummary", "episodeCountLabel", "return (" + script.slice(cardStart, cardEnd).trim() + ");")(
+  () => "", value => String(value == null ? "" : value).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])),
+  value => value || "Інше", () => false, () => "", value => value || "Без статусу", selectorSummary, selectorPlural
+);
+const selectorCard = cardRenderer(Object.assign({ id: "selector-card", title: "Selector test", kind: "Аниме", status: "Смотрю" }, selectorRecord));
+assert.match(selectorCard, /Мій прогрес: 1 сезон · 5 серія/);
+assert.match(selectorCard, /У списку HDRezka ще 3 серії/);
+
 const richDetails = renderRecord(richRecord, [richRecord, { id: "other", rezkaId: "56426", url: "https://rezka.ag/animation/adventures/56426-other.html" }], 1);
 assert.match(richDetails, /Original title/);
 assert.match(richDetails, /Очікується прем&#39;єра/);
