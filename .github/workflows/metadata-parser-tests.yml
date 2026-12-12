@@ -1,0 +1,27 @@
+name: Metadata parser tests
+
+on:
+  push:
+    branches:
+      - feature/rich-hdrezka-metadata-draft
+    paths:
+      - "Code.gs"
+      - "tests/**"
+      - ".github/workflows/metadata-parser-tests.yml"
+
+jobs:
+  node-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fixture safety
+        run: node tests/fixtures/safety-check.test.js
+      - name: Metadata parser and merge contracts
+        run: node tests/metadata-enrichment.test.js
+      - name: Merge contract
+        run: node tests/merge-contract.test.js
+      - name: UI contract
+        run: node tests/ui-contract.test.js
