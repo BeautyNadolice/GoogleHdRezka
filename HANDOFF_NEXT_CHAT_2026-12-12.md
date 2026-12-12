@@ -172,3 +172,12 @@ Feature-branch commits from this follow-up:
 CI for this follow-up must be checked before declaring it green. The TV1 fixture is reconstructed/minimized from source observations, not a byte-for-byte HTML extract. The project still lacks a representative cartoon page and a captured franchise landing page. Series template coverage is improved by TV1/TV2 and Wistoria examples, but not universal.
 
 Next: verify CI for the latest branch head; if green, update this handoff with the run ID and current branch head. Then obtain a representative cartoon page and, optionally, the linked By the Grace of the Gods franchise page. Do not expand season/episode parsing without a separately scoped implementation and regression tests. All production/Drive/Apps Script deployment/Vercel boundaries above remain unchanged.
+
+
+## Verification after TV1 fixture — CI green (2026-12-12)
+
+GitHub Actions run #38 (`48928479175`) for test commit `208bd944dc9643fba46433d4ec4e925a686e06a2` completed SUCCESS. All four checks passed: Fixture safety, Metadata parser and merge contracts, Merge contract, UI contract. Run #37 (`48928469867`) for the fixture-only commit also completed SUCCESS. The docs-only commits after the test commit do not alter parser/test code.
+
+Latest branch head at handoff update: `2480242711aa1afce35bd7af87e3706b309f0cb3`. Compare against main: diverged, 124 commits ahead and 1 behind. No merge, rebase or cherry-pick was performed. No Drive/library.json, Apps Script deployment, Script Properties or Vercel Production operation was performed.
+
+Current validated fixture families: Doctor Stone TV4 (anime relations), Amzia King (film translators), By the Grace of the Gods TV1 (series translators/franchise URL), plus the earlier general title-page fixtures. A representative cartoon page and franchise landing-page capture are still missing. Do not infer universal support from these examples.
