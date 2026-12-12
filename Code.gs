@@ -444,11 +444,20 @@ function extractMetaContent_(html, attrName, attrValue) {
 }
 
 function htmlText_(html) {
-  return htmlEntityDecode_(String(html || "")
-    .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")).trim();
+  // Remove raw-text blocks and comments before token-based tag stripping.
+  const source = String(html || "")
+    .replace(/<script\\b[\\s\\S]*?<\\/script>/gi, " ")
+    .replace(/<style\\b[\\s\\S]*?<\\/style>/gi, " ")
+    .replace(/<!--[\\s\\S]*?-->/g, " ");
+  const tokens = scanHtmlTagTokens_(source);
+  const textParts = [];
+  let cursor = 0;
+  tokens.forEach(function (token) {
+    if (token.start > cursor) textParts.push(source.slice(cursor, token.start));
+    cursor = token.end;
+  });
+  if (cursor < source.length) textParts.push(source.slice(cursor));
+  return htmlEntityDecode_(textParts.join(" ").replace(/\\s+/g, " ")).trim();
 }
 
 function htmlEntityDecode_(value) {
