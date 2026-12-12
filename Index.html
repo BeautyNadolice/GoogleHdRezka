@@ -315,7 +315,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
     const line=(label,value)=>value==null||value===""||(Array.isArray(value)&&!value.length)?"":'<div class="metadata-item"><small>'+esc(label)+'</small><strong>'+esc(Array.isArray(value)?value.join(", "):value)+'</strong></div>';
     const section=(title,body)=>body?'<section class="metadata-section"><h3>'+esc(title)+'</h3>'+body+'</section>':"";
     const posterUrl=safeWebUrl(x.poster);
-    const poster=posterUrl?'<img class="details-poster" src="'+esc(posterUrl)+'" alt="" loading="lazy">':'<div class="details-poster details-poster-empty" aria-hidden="true">✦</div>';
+    const poster=posterUrl?'<img class="details-poster" src="'+esc(posterUrl)+'" alt="" loading="lazy">':'<div class="details-poster details-poster-empty" aria-hidden="true"></div>';
     const original=x.original?'<div class="details-original">'+esc(x.original)+'</div>':"";
     const release=x.releaseState?'<div class="details-release">'+esc(x.releaseState)+'</div>':"";
     const rating=typeof x.imdbRating==="number"&&isFinite(x.imdbRating)&&x.imdbRating>=0&&x.imdbRating<=10
