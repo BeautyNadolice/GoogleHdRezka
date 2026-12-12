@@ -1,11 +1,13 @@
 name: Metadata parser tests
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - feature/rich-hdrezka-metadata-draft
     paths:
       - "Code.gs"
+      - "Index.html"
       - "tests/**"
       - ".github/workflows/metadata-parser-tests.yml"
 
