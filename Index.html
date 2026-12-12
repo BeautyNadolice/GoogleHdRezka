@@ -69,6 +69,27 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
 .detail-link{color:#d99bff;text-decoration:none}
 @media(max-width:650px){.metadata-grid{grid-template-columns:1fr}}
 
+
+#details-modal .modal{width:min(900px,100%)}
+.details-hero{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px;align-items:start}
+.details-poster{display:block;width:100%;max-height:285px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#1a294d;border:1px solid #35466e}
+.details-poster-empty{display:grid;place-items:center;color:#e7b5ff;font-size:38px}
+.details-core{min-width:0}
+.details-original{font-size:14px;color:#d7c3ef;font-weight:700;margin:1px 0 7px}
+.details-release{font-size:12px;color:#9fe0ff;margin-bottom:8px}
+.details-imdb{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;margin:0 0 7px;border-radius:10px;background:#3d3216;border:1px solid #77602b;color:#ffe08a}
+.details-imdb strong{font-size:15px}
+.details-imdb span{font-size:11px;font-weight:800}
+.details-core .metadata-grid{margin:5px 0 0}
+.details-description{line-height:1.6;white-space:normal}
+.translator-row{position:relative;padding-right:92px}
+.premium-mark,.current-part-mark{display:inline-block;margin-top:6px;padding:3px 7px;border-radius:6px;background:#533d16;color:#ffdf83;font-size:9px;font-weight:900;letter-spacing:.5px}
+.popularity-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.popularity-row small{margin-left:auto}
+.franchise-current{border-color:#a85be0;background:linear-gradient(110deg,#30204d,#111b35);box-shadow:inset 3px 0 #c46bf1}
+.franchise-current .current-part-mark{background:#562d76;color:#f0caff}
+.local-part-mark{color:#74e6bd!important}
+@media(max-width:650px){.details-hero{grid-template-columns:104px minmax(0,1fr);gap:11px}.details-poster{max-height:156px}.details-hero .metadata-grid{grid-template-columns:1fr}.details-core .metadata-item{padding:7px 8px}.details-core .metadata-item small{font-size:9px}.details-core .metadata-item strong{font-size:11px}}
 </style>
 </head>
 <body>
@@ -291,18 +312,24 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
   function openDetails(id){
     const x=entries.find(e=>String(e.id)===String(id));if(!x)return;
     $("details-title").textContent=x.title||"Деталі тайтлу";
-    const line=(label,value)=>value==null||value===""?"":'<div class="metadata-item"><small>'+esc(label)+'</small><strong>'+esc(Array.isArray(value)?value.join(", "):value)+'</strong></div>';
+    const line=(label,value)=>value==null||value===""||(Array.isArray(value)&&!value.length)?"":'<div class="metadata-item"><small>'+esc(label)+'</small><strong>'+esc(Array.isArray(value)?value.join(", "):value)+'</strong></div>';
     const section=(title,body)=>body?'<section class="metadata-section"><h3>'+esc(title)+'</h3>'+body+'</section>':"";
-    let out='<div class="metadata-grid">'+[
-      line("Оригінальна назва",x.original),line("Тип",x.kind?kindLabel(x.kind):null),
-      line("Рік",x.releaseYear),line("Дата виходу",x.releaseDate),
-      line("Країна",x.country),line("Жанри",x.genres),
-      line("IMDb",x.imdbRating),line("Тривалість",x.duration),
-      line("Якість",x.quality),line("Вікове обмеження",x.ageRating),
-      line("Стан релізу",x.releaseState)
-    ].join("")+'</div>';
-    const description=x.description?'<p class="metadata-row">'+esc(x.description)+'</p>':"";
-    out+=section("Опис",description);
+    const posterUrl=safeWebUrl(x.poster);
+    const poster=posterUrl?'<img class="details-poster" src="'+esc(posterUrl)+'" alt="" loading="lazy">':'<div class="details-poster details-poster-empty" aria-hidden="true">✦</div>';
+    const original=x.original?'<div class="details-original">'+esc(x.original)+'</div>':"";
+    const release=x.releaseState?'<div class="details-release">'+esc(x.releaseState)+'</div>':"";
+    const rating=typeof x.imdbRating==="number"&&isFinite(x.imdbRating)&&x.imdbRating>=0&&x.imdbRating<=10
+      ?'<div class="details-imdb"><span>IMDb</span><strong>★ '+esc(x.imdbRating.toFixed(1))+'</strong></div>':"";
+    const facts=[
+      line("Тип",x.kind?kindLabel(x.kind):null),line("Рік",x.releaseYear),
+      line("Дата виходу",x.releaseDate),line("Країна",x.country),
+      line("Жанри",x.genres),line("Тривалість",x.duration),
+      line("Якість",x.quality),line("Вікове обмеження",x.ageRating)
+    ].join("");
+    let out='<div class="details-hero">'+poster+'<div class="details-core">'+original+release+rating+'<div class="metadata-grid">'+facts+'</div></div></div>';
+    if(x.description)out+=section("Анотація",'<p class="metadata-row details-description">'+esc(x.description)+'</p>');
+    const progress=[x.season?esc(x.season)+" сезон":"",x.episode?esc(x.episode)+(x.totalEpisodes?" / "+esc(x.totalEpisodes):"")+" серій":"",(!x.episode&&x.totalEpisodes)?esc(x.totalEpisodes)+" серій":""].filter(Boolean).join(" · ");
+    if(progress)out+=section("Мій прогрес",'<div class="metadata-row">'+progress+'</div>');
     if(x.selectedEpisode){
       const e=x.selectedEpisode;
       const body='<div class="metadata-row"><strong>'+esc([e.seasonNumber?e.seasonNumber+" сезон":"",e.episodeNumber?e.episodeNumber+" серія":""].filter(Boolean).join(" · ")||"Вибрана серія")+'</strong>'+
@@ -331,13 +358,28 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
       out+=section("Розклад серій",body);
     }
     if(Array.isArray(x.translators)&&x.translators.length){
-      out+=section("Переклади та озвучення",'<div class="metadata-list">'+x.translators.map(t=>'<div class="metadata-row"><strong>'+esc(t.name||"Переклад")+'</strong><small>'+[t.language,t.active?"Активний":null,t.premium?"Premium":null].filter(Boolean).map(esc).join(" · ")+'</small></div>').join("")+'</div>');
+      out+=section("Переклади та озвучення",'<div class="metadata-list">'+x.translators.map(t=>{
+        const flags=[t.language,t.active?"Активний":null,t.premium?"Premium":null].filter(Boolean);
+        return '<div class="metadata-row translator-row"><strong>'+esc(t.name||"Переклад")+'</strong><small>'+flags.map(esc).join(" · ")+'</small>'+(t.premium?'<span class="premium-mark">PREMIUM</span>':"")+'</div>';
+      }).join("")+'</div>');
+    }
+    if(Array.isArray(x.translationPopularity)&&x.translationPopularity.length){
+      out+=section("Популярність перекладів",'<div class="metadata-list">'+x.translationPopularity.map(item=>{
+        const pct=Number(item.percentage);
+        if(!isFinite(pct)||pct<0||pct>100)return "";
+        return '<div class="metadata-row popularity-row"><strong>'+esc(item.name||"Переклад")+'</strong><span>'+esc(pct)+'%</span>'+(item.rank?'<small>Місце: '+esc(item.rank)+'</small>':"")+'</div>';
+      }).join("")+'</div>');
     }
     if(Array.isArray(x.franchiseParts)&&x.franchiseParts.length){
       out+=section("Частини франшизи",'<div class="metadata-list">'+x.franchiseParts.map(p=>{
         const url=safeWebUrl(p.url);
-        return '<div class="metadata-row">'+(url?'<a class="detail-link" target="_blank" rel="noopener" href="'+esc(url)+'">'+esc(p.title||"Частина")+'</a>':'<strong>'+esc(p.title||"Частина")+'</strong>')+
-          (p.year?'<small>'+esc(p.year)+'</small>':"")+'</div>';
+        const local=url?entries.find(entry=>entry.id!==x.id&&safeWebUrl(entry.url)===url):null;
+        const current=!!p.current;
+        return '<div class="metadata-row franchise-part'+(current?' franchise-current':"")+'">'+
+          (url?'<a class="detail-link" target="_blank" rel="noopener" href="'+esc(url)+'">'+esc(p.title||"Частина")+'</a>':'<strong>'+esc(p.title||"Частина")+'</strong>')+
+          (p.year?'<small>'+esc(p.year)+'</small>':"")+
+          (current?'<span class="current-part-mark">ПОТОЧНА ЧАСТИНА</span>':"")+
+          (local?'<small class="local-part-mark">Вже є у бібліотеці</small>':"")+'</div>';
       }).join("")+'</div>');
     }
     const franchiseUrl=safeWebUrl(x.franchiseUrl);
