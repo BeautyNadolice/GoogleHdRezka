@@ -353,7 +353,7 @@ function parseHdrezkaMetadataHtml_(html, options) {
     const dateCell = extractFirstHtmlBlock_(selectedEpisodeRow, "td", "td-4");
     const availabilityCell = extractFirstHtmlBlock_(selectedEpisodeRow, "td", "td-5");
     const positionText = positionCell ? htmlText_(positionCell) : "";
-    const positionMatch = positionText.match(/(\\d+)\\s*сезон\\s*(\\d+)\\s*серия/i);
+    const positionMatch = positionText.match(/(\d+)\s*сезон\s*(\d+)\s*серия/i);
     const episodeTitle = titleCell ? extractFirstHtmlBlock_(titleCell, "b", null) : "";
     const originalTitle = titleCell ? extractFirstHtmlBlock_(titleCell, "span", null) : "";
     const selected = {};
