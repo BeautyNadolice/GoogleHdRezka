@@ -493,3 +493,8 @@ The actual saved Amzia King film page has seven translator controls, including s
 The actual saved Doctor Stone TV4 page has six translator controls and five franchise parts. The current franchise row has no link; prior rows have links. Franchise year labels include a localized suffix such as `2025 год`; parsing may extract the four-digit year token. `.td.rating` remains excluded as Kinopoisk.
 
 **Popularity is currently unverified in saved source HTML.** The Doctor Stone capture contains a `.b-rgstats__help` trigger/configuration but no tooltip title or list rows; Amzia has no popularity block. Do not populate `translationPopularity` from these captures. A parser test with a synthetic encoded tooltip is only a contract test, not evidence that the saved page provides those percentages. Keep the field absent until a real tooltip payload is available.
+
+
+## Additional source fixture evidence (2026-12-12)
+
+A sanitized real-page-derived fixture for «Избранный богами / Милостью богов [ТВ-1]» confirms three translator entries in source order (StudioBand 105, AniLibria 19, Оригинал (+субтитры) 238), StudioBand active, no Premium markers, and the explicit franchise URL shared with TV2. The page has season/episode navigation in its HTML, but the current rich-metadata parser does not yet expose these controls; do not treat their presence in the source page as parsed metadata. No popularity tooltip payload or franchise-parts list is present, so those fields remain omitted. See RICH_METADATA_FIXTURE_FINDINGS.md for evidence and scope.
