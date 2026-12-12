@@ -292,10 +292,15 @@ editorSave(editorGet, [legacyEditorRecord], "legacy-edit", saveEditor, () => { e
  * Status compatibility contract: new personal statuses are additive.
  * Legacy stored values remain unchanged and retain their existing labels/classes.
  */
+const updateHelperSource = script.split("\n").find(line => line.trim().startsWith("function hasSystemUpdate("))?.trim();
 const statusClassSource = script.split("\n").find(line => line.trim().startsWith("function statusClass("))?.trim();
 const statusLabelSource = script.split("\n").find(line => line.trim().startsWith("function statusLabel("))?.trim();
-assert.ok(statusClassSource && statusLabelSource, "Status helpers must remain explicit and testable");
-const statusHelpers = new Function(statusClassSource + "\n" + statusLabelSource + "\nreturn { statusClass, statusLabel };")();
+assert.ok(updateHelperSource && statusClassSource && statusLabelSource, "Update and status helpers must remain explicit and testable");
+const statusHelpers = new Function(updateHelperSource + "\n" + statusClassSource + "\n" + statusLabelSource + "\nreturn { hasSystemUpdate, statusClass, statusLabel };")();
+assert.strictEqual(statusHelpers.hasSystemUpdate({ status: "Смотрю", availableUpdate: "Нова серія" }), true);
+assert.strictEqual(statusHelpers.hasSystemUpdate({ status: "Смотрю", availableUpdate: "" }), false);
+assert.strictEqual(statusHelpers.hasSystemUpdate({ status: "Новые серии" }), true, "Legacy update status must remain discoverable");
+assert.strictEqual(statusHelpers.hasSystemUpdate({ status: "Смотрю" }), false);
 assert.strictEqual(statusHelpers.statusLabel("Не вышел"), "Не вийшов");
 assert.strictEqual(statusHelpers.statusLabel("Ожидается хорошая озвучка"), "Очікується хороша озвучка");
 assert.strictEqual(statusHelpers.statusClass("Не вышел"), "not-released");
@@ -304,6 +309,17 @@ assert.strictEqual(statusHelpers.statusLabel("Жду перевод"), "Очік
 assert.strictEqual(statusHelpers.statusLabel("Жду следующий сезон"), "Очікую нові серії");
 assert.strictEqual(statusHelpers.statusClass("Новые серии"), "update");
 assert.strictEqual(statusHelpers.statusLabel("Брошено"), "Припинив перегляд (старий статус)");
+assert.match(html, /data-status="Новые серии"><span class="nav-icon">☆<\/span>Оновлення HDRezka/, "Update navigation must be named as a system signal");
+assert.match(html, /value="Новые серии" disabled/, "Legacy update status must not be selectable for new personal status changes");
+assert.match(script, /if\(x\.status!==\"Новые серии\"\)/, "Legacy system status must be excluded from personal-status statistics");
+assert.match(script, /x\.status!==\"Новые серии\"\?'<span class=\"pill /, "Legacy update status must not render as a personal-status pill");
+assert.match(script, /active===\"Новые серии\"\?hasSystemUpdate\(x\)/, "Update filter must use the dedicated system-update predicate");
+const importParserStart = script.indexOf("function parseSavedHtml(");
+const importParserEnd = script.indexOf("async function analyzeImport(", importParserStart);
+assert.ok(importParserStart >= 0 && importParserEnd > importParserStart, "Saved HTML parser must remain isolated");
+const importParserSource = script.slice(importParserStart, importParserEnd);
+assert.doesNotMatch(importParserSource, /status\s*:/, "HDRezka import must not assign system events as personal status");
+assert.match(importParserSource, /availableUpdate:nextText/, "HDRezka update text must remain a separate source-owned field");
 assert.match(html, /data-status="Не вышел"/, "New not-released status must have its own sidebar filter");
 assert.match(html, /data-status="Ожидается хорошая озвучка"/, "New dubbing-wait status must have its own sidebar filter");
 assert.match(html, /<option value="Не вышел">/, "New not-released status must be selectable in the editor");
