@@ -339,6 +339,23 @@ assert.deepStrictEqual(toPlain(horton.selectedEpisode), {
 assert.strictEqual(Object.prototype.hasOwnProperty.call(horton.selectedEpisode, 'id'), false);
 assert.strictEqual(Object.prototype.hasOwnProperty.call(horton.selectedEpisode, 'watched'), false);
 
+assert.strictEqual(horton.episodeSchedule.length, 5);
+assert.deepStrictEqual(toPlain(horton.episodeSchedule.map(item => [
+  item.positionLabel, item.seasonNumber || null, item.episodeNumber || null,
+  item.releaseYear || null, item.releaseDate || null, item.available, item.selected
+])), [
+  ['2026 сезон 1 серия', null, 1, 2026, null, false, false],
+  ['2025 сезон 1 серия', null, 1, 2025, '4 ноября 2025', false, false],
+  ['2 сезон 6 серия', 2, 6, null, '5 мая 2026', true, true],
+  ['2 сезон 5 серия', 2, 5, null, '5 мая 2026', true, false],
+  ['1 сезон 7 серия', 1, 7, null, '7 октября 2025', true, false]
+]);
+assert.strictEqual(horton.episodeSchedule[2].title, 'Рыбка не в своей стихии / Путешествие с икотой');
+assert.strictEqual(horton.episodeSchedule[2].originalTitle, 'Fish Out of Water/Hiccup Trip');
+assert.ok(horton.episodeSchedule.every(item => !Object.prototype.hasOwnProperty.call(item, 'id')));
+assert.ok(horton.episodeSchedule.every(item => !Object.prototype.hasOwnProperty.call(item, 'watched')));
+
+
 assert.deepStrictEqual(toPlain(horton.seasonNavigation.map(s => [s.seasonNumber, s.selected, s.episodeCount, s.episodes.map(e => [e.episodeNumber, e.selected, e.quality])])), [
   [1, false, 7, [[1,false,null],[2,false,null],[3,false,null],[4,false,null],[5,false,null],[6,false,null],[7,false,null]]],
   [2, true, 6, [[1,false,null],[2,false,null],[3,false,null],[4,false,null],[5,false,null],[6,true,'480p']]]
@@ -379,3 +396,15 @@ assert.strictEqual(kisMeow.seasonNavigation[0].episodes[0].selected, true);
 assert.strictEqual(kisMeow.seasonNavigation[0].episodes[30].episodeNumber, 31);
 assert.strictEqual(kisMeow.seasonNavigation[0].episodes[30].selected, false);
 assert.strictEqual(Object.prototype.hasOwnProperty.call(kisMeow, 'kinopoisk'), false);
+
+assert.strictEqual(kisMeow.episodeSchedule.length, 2);
+assert.deepStrictEqual(toPlain(kisMeow.episodeSchedule.map(item => [
+  item.seasonNumber, item.episodeNumber, item.title, item.originalTitle,
+  item.releaseDate, item.available, item.selected
+])), [
+  [1, 31, 'Любовное происшествие', 'Lovestruck', '2024', true, true],
+  [1, 30, 'Кошкин дом', 'Hell Hath No Fury', '2024', true, false]
+]);
+assert.ok(kisMeow.episodeSchedule.every(item => !Object.prototype.hasOwnProperty.call(item, 'id')));
+assert.ok(kisMeow.episodeSchedule.every(item => !Object.prototype.hasOwnProperty.call(item, 'watched')));
+
