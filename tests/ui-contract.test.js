@@ -99,7 +99,7 @@ function renderRecord(record, libraryEntries, clickFranchiseIndex) {
       buttons: [],
       querySelectorAll(selector) {
         if (selector !== "[data-franchise-select]") return [];
-        const matches=[...this.innerHTML.matchAll(/data-franchise-select="(\\d+)"/g)];
+        const matches=[...this.innerHTML.matchAll(/data-franchise-select="(\d+)"/g)];
         this.buttons=matches.map(match=>{
           const button={dataset:{franchiseSelect:match[1]},listeners:{},classList:{toggle(name,value){this[name]=value;}},addEventListener(name,fn){this.listeners[name]=fn;}};
           return button;
