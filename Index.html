@@ -522,7 +522,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
     const title=$("f-title").value.trim();if(!title){alert("Введи назву.");return;}
     const userSeasonRaw=$("f-user-season").value.trim(),userEpisodeRaw=$("f-user-episode").value.trim();
     if(Boolean(userSeasonRaw)!==Boolean(userEpisodeRaw)){alert("Для особистого прогресу вкажи і сезон, і переглянуту серію.");return;}
-    if(userSeasonRaw&&(!/^[1-9]\\d*$/.test(userSeasonRaw)||!/^[1-9]\\d*$/.test(userEpisodeRaw))){alert("Сезон і серія мають бути цілими числами більше нуля.");return;}
+    if(userSeasonRaw&&(!/^[1-9]\d*$/.test(userSeasonRaw)||!/^[1-9]\d*$/.test(userEpisodeRaw))){alert("Сезон і серія мають бути цілими числами більше нуля.");return;}
     const userProgress=userSeasonRaw?{season:Number(userSeasonRaw),episode:Number(userEpisodeRaw),updatedAt:new Date().toISOString()}:null;
     const fields={title,original:$("f-original").value.trim(),kind:$("f-kind").value,status:$("f-status").value,season:$("f-season").value.trim(),episode:$("f-episode").value.trim(),totalEpisodes:$("f-total").value.trim(),dubbing:$("f-dubbing").value.trim(),url:$("f-url").value.trim(),poster:$("f-poster").value.trim(),note:$("f-note").value.trim()};
     try{
