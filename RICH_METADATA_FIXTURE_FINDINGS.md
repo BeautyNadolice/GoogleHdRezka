@@ -201,3 +201,28 @@ The tokenizer refactor initially caused the parser to return only one translator
 A subsequent CI run (`48926424761`, commit `b2e88af`) passed all four workflow checks: fixture safety, metadata parser/merge contracts, merge contract and UI contract. The next refactor (`5208096`, run `48926448930`) also passed all four checks. This includes the six-translator fixture assertion, the quoted-`>`/comment/self-closing scanner tests, and current franchise part without URL.
 
 Additional hardening after run 26: class checks and meta extraction now use the quote-aware tokenizer; script/style raw-text blocks are skipped by the scanner so tag-like strings inside scripts cannot prematurely close an outer fragment. A regression test was added for a fake `</main>` string inside a script. CI for this final raw-text change has not yet been confirmed.
+
+
+## Reinspection of saved HTML — corrected source evidence (2026-12-12)
+
+The original Project HTML files were read through the Project file-text reader and reduced to allowlisted fragments in memory. Raw page source was not copied into GitHub; hidden account/session values, scripts, comments, player payloads and unrelated page content were excluded.
+
+### Amzia King film — corrected translator inventory
+
+The saved page contains **seven** translator controls, not six. The seventh item is `Оригинал (+субтитры)` with source translator ID `238`. Exact source IDs in order: `111`, `355`, `376`, `673`, `565`, `628`, `238`. Premium is explicit on `111`, `355`, `376`, `673`, and `238`; `565` is active; language labels are present for `376` and `628`. The source uses title attributes for several translator names, with little or no visible text in the item body. `tests/fixtures/amziah-king-film.html` was updated to reflect that markup shape.
+
+The saved Amzia page has no popularity list and no franchise block.
+
+### Doctor Stone TV4 — sanitized relations fixture
+
+Added `tests/fixtures/doctor-stone-relations.html`, a minimized/reconstructed fragment using source-extracted values and observed tag/class structure (not a byte-for-byte copy). It contains six translator controls in order: `111`, `56`, `19`, `115`, `608`, `238`; AniLibria (`19`) is active. The franchise URL is `https://hdrezka-home.tv/franchises/1454-vse-chasti-anime-doktor-stoun/`.
+
+The franchise has five rows in source order: current part 5 (2025), then parts 4 (2023), 3 (2022), 2 (2021), and 1 (2019). The current row has no anchor or `data-url`; previous rows have approved HDRezka URLs. Year labels include the suffix `год`, so the parser now extracts a four-digit year from the displayed label instead of requiring the whole label to be numeric. Franchise `.td.rating` is omitted from the sanitized fixture and remains strictly ignored by the parser.
+
+### Popularity — corrected evidence
+
+The saved Doctor Stone capture contains `span.b-rgstats__help` with tooltip configuration in `data-attrs`, but it has no `title` attribute, no `.b-rgstats__list_item` elements, no tooltip heading and no percentage values. A second identical saved copy has the same structure. The Amzia page has no popularity payload either. Therefore the previously recorded percentage values (including 50.91%) are **not verified by the currently available saved HTML captures** and must not be used as evidence or written into metadata. Keep `translationPopularity` omitted unless a future capture actually includes the tooltip payload. The parser's encoded-title support remains synthetic-only coverage.
+
+### CI
+
+Run `48926832497` for commit `e79ccb2` completed SUCCESS. All four checks passed: fixture safety, metadata parser/merge contracts, merge contract and UI contract. This run validates the updated seven-item Amzia fixture, the reconstructed Doctor Stone translator/franchise fragment and localized franchise-year parsing. It does not validate popularity extraction from a real capture, because no real tooltip payload is available.
