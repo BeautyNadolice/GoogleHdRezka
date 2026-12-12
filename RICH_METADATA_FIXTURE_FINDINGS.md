@@ -98,3 +98,27 @@ The user explicitly requires IMDb only. Kinopoisk must not be fetched, parsed in
 - No minimum-view threshold was found in the captured popularity tooltip; do not invent one.
 - Do not commit raw saved HTML fixtures into the repository: saved pages may contain account/session identifiers and other private page state. Keep them local to the audit.
 - This document contains no cookies, session tokens, account identifiers, or raw page source.
+
+## Confirmed Doctor Stone title-page metadata (re-opened saved fixture)
+
+The original saved HTML file `Wklejony tekst(8).txt` was re-opened and inspected directly. It is a TV-series/anime title page (schema item type `Movie` in the captured markup), with these exact observations:
+
+- IMDb rating container: `span.b-post__info_rates.imdb`.
+- IMDb score: the nested `.bold` element inside that IMDb-only container (captured value: `8.1`).
+- IMDb vote count: the nested `i` element in the same IMDb-only container (captured value: `47 734`). Treat this as a separate optional observation; do not parse the neighboring `.kp` or `.wa` rating containers.
+- The IMDb link is an HDRezka `/help/<base64>/` redirect whose decoded destination identifies an IMDb title URL; this is useful evidence for a verified IMDb identity, but the parser should validate the decoded host as exactly `www.imdb.com` (or another explicitly approved IMDb host) before retaining an IMDb ID/URL. Do not follow arbitrary decoded destinations.
+- Release date is in the `.b-post__info` row whose label is «Дата выхода»; this fixture displays 9 января 2025 года.
+- Country is in the «Страна» row (Япония).
+- Genres are the `span[itemprop="genre"]` values (Приключения, Фантастика, Боевики).
+- Quality is the «В качестве» row (720p); age is the «Возраст» row (18+); duration is `[itemprop="duration"]` (24 мин.).
+- The full synopsis is also present in `.b-post__description_text`; the schema `meta[itemprop="description"]` in this fixture is visibly truncated with an ellipsis. Therefore, for a full description, prefer non-empty visible `.b-post__description_text`; use schema description only as a fallback, and do not prefer a truncated Open Graph copy over a full description.
+- Poster image: `.b-sidecover img[itemprop="image"]` is the displayed-size image; enclosing `.b-sidecover a[href]` points to the larger image. Keep the existing full-image preference.
+- Trailer: `a.show-trailer[data-id]` is still only a UI trigger; this fixture does not establish a direct trailer URL.
+
+### Parser safety notes from this fixture
+
+- Parse the IMDb rating only within `.b-post__info_rates.imdb`; never select a generic `.bold` under the whole ratings row.
+- The ratings row contains three providers (IMDb, Kinopoisk, World Art). The user-approved contract is IMDb only. Kinopoisk and World Art are out of scope and must be ignored, not mapped into a generic rating field.
+- Info-table values must be associated with their row label; positional assumptions are unsafe.
+- Keep the raw displayed release-date string when a deterministic date parser cannot normalize it.
+- This fixture does not prove that the same selectors exist on every series/cartoon template; those templates still require separate captures.
