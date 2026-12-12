@@ -116,3 +116,48 @@ The supplied fixtures now confirm unreleased page state/date, franchise markup, 
 - direct trailer URL extraction (the observed `.show-trailer[data-id]` is only an action trigger);
 - page-template differences for series and cartoons;
 - whether any other fixture exposes popularity counts or a minimum-view threshold. Until then, do not store counts or thresholds.
+
+
+## System status, watch progress and sync contract (confirmed 2026-12-12)
+
+### Ownership and display
+
+- Personal status remains user-owned. The user selects it; source refresh never changes it silently.
+- System status is derived by Tracker and is not a selectable personal status. It is rendered in the same compact status position on the library row/card, replacing the visible personal-status badge while active, but it is stored separately and never overwrites the personal status.
+- Keep the numeric watch progress and source availability separate from either status. The Vercel row screenshot supplied on 2026-12-12 is the visual reference: type badge, short system badge «Нові серії», progress (season + current episode), and a compact remaining-episodes phrase.
+- UI labels should be Ukrainian and concise. For newly available episodes the status text is «Нові серії»; do not enumerate episode numbers inside the badge.
+
+### Suggested separate state fields
+
+The implementation should model these concepts separately (exact property names may be finalized during coding):
+
+- user-owned status;
+- last known user watch progress (season, current episode, and any verified total/available count);
+- source's latest available season/episode information;
+- derived system status;
+- progress-observation health (last successful observation, last check, consecutive unknown/failure count and diagnostic reason).
+
+### Progress preservation rules
+
+1. A source response that omits progress is unknown, not zero and not a request to clear stored progress.
+2. Preserve the last successfully captured season, episode and known total when later syncs omit them or parsing fails.
+3. Never advance personal progress simply because HDRezka has published additional episodes.
+4. If new episodes exceed the user's last known progress, derive «Нові серії». Keep the user's episode unchanged; display the available/remaining count separately.
+5. Repeated inability to verify current progress may produce a small red secondary text «Статус перегляду неясний». Keep showing the last known progress. A single transient failure should not immediately cause a persistent warning; failure threshold is to be settled before implementation.
+6. A later successful source observation clears the uncertainty state and updates only fields actually verified.
+7. Explicit user edits/actions remain authoritative.
+8. If the user marks a title watched, ordinary newly added episodes do not automatically replace «Переглянуто». A genuinely new season/franchise continuation may still be surfaced separately as a system state.
+
+### Release and translator system states
+
+- When an expected title is explicitly detected as released, derive a short state «Реліз вийшов — перевір озвучку». This is a prompt for the user to inspect the card, not a judgment about translation availability or quality.
+- For a released title with personal status «Очікується хороша озвучка», compare translator options across successful source snapshots. A newly appearing non-Premium option may derive «Вийшла нова озвучка» / «Перевір озвучку».
+- Premium additions alone never trigger this state and never satisfy the user's waiting criterion. Premium is paid and is excluded from the acceptable-voice-over check.
+- The user decides whether the new ordinary translation is suitable. The Tracker does not grade quality and does not change personal status automatically.
+- Unchanged events must not reappear as fresh events on every sync.
+
+### Synchronization modes
+
+The system has four distinct jobs: (1) initial full metadata population; (2) routine progress/new-entry sync; (3) franchise/continuation scan; (4) release and non-Premium translation scan.
+
+Data acquisition should be adapter-based: browser-assisted Brave capture and a possible future Google Apps Script direct-fetch adapter feed the same validation, parsing, normalization, matching, diff, preview, merge and audit pipeline. Direct authenticated Google retrieval is not yet proven. One-time cookie transfer does not guarantee durable access. Credentials/cookies must never be written to library metadata, GitHub or logs; do not implement cookie extraction or anti-bot circumvention. Browser-assisted capture remains the fallback.
