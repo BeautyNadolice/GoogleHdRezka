@@ -101,6 +101,208 @@ function normalizeCanonicalMetadataUrl_(value) {
 }
 
 /**
+ * Parse only metadata fields confirmed in sanitized HDRezka page fixtures.
+ * This is a conservative HTML-fragment parser for Apps Script V8 (no DOMParser).
+ * It never reads player payloads, scripts, account/session fields or Kinopoisk.
+ *
+ * options.expectedRezkaId may be supplied by the already matched library record.
+ * The parser does not derive record identity from a title or a page URL.
+ */
+function parseHdrezkaMetadataHtml_(html, options) {
+  if (typeof html !== "string" || !html.trim()) {
+    throw new Error("HDREZKA_HTML_INVALID: expected non-empty HTML.");
+  }
+  if (html.length > 2000000) {
+    throw new Error("HDREZKA_HTML_TOO_LARGE: page capture exceeds parser limit.");
+  }
+
+  const opts = options && typeof options === "object" ? options : {};
+  const post = extractFirstHtmlBlock_(html, "main", "b-post") ||
+    extractFirstHtmlBlock_(html, "div", "b-post") || html;
+  const result = {};
+  const canonical = extractMetaContent_(post, "itemprop", "url") ||
+    extractMetaContent_(post, "property", "og:url");
+  if (canonical && isApprovedHdrezkaPageUrl_(canonical)) result.url = canonical;
+  if (opts.expectedRezkaId != null && String(opts.expectedRezkaId).trim()) {
+    result.rezkaId = String(opts.expectedRezkaId).trim();
+  }
+
+  const titleBlock = extractFirstHtmlBlock_(post, "h1", "b-post__title") ||
+    extractFirstHtmlBlock_(post, "h1", null, "itemprop", "name");
+  const title = titleBlock ? htmlText_(titleBlock) : "";
+  if (title) result.title = title;
+
+  const originalBlock = extractFirstHtmlBlock_(post, "div", "b-post__origtitle") ||
+    extractFirstHtmlBlock_(post, "div", null, "itemprop", "alternativeHeadline");
+  const original = originalBlock ? htmlText_(originalBlock) : "";
+  if (original) result.original = original;
+
+  const posterBlock = extractFirstHtmlBlock_(post, "div", "b-sidecover");
+  if (posterBlock) {
+    const anchor = extractFirstTag_(posterBlock, "a");
+    const image = extractFirstTag_(posterBlock, "img");
+    const full = anchor ? getHtmlAttribute_(anchor, "href") : "";
+    const displayed = image ? getHtmlAttribute_(image, "src") : "";
+    const poster = isSafeImageUrl_(full) ? full : (isSafeImageUrl_(displayed) ? displayed : "");
+    if (poster) result.poster = poster;
+  }
+
+  const imdbBlock = extractFirstHtmlBlock_(post, "span", "b-post__info_rates imdb");
+  if (imdbBlock) {
+    const scoreBlock = extractFirstHtmlBlock_(imdbBlock, "span", "bold");
+    const scoreText = scoreBlock ? htmlText_(scoreBlock).replace(",", ".") : "";
+    const score = scoreText ? Number(scoreText) : NaN;
+    if (isFinite(score) && score >= 0 && score <= 10) result.imdbRating = score;
+  }
+
+  const infoTable = extractFirstHtmlBlock_(post, "table", "b-post__info");
+  if (infoTable) {
+    const rows = infoTable.match(/<tr\\b[^>]*>[\\s\\S]*?<\\/tr>/gi) || [];
+    rows.forEach(function (row) {
+      const labelBlock = extractFirstHtmlBlock_(row, "td", "l");
+      const cells = row.match(/<td\\b[^>]*>[\\s\\S]*?<\\/td>/gi) || [];
+      if (!labelBlock || cells.length < 2) return;
+      const label = htmlText_(labelBlock).replace(/[:：]$/, "").trim().toLowerCase();
+      const valueHtml = cells[1];
+      const value = htmlText_(valueHtml);
+      if (!value) return;
+      if (label === "дата выхода" || label === "дата премьеры") {
+        result.releaseDate = value;
+        const year = value.match(/(?:^|\\s)(19\\d{2}|20\\d{2}|21\\d{2})(?:\\s|$)/);
+        if (year) result.releaseYear = Number(year[1]);
+      } else if (label === "страна") {
+        result.country = value;
+      } else if (label === "в качестве" || label === "качество") {
+        result.quality = value;
+      } else if (label === "возраст") {
+        result.ageRating = value;
+      } else if (label === "жанр" || label === "жанры") {
+        const genres = [];
+        const matches = valueHtml.match(/<span\\b[^>]*itemprop\\s*=\\s*["']genre["'][^>]*>[\\s\\S]*?<\\/span>/gi) || [];
+        matches.forEach(function (item) {
+          const genre = htmlText_(item);
+          if (genre && genres.indexOf(genre) === -1) genres.push(genre);
+        });
+        if (genres.length) result.genres = genres;
+      }
+    });
+  }
+
+  const durationBlock = extractFirstHtmlBlock_(post, "time", null, "itemprop", "duration");
+  const duration = durationBlock ? htmlText_(durationBlock) : "";
+  if (duration) result.duration = duration;
+
+  const translatorsBlock = extractFirstHtmlBlock_(post, "ul", "b-translators__list") ||
+    extractFirstHtmlBlock_(post, "ul", null, "id", "translators-list");
+  if (translatorsBlock) {
+    const items = translatorsBlock.match(/<li\\b[^>]*>[\\s\\S]*?<\\/li>/gi) || [];
+    const translators = [];
+    items.forEach(function (item) {
+      const className = getHtmlAttribute_(item, "class");
+      const id = getHtmlAttribute_(item, "data-translator_id");
+      const titleAttr = getHtmlAttribute_(item, "title");
+      const name = titleAttr || htmlText_(item);
+      if (!name) return;
+      const translator = { name: name };
+      if (id && /^\\d+$/.test(id)) translator.translatorId = id;
+      translator.premium = /(?:^|\\s)b-prem_translator(?:\\s|$)/.test(className);
+      translator.active = /(?:^|\\s)active(?:\\s|$)/.test(className);
+      const languageImage = extractFirstTag_(item, "img");
+      const language = languageImage ?
+        (getHtmlAttribute_(languageImage, "title") || getHtmlAttribute_(languageImage, "alt")) : "";
+      if (language) translator.language = language;
+      translators.push(translator);
+    });
+    if (translators.length) result.translators = translators;
+  }
+
+  return result;
+}
+
+function extractFirstHtmlBlock_(html, tagName, className, attrName, attrValue) {
+  const tag = tagName.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
+  const re = new RegExp("<" + tag + "\\b[^>]*>[\\s\\S]*?<\\/" + tag + "\\s*>", "gi");
+  const blocks = html.match(re) || [];
+  for (let i = 0; i < blocks.length; i++) {
+    const opening = blocks[i].match(/^<[^>]+>/);
+    if (!opening) continue;
+    if (className) {
+      const classes = getHtmlAttribute_(opening[0], "class").split(/\\s+/);
+      const required = className.split(/\\s+/);
+      if (!required.every(function (name) { return classes.indexOf(name) !== -1; })) continue;
+    }
+    if (attrName && getHtmlAttribute_(opening[0], attrName) !== attrValue) continue;
+    return blocks[i];
+  }
+  return "";
+}
+
+function extractFirstTag_(html, tagName) {
+  const re = new RegExp("<" + tagName + "\\b[^>]*>", "i");
+  const match = html.match(re);
+  return match ? match[0] : "";
+}
+
+function getHtmlAttribute_(tagHtml, attributeName) {
+  const escaped = attributeName.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
+  const re = new RegExp("(?:^|\\\\s)" + escaped + "\\\\s*=\\\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\\\s>]+))", "i");
+  const match = tagHtml.match(re);
+  return match ? htmlEntityDecode_(match[1] || match[2] || match[3] || "") : "";
+}
+
+function extractMetaContent_(html, attrName, attrValue) {
+  const tags = html.match(/<meta\\b[^>]*>/gi) || [];
+  for (let i = 0; i < tags.length; i++) {
+    if (getHtmlAttribute_(tags[i], attrName) === attrValue) {
+      return getHtmlAttribute_(tags[i], "content");
+    }
+  }
+  return "";
+}
+
+function htmlText_(html) {
+  return htmlEntityDecode_(String(html || "")
+    .replace(/<script\\b[\\s\\S]*?<\\/script>/gi, " ")
+    .replace(/<style\\b[\\s\\S]*?<\\/style>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\\s+/g, " ")).trim();
+}
+
+function htmlEntityDecode_(value) {
+  return String(value || "")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#(\\d+);/g, function (_, code) {
+      const number = Number(code);
+      return number >= 0 && number <= 0x10ffff ? String.fromCharCode(number) : "";
+    })
+    .replace(/&#x([0-9a-f]+);/gi, function (_, code) {
+      const number = parseInt(code, 16);
+      return number >= 0 && number <= 0x10ffff ? String.fromCharCode(number) : "";
+    });
+}
+
+function isApprovedHdrezkaPageUrl_(value) {
+  const normalized = normalizeCanonicalMetadataUrl_(value);
+  if (!normalized) return false;
+  const match = normalized.match(/^https?:\\/\\/([^/]+)/i);
+  if (!match) return false;
+  return /(?:^|\\.)hdrezka-home\\.tv$/i.test(match[1]) ||
+    /(?:^|\\.)hdrezka\\.ac$/i.test(match[1]) ||
+    /(?:^|\\.)rezka\\.ag$/i.test(match[1]);
+}
+
+function isSafeImageUrl_(value) {
+  if (typeof value !== "string" || !value.trim()) return false;
+  if (/^https:\\/\\//i.test(value)) return true;
+  return /^\\/[^/]/.test(value);
+}
+
+/**
  * Pure preview/merge for metadata patches. Existing records only: never appends.
  * A supplied rezkaId is authoritative; URL fallback is used only when it is absent.
  * Empty strings, null, undefined and empty arrays are treated as unknown, not deletion.
