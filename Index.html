@@ -206,7 +206,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
       <label>Усього серій<input id="f-total" placeholder="12"></label>
       <label>Озвучення / переклад<input id="f-dubbing" placeholder="Если известно"></label>
     </div>
-    <div class="form-full"><label for="f-url">Посилання на сторінку</label><input id="f-url" placeholder="https://…"></div><div class="form-full"><label for="f-sourceSite">Джерело / сайт</label><input id="f-sourceSite" placeholder="Например, другой сайт"></div>
+    <div class="form-full"><label for="f-url">Посилання на сторінку</label><input id="f-url" placeholder="https://…"></div>
     <div class="form-full"><label for="f-poster">Посилання на постер</label><input id="f-poster" placeholder="https://…"></div>
     <div class="form-full"><label for="f-note">Нотатка</label><textarea id="f-note" rows="2" placeholder="Твої нотатки"></textarea></div>
     <p class="hint">Зміни зберігаються в основній бібліотеці Google Drive. Записи HDRezka можна редагувати, але видаляти можна лише записи, додані вручну.</p>
@@ -505,7 +505,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
   function closeEntry(){$("entry-modal").classList.add("hidden");editingId=null;}
   async function saveEntry(){
     const title=$("f-title").value.trim();if(!title){alert("Введи назву.");return;}
-    const fields={title,original:$("f-original").value.trim(),kind:$("f-kind").value,status:$("f-status").value,sourceSite:$("f-sourceSite").value.trim(),season:$("f-season").value.trim(),episode:$("f-episode").value.trim(),totalEpisodes:$("f-total").value.trim(),dubbing:$("f-dubbing").value.trim(),url:$("f-url").value.trim(),poster:$("f-poster").value.trim(),note:$("f-note").value.trim()};
+    const fields={title,original:$("f-original").value.trim(),kind:$("f-kind").value,status:$("f-status").value,season:$("f-season").value.trim(),episode:$("f-episode").value.trim(),totalEpisodes:$("f-total").value.trim(),dubbing:$("f-dubbing").value.trim(),url:$("f-url").value.trim(),poster:$("f-poster").value.trim(),note:$("f-note").value.trim()};
     try{
       let next;
       if(editingId){next=entries.map(x=>String(x.id)===String(editingId)?Object.assign({},x,fields):x);}
