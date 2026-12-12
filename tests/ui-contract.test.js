@@ -265,6 +265,9 @@ console.log("Google Edition Details behavioral rendering checks passed.");
  * Editor regression: removing the sourceSite control must not erase legacy
  * values. Existing records keep sourceSite and unknown fields.
  */
+assert.match(html, /id="f-user-season" type="number"/, "The editor must expose a numeric personal season field");
+assert.match(html, /id="f-user-episode" type="number"/, "The editor must expose a numeric personal episode field");
+assert.match(script, /const progressPrefix=personalPosition\?"Мій прогрес: "/, "Cards must prefer explicit personal progress when available");
 assert.doesNotMatch(html, /id="f-sourceSite"/, "The source/site editor field must be removed");
 assert.doesNotMatch(script, /\$\("f-sourceSite"\)/, "Editor save must not read the removed source/site control");
 const saveEntryStart = script.indexOf("async function saveEntry(){");
@@ -278,13 +281,15 @@ const editorValues = {
   "f-season": { value: "2 сезон" }, "f-episode": { value: "4 серия" },
   "f-total": { value: "12" }, "f-dubbing": { value: "Ukrainian dub" },
   "f-url": { value: "https://rezka.ag/animation/test.html" },
-  "f-poster": { value: "https://rezka.ag/poster.jpg" }, "f-note": { value: "Keep note" }
+  "f-poster": { value: "https://rezka.ag/poster.jpg" }, "f-note": { value: "Keep note" },
+  "f-user-season": { value: "3" }, "f-user-episode": { value: "7" }
 };
 const editorGet = id => editorValues[id];
 const legacyEditorRecord = {
   id: "legacy-edit", source: "Вручну", sourceSite: "Legacy external source",
   title: "Old title", status: "Смотрю", note: "Old note",
-  privateCustomField: { keep: true }, imdbRating: 8.1
+  privateCustomField: { keep: true }, imdbRating: 8.1,
+  userProgress: { season: 1, episode: 2, updatedAt: "2026-12-01T10:00:00.000Z" }
 };
 let savedEditorEntries = null, editorClosed = false, editorError = null;
 const saveEditor = async next => { savedEditorEntries = next; return { ok: true }; };
@@ -294,9 +299,21 @@ editorSave(editorGet, [legacyEditorRecord], "legacy-edit", saveEditor, () => { e
   assert.deepStrictEqual(savedEditorEntries[0].privateCustomField, { keep: true }, "Editing must preserve unknown fields");
   assert.strictEqual(savedEditorEntries[0].imdbRating, 8.1, "Editing must preserve source metadata");
   assert.strictEqual(savedEditorEntries[0].title, "Updated title");
+  assert.deepStrictEqual(savedEditorEntries[0].userProgress && { season: savedEditorEntries[0].userProgress.season, episode: savedEditorEntries[0].userProgress.episode }, { season: 3, episode: 7 }, "Saving the editor must persist explicit personal progress");
+  assert.ok(/^\\d{4}-\\d\\d-\\d\\dT/.test(savedEditorEntries[0].userProgress.updatedAt), "Personal progress must carry an ISO timestamp");
   assert.strictEqual(editorClosed, true);
 }).catch(error => { throw error; });
 
+let partialProgressSaved = false, partialProgressAlert = "";
+const partialProgressValues = Object.assign({}, editorValues, {
+  "f-user-season": { value: "3" }, "f-user-episode": { value: "" }
+});
+const partialProgressGet = id => partialProgressValues[id];
+const partialProgressSave = async () => { partialProgressSaved = true; return { ok: true }; };
+editorSave(partialProgressGet, [legacyEditorRecord], "legacy-edit", partialProgressSave, () => {}, message => { partialProgressAlert = message; })().then(() => {
+  assert.strictEqual(partialProgressSaved, false, "A partial personal progress position must not be saved");
+  assert.match(partialProgressAlert, /вкажи і сезон, і переглянуту серію/);
+}).catch(error => { throw error; });
 
 /*
  * Status compatibility contract: new personal statuses are additive.
