@@ -518,3 +518,16 @@ The parser also extracts the page's `tr.current-episode` row into `selectedEpiso
 The row also contains a `.watch-episode-action` control whose title/action reflects account-specific watched state. That control, its action IDs, and any account watch-state are deliberately excluded from fixtures and parser output. The episode's internal `data-id` and player URL fields are not retained. The `.exists-episode` marker is interpreted only as catalogue availability, not as watched state.
 
 Verified against the saved Horton page: selected season 2 episode 6, localized title «Рыбка не в своей стихии / Путешествие с икотой», original title "Fish Out of Water/Hiccup Trip", release date 5 May 2026, availability marker present. CI run #54 (`48932851245`) passed all four checks on code commit `84b6e2ba61475d9a3274a2080045498837ee4718`.
+
+
+## Episode schedule catalogue rows (2026-12-12)
+
+The parser now extracts rows from each `table.b-post__schedule_table` into `episodeSchedule`. Each item may contain the original `positionLabel`, parsed `seasonNumber` and `episodeNumber` for standard labels, or `releaseYear` and `episodeNumber` for year-prefixed labels such as `2026 сезон 1 серия`; it may also contain localized `title`, `originalTitle`, raw `releaseDate`, catalogue `available` marker, and `selected` row flag. The source order across tables is retained.
+
+This is catalogue/schedule metadata, not personal watch progress. The parser does not read or store `data-id`, `.watch-episode-action`, account watch-state, player URLs, or `data-cdn_url`. A missing `.exists-episode` marker is represented as `available: false`; it does not mean watched/unwatched. Raw date text is preserved rather than normalized because source cells vary between full dates and year-only values.
+
+Evidence from saved pages:
+- Horton: four schedule tables, containing 1 + 1 + 6 + 7 rows. The first two use year-prefixed position labels (2026 and 2025); the latter two contain season 2 and season 1 episodes. The schedule rows include available and not-yet-marked entries.
+- Kis-Meow: one schedule table with 31 rows, season 1 episodes; source date text is year-only (2024).
+
+Sanitized fixtures cover all four Horton table shapes and representative Kis-Meow rows. CI run #61 (`48933122618`) passed all four checks on parser/test commit `eddc4b12f8ec5d42e82e8de25d76fb286b798df8`. This is a parser contract test, not a claim that every row in the source pages is copied into the fixtures.
