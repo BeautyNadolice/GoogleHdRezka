@@ -27,6 +27,8 @@ assert.match(html, /data-detail=/, "Library rows must expose a details action");
 assert.match(html, /function openDetails\(id\)/, "Details buttons must call a defined handler");
 assert.match(html, /candidate\.country/, "Candidate preview must show country");
 assert.match(html, /candidate\.translators/, "Candidate preview must show translators and Premium flags");
+assert.match(html, /safeWebUrl\(candidate\.poster\)/, "Candidate poster must be rendered only with a safe HTTP(S) URL");
+assert.match(html, /franchise-preview-poster/, "Candidate preview must render the poster image");
 assert.match(html, /candidate\.translationPopularity/, "Candidate preview must show translation popularity when available");
 assert.match(html, /candidate\.seasonNavigation/, "Candidate preview must show season navigation when available");
 assert.match(html, /candidate\.selectedEpisode/, "Candidate preview must show selected episode when available");
