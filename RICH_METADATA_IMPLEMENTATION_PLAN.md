@@ -643,3 +643,8 @@ Scope limits:
 - The title page has no franchise-parts table; only franchiseUrl is supported by this fixture.
 - The popularity trigger has no tooltip payload; translationPopularity stays omitted.
 - This is one additional anime-series page template, not proof of all series or cartoon templates.
+
+
+## Cartoon page fixture coverage update — 2026-12-12
+
+The sanitized Horton fixture now provides one real-page-derived cartoon title-page regression case for shared title metadata and an explicit franchise URL. The fixture confirms that season/episode navigation is present in the page but remains outside the current rich-metadata parser contract. No progress values are inferred from the selected episode or episode-action controls. Translator options, popularity and franchise parts are omitted when absent. This single fixture does not establish universal cartoon-template support; obtain another representative cartoon page before generalizing selectors or designing progress extraction.
