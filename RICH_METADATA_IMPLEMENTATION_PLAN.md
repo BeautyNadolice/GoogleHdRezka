@@ -31,9 +31,9 @@
 - The Vercel continue-list scraper uses a real Chromium browser and user-provided HDRezka cookies to pass the site's browser challenge, then parses the user's continue list. That browser/cookie architecture cannot be copied into Apps Script as-is.
 - Vercel's library progress display is driven by fields already stored in its Google Drive `library.json`; the UI shows season and episode from those fields. This is not proof that its metadata route discovers all progress automatically.
 
-## 3. Proposed source-owned metadata fields
+## 3. Source-owned metadata fields (reserved in Code.gs)
 
-Add only when supported by the actual source HTML; omit unknown values rather than inventing them.
+The `SOURCE_FIELDS` allowlist has now been extended on this working branch to reserve the planned fields below. This is a data-model preparation only: no parser, fake test values, UI integration, Drive write or deployment has been added. Populate a field only when supported by actual source HTML; omit unknown values rather than inventing them.
 
 - `original`
 - `imdbRating`
