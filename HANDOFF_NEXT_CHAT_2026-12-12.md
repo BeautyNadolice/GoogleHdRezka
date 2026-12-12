@@ -312,3 +312,12 @@ Audit reconciliation from current source:
 - Metadata-only enrichment preview is in-memory; no dedicated Drive commit operation exists. Do not reuse `commitHtmlImport` for it.
 
 Next step: complete exact field/editor/rendering contract audit, then implement the responsive card UI on the feature branch with updated tests. Keep all work small and testable; no production action.
+
+
+## Responsive card UI milestone — 2026-12-12
+
+The first isolated Google Edition UI implementation slice is committed on the active feature branch: the old full-width table was replaced by semantic library cards, two columns on wide screens and one column at widths up to 850px/mobile. Poster/title opens Details; edit and manual-delete controls remain separate. Existing filters, sorting, order and displayed legacy fields remain wired to the same data. No backend, library, Drive, live Apps Script or Vercel resource was changed.
+
+CI workflow #75 / run `48934725175` passed on commit `00ae276830cc45a0c5851832b15b19de5d575e71`; all four jobs passed (fixture safety, metadata parser/merge, merge contract, UI contract). Documentation-only follow-up commits updated project instructions, plan and handoff; they do not alter the tested code.
+
+Next: complete Details layout and interaction gaps, then define and test the personal/system status model before adding status UI. Actual HtmlService visual verification remains pending and must not use Production without separate approval.
