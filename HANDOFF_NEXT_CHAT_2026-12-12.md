@@ -271,3 +271,12 @@ Evidence from saved pages:
 - Kis-Meow: one schedule table with 31 rows, season 1 episodes; source date text is year-only (2024).
 
 Sanitized fixtures cover all four Horton table shapes and representative Kis-Meow rows. CI run #61 (`48933122618`) passed all four checks on parser/test commit `eddc4b12f8ec5d42e82e8de25d76fb286b798df8`. This is a parser contract test, not a claim that every row in the source pages is copied into the fixtures.
+
+
+## Read-only rich metadata details UI (2026-12-12)
+
+Google Edition `Index.html` now exposes a read-only **Details** action for each library row. The details modal renders source-owned metadata only when present: original title, kind, release date/year, country, genres, IMDb rating, duration, quality, age rating, release state, description, selected episode, season navigation, episode schedule, translators, franchise parts, and franchise link.
+
+The details view is read-only. It does not call `saveEntries`, does not change the user's personal `status`, `season`, `episode`, `watchedAt`, notes, ratings, or selected dubbing, and does not infer personal watch progress from HDRezka catalogue availability. All displayed text is HTML-escaped; external links are passed through the existing HTTP(S)-only URL validator and use `rel="noopener"`.
+
+The UI contract test checks the modal, row action, handler, and rendering paths for `seasonNavigation`, `selectedEpisode`, and `episodeSchedule`. CI run #63 (`48933292416`) passed all four checks on commit `e16ef37a670adf144fd5ef73a3da95cade618af9`. CI #62 also passed for the UI implementation commit `0ec95edabe3dd3b0624dd7aac012d12b2e740105`.
