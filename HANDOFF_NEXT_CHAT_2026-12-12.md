@@ -464,7 +464,7 @@ Production boundaries unchanged: no Drive/library.json write, import/restore, Ap
 ### CI
 - CI #162: SUCCESS for parser tri-state tests.
 - CI #163: SUCCESS for parser, merge and UI contracts on the card implementation commit.
-- CI #164 is the follow-up run for the newly added UI helper behavior; check its final conclusion before declaring the latest UI test commit verified.
+- CI #164: SUCCESS; all four steps passed, including the selector-summary UI regression. Run: https://github.com/BeautyNadolice/GoogleHdRezka/actions/runs/49033240946
 
 ### Still open
 - Confirm whether the episode selector has identical semantics across all HDRezka templates and mirrors; current evidence covers series/anime and cartoons in sanitized page-derived fixtures.
