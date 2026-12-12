@@ -165,6 +165,24 @@ assert.match(legacyDetails, /Додаткових метаданих для ць
 assert.doesNotMatch(legacyDetails, /undefined|null/);
 assert.doesNotMatch(legacyDetails, /href="https:\/\/rezka\.ag\//, "Missing franchise URL must not become a link to the site root");
 
+const partialDetailsCases = [
+  { id: "legacy-poster-only", poster: "https://rezka.ag/poster.jpg" },
+  { id: "legacy-description-only", description: "Only legacy synopsis." },
+  { id: "legacy-rating-only", imdbRating: 7.2 },
+  { id: "legacy-translator-only", translators: [{ name: "Legacy dub" }] },
+  { id: "legacy-season-only", seasonNavigation: [{ seasonNumber: 1, episodeCount: 12 }] }
+];
+partialDetailsCases.forEach((record) => {
+  const rendered = renderRecord(record);
+  assert.doesNotMatch(rendered, /undefined|null/);
+  assert.doesNotMatch(rendered, /Kinopoisk|Кинопоиск/);
+});
+assert.match(renderRecord(partialDetailsCases[1]), /Only legacy synopsis/);
+assert.match(renderRecord(partialDetailsCases[2]), /7\.2/);
+assert.match(renderRecord(partialDetailsCases[3]), /Legacy dub/);
+assert.match(renderRecord(partialDetailsCases[4]), /Сезон 1/);
+
+
 
 const richRecord = { id: "rich", title: "Тест", url: "https://rezka.ag/film/test.html", poster: "https://rezka.ag/poster.jpg", original: "Original title", releaseState: "Очікується прем'єра", imdbRating: 8.4, translationPopularity: [{ name: "AniLibria", percentage: 72, rank: 1 }], translators: [{ name: "AniLibria", language: "Українська", premium: true, active: true }], franchiseParts: [{ title: "Поточний тайтл", year: 2026, url: "https://rezka.ag/film/test.html", current: true }, { title: "Інша частина", year: 2025, url: "https://rezka.ag/animation/adventures/56426-other.html", current: false }] };
 const richDetails = renderRecord(richRecord, [richRecord, { id: "other", rezkaId: "56426", url: "https://rezka.ag/animation/adventures/56426-other.html" }], 1);
