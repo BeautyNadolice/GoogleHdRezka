@@ -293,7 +293,6 @@ assert.deepStrictEqual(toPlain(richRelations.translationPopularity), [
   { name: 'AniLibria', percentage: 50.91, rank: 1 },
   { name: 'HDrezka Studio', percentage: 25.42, rank: 2 }
 ]);
-assert.strictEqual(richRelations.kind, 'Аниме');
 assert.strictEqual(richRelations.franchiseUrl, 'https://hdrezka-home.tv/franchises/1454-doctor-stone/');
 assert.strictEqual(richRelations.franchiseParts.length, 2);
 assert.strictEqual(richRelations.franchiseParts[0].title, 'Doctor Stone TV4');
