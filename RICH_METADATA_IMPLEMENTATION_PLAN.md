@@ -589,7 +589,7 @@ A conservative parser draft has been added on feature/rich-hdrezka-metadata-draf
 - Explicit franchise relationship: franchise URL and source-ordered parts with title, year, source order, current flag and approved HDRezka URL when present.
 - Franchise rating field is ignored because inspected fixture evidence identifies it as Kinopoisk. IMDb remains the only supported rating.
 
-Synthetic tests were added for these mappings. They are contract tests, not a substitute for regression against the sanitized real page captures. CI was queued for parser commit 9a5378fa1ac3b8ef0337b09135c9760bbb3f1dbd and test commit 77465227ef7b9d53a32631914c99fd93b2cc65f5; result is pending.
+Synthetic tests were added for these mappings. They are contract tests, not a substitute for regression against the sanitized real page captures. CI run 48925499417 for test commit 77465227 initially failed because the parser selected only LI translator items. Commit 0383c6c992b679443920cf177960b9f5f0410066 fixed DIV translator items, generic #translators-list lookup and nested Premium marker detection. GitHub Actions run 48925609660 completed SUCCESS; Fixture safety, Metadata parser and merge contracts, Merge contract and UI contract all passed. This remains synthetic test coverage, not full live-template validation.
 
 Next required gates:
 1. Confirm the latest GitHub Actions run succeeds; inspect logs and fix any failures.
