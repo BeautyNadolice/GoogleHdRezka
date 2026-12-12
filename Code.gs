@@ -265,7 +265,7 @@ function previewLibrarySchemaInventory() {
     });
   });
 
-  return {
+  const report = {
     readOnly: true,
     generatedAt: new Date().toISOString(),
     libraryUpdatedAt: data.updatedAt,
@@ -285,6 +285,8 @@ function previewLibrarySchemaInventory() {
       return entry.season != null || entry.episode != null || entry.totalEpisodes != null;
     }).length > samples.length
   };
+  console.log(JSON.stringify(report));
+  return report;
 }
 
 function getAppData() {
