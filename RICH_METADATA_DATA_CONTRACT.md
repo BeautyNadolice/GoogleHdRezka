@@ -89,15 +89,18 @@ A `franchiseParts` item may contain:
 
 Keep the franchise source order. The selected/current item is a visual state, not a replacement for the user's watch status.
 
-## Release state and expected titles
+## Release state and personal statuses
 
-For an unreleased title, preserve:
-- source release-state wording in `releaseState`;
-- expected date in `releaseDate`;
-- trailer URL in `trailerUrl`, if present;
-- synopsis, poster and other available page facts.
+There are two distinct situations, and the Tracker must represent them separately:
 
-The application may map a verified unreleased state to the personal library status `Ожидается` only through an explicit import preview and user confirmation. Do not silently change a pre-existing personal status during metadata refresh.
+1. **The film has not been released yet** — personal library status: `Не вышел`. Store the expected premiere date in `releaseDate` when the source provides it.
+2. **The film has already been released, but the user is waiting for a good-quality voice-over** — personal library status: `Ожидается хорошая озвучка`. This status does not mean the premiere is in the future; do not show an expected premiere date merely because the user is waiting for a better dub.
+
+Keep the source-owned `releaseState` separate from the user's personal `status`. For example:
+- HDRezka page explicitly says «Ожидаем фильм в хорошем качестве...» and gives a future date: source state indicates unreleased / awaiting release; the import preview may suggest personal status `Не вышел`.
+- The title is already released, but the user wants to wait for a better translation: personal status `Ожидается хорошая озвучка`; this must not be inferred automatically from the source release date or page's translator list.
+
+On first import, show the suggested personal status in the preview and apply it only after user confirmation. During metadata refresh, never silently change an existing personal status. Do not infer the unreleased state merely from a missing player; require explicit page wording or other verified source evidence.
 
 ## Merge and persistence safeguards
 
