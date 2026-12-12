@@ -331,7 +331,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
     const id=String(candidateRezkaId||"").trim();
     const canonicalUrl=value=>{
       const safe=safeWebUrl(value);if(!safe)return "";
-      try{const u=new URL(safe);return (u.origin+u.pathname).replace(/\\/$/,"").toLowerCase();}catch(_){return "";}
+      try{const u=new URL(safe);return (u.origin+u.pathname).replace(/\/$/,"").toLowerCase();}catch(_){return "";}
     };
     let matches=[],matchBy="";
     if(id&&/^\\d+$/.test(id)){
