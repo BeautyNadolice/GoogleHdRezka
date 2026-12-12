@@ -333,3 +333,27 @@ assert.strictEqual(Object.prototype.hasOwnProperty.call(horton, 'totalEpisodes')
 assert.strictEqual(Object.prototype.hasOwnProperty.call(horton, 'kinopoisk'), false);
 
 console.log('HDRezka sanitized fixture parser checks passed.');
+
+
+// Real-page-derived second cartoon fixture: this page has no visible IMDb
+// score, no franchise link and no translator list. Do not synthesize them.
+const kisMeowHtml = fs.readFileSync(path.join(fixtureDir, 'kis-meow-cartoon.html'), 'utf8');
+const kisMeow = parseHdrezkaMetadataHtml_(kisMeowHtml);
+assert.strictEqual(kisMeow.title, 'Кис-Мяу / Кис Мяу');
+assert.strictEqual(kisMeow.original, 'GotchuCatchu');
+assert.strictEqual(kisMeow.description, 'Три кошечки-соседки болтают о любви, парнях и моде. Пикантные истории и настоящая женская дружба.');
+assert.strictEqual(kisMeow.releaseDate, '29 ноября 2024 года');
+assert.strictEqual(kisMeow.releaseYear, 2024);
+assert.strictEqual(kisMeow.country, 'Корея Южная');
+assert.deepStrictEqual(toPlain(kisMeow.genres), [
+  'Комедии', 'Мелодрамы', 'Для взрослых', 'Мультсериалы', 'Зарубежные'
+]);
+assert.strictEqual(kisMeow.quality, '720p');
+assert.strictEqual(kisMeow.ageRating, '18+ только для взрослых');
+assert.strictEqual(kisMeow.duration, '5 мин.');
+assert.strictEqual(Object.prototype.hasOwnProperty.call(kisMeow, 'imdbRating'), false);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(kisMeow, 'translators'), false);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(kisMeow, 'franchiseUrl'), false);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(kisMeow, 'franchiseParts'), false);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(kisMeow, 'translationPopularity'), false);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(kisMeow, 'kinopoisk'), false);
