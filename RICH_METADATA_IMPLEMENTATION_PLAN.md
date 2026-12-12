@@ -57,14 +57,14 @@ Do not replace or reinterpret existing user fields: `status`, `note`, `watchedAt
 
 - Clicking poster or title opens a detail card.
 - Poster on the left; core facts on the right.
-- Keep IMDb; remove Kinopoisk.
+- Collect and display IMDb ratings only. Do not fetch, parse, store or display Kinopoisk ratings. If IMDb is unavailable for a title/franchise part, leave the rating blank.
 - Show release date, country, genres, quality, translations, age and duration.
 - Synopsis/description below the poster and core facts; no literal heading "Про что фильм". A small "Аннотация" heading is acceptable, or just the text.
 - No trailer-play button in the card. Trailer URL can be retained as metadata for unreleased-title handling if useful.
 - Show source release state below the original title, distinct from personal watch status.
 - Add two distinct personal library statuses: `Не вышел` (for a title whose premiere is still in the future; show expected release date when known) and `Ожидается хорошая озвучка` (for a title already released, while the user waits for a preferred high-quality dub/translation). These must not be conflated. The second status must not display or imply a future premiere date.
 - Show personal progress compactly: season, current episode and total episodes (e.g. 1 сезон · 5 / 12 серий). This is separate from whether all episodes have been released.
-- Franchise list shows each linked part's title, year and IMDb rating; current part is highlighted.
+- Franchise list shows each linked part's title and year; show IMDb rating only if a verified IMDb-specific value is available. Ignore the Kinopoisk rating present in the franchise table. Current part is highlighted.
 - Library layout should become two columns on wide screens, with compact entries showing poster, title, type, personal status, season/episode, ongoing/update marker and edit control. Responsive layout collapses to one column on narrow screens.
 
 ## 5. Editor requirements
@@ -112,7 +112,11 @@ Remaining fixture gaps: verify IMDb's exact source element, direct trailer URL e
 8. Run source syntax, parser fixture, merge preservation, DOM contract and responsive UI checks.
 9. Only after user review and the existing Apps Script read-only resource inspection, prepare a controlled update to the existing Apps Script project.
 
-## 9. Confirmed status decision (2026-12-12)
+## 9. Confirmed ratings decision (2026-12-12)
+
+The user explicitly confirmed that the Tracker must collect IMDb only. Kinopoisk is out of scope: do not request it, parse it, persist it, or show it. The rating column in the inspected HDRezka franchise markup is Kinopoisk and must be ignored. If an IMDb-specific rating is not available, show no rating rather than substituting another provider.
+
+## 10. Confirmed status decision (2026-12-12)
 
 The user explicitly confirmed two separate personal statuses:
 
@@ -121,6 +125,6 @@ The user explicitly confirmed two separate personal statuses:
 
 These are personal library statuses (`status`), not substitutes for source metadata. Keep `releaseState` and `releaseDate` source-owned and independent. Import preview may suggest the appropriate personal status based on explicit page evidence, but must ask for confirmation. Metadata refresh must never silently change an existing personal status.
 
-## 10. Current decision
+## 11. Current decision
 
 No production implementation is committed yet. Fixture evidence is now sufficient to begin an isolated parser prototype, but IMDb extraction, direct trailer URL extraction and additional page-template coverage remain open. The working branch is isolated from `main`; no Google Drive data, Apps Script deployment or Vercel production resource has been changed.
