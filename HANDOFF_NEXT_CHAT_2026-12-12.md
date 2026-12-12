@@ -124,3 +124,17 @@ After run 26, further code/test changes were made:
 - `affa4ed9fb9bbb02cd266d6d928657b379d38670` — findings update.
 
 **Latest code changes are not yet CI-confirmed.** The next action is to observe a workflow run for `e0fc318...` and fix any failures before claiming the branch is green. Keep all work on the feature branch. No main/Production/Drive/Apps Script deployment/Vercel Production changes.
+
+
+## Reinspection update — real saved capture corrections (2026-12-12)
+
+The Project file reader made it possible to inspect the saved HTML text and extract only sanitized metadata fragments in memory; no raw HTML or account/session fields were committed.
+
+Corrections:
+- Amzia King has **7** translators, not 6. The final item is `Оригинал (+субтитры)` ID `238`. The sanitized film fixture now matches the source's title-attribute-based item labels and language flags.
+- Doctor Stone TV4 has 6 translators and 5 franchise parts. The current row is unlinked; prior rows have approved HDRezka URLs. Year labels include `год`; parser now extracts the numeric year.
+- The saved Doctor Stone page only has the popularity-help trigger/config (`data-attrs`); no title tooltip, no list rows and no percentages exist in the capture. The previously noted percentages are unverified and must not be populated from this evidence. Synthetic popularity test is not a real-source regression fixture.
+
+Added `tests/fixtures/doctor-stone-relations.html` as a minimized/reconstructed sanitized fragment based on source-extracted values and observed structure, not a byte-for-byte copy. No session/account material, scripts, player payloads or `.td.rating` values were included.
+
+CI run `48926832497` for commit `e79ccb2` — SUCCESS; all four steps passed. The parser still has no live Drive write or deployment path. Continue only on the feature branch.
