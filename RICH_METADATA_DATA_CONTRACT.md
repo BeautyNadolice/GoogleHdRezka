@@ -570,7 +570,7 @@ The Vercel reference repository `BeautyNadolice/hdrezka-tracker`, Production com
 | `selectedEpisode` | HDRezka source | Episode selected on the captured title page; not proof it was watched. |
 | `episodeSchedule` | HDRezka source | Source schedule/list of episode releases and availability. |
 | `userProgress` | User | Explicit personal watch position, represented as `{ season: number, episode: number, updatedAt: ISO-8601 string }`. |
-| `totalEpisodes` | Legacy / not yet fully classified | Preserve as-is. The current saved-list parser does not populate it; do not migrate or reinterpret it until its source semantics are verified. |
+| `totalEpisodes` | Legacy top-level field (included in the source merge allowlist for compatibility; semantic origin not verified) | Preserve as-is. The current saved-list parser does not populate it; do not treat it as a verified available count or user progress until its origin is confirmed. |
 
 Rules:
 
