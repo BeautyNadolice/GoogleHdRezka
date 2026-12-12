@@ -772,6 +772,52 @@ function previewMetadataEnrichment_(currentEntries, patches) {
   };
 }
 
+
+/**
+ * Build a read-only candidate preview from a user-supplied saved HDRezka page.
+ * Does not read or write the library, Drive, Sheets, or operation logs.
+ */
+function previewFranchiseCandidateHtml(html, expectedUrl, expectedRezkaId) {
+  const expectedCanonical = normalizeCanonicalMetadataUrl_(expectedUrl);
+  if (!expectedCanonical || !isApprovedHdrezkaPageUrl_(expectedCanonical)) {
+    throw new Error("FRANCHISE_EXPECTED_URL_INVALID: approved HDRezka page URL required.");
+  }
+  const expectedId = String(expectedRezkaId == null ? "" : expectedRezkaId).trim();
+  const expectedPathMatch = expectedCanonical.match(/\/(\d+)-[^/]+\.html$/i);
+  if (!expectedId || !/^\d+$/.test(expectedId) ||
+      !expectedPathMatch || expectedPathMatch[1] !== expectedId) {
+    throw new Error("FRANCHISE_EXPECTED_ID_INVALID: URL and expected HDRezka ID do not match.");
+  }
+
+  const parsed = parseHdrezkaMetadataHtml_(html);
+  const parsedCanonical = normalizeCanonicalMetadataUrl_(parsed.url);
+  if (!parsedCanonical || !isApprovedHdrezkaPageUrl_(parsedCanonical)) {
+    throw new Error("FRANCHISE_CANONICAL_MISSING: saved page must contain an approved canonical URL.");
+  }
+  const parsedPathMatch = parsedCanonical.match(/\/(\d+)-[^/]+\.html$/i);
+  if (!parsedPathMatch || parsedPathMatch[1] !== expectedId) {
+    throw new Error("FRANCHISE_ID_MISMATCH: saved page does not match the selected franchise part.");
+  }
+
+  // The host may be a supported mirror; stable numeric ID is the identity check.
+  parsed.rezkaId = expectedId;
+  const required = ["title", "original", "poster", "description", "releaseYear",
+    "genres", "country", "imdbRating", "kind", "translators"];
+  const present = required.filter(function (field) {
+    const value = parsed[field];
+    return value !== undefined && value !== null && value !== "" &&
+      (!Array.isArray(value) || value.length > 0);
+  });
+  const missing = required.filter(function (field) { return present.indexOf(field) === -1; });
+  return {
+    ok: true,
+    readOnly: true,
+    identity: { rezkaId: expectedId, canonicalUrl: parsedCanonical },
+    candidate: parsed,
+    completeness: { present: present, missing: missing, presentCount: present.length, total: required.length }
+  };
+}
+
 function doGet() {
   return HtmlService.createHtmlOutputFromFile("Index")
     .setTitle("HDRezka Tracker — Google Edition")
