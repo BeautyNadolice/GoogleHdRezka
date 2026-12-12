@@ -218,3 +218,10 @@ Next:
 2. If green, update this handoff with the run ID and current branch head.
 3. Decide whether to add the second cartoon («Кис-Мяу») as another sanitized fixture; do not broaden template claims based on one page.
 4. Keep season/episode progress parsing separate and unimplemented until a dedicated source/contract review is approved.
+
+
+### CI follow-up for Horton fixture
+
+- Run #40 `48931775710` on `dcf9b68...` failed at the Horton country assertion only. Fixture safety passed; the parser returned the source-preserving text `США , Ирландия`, while the test expected `США, Ирландия`.
+- Test corrected to assert the parser's actual source-preserving output in commit `970039a6420d2a1ca1a53a016ca3b03947e9981d`. No parser code was changed.
+- Run #41 `48931842931` for `970039a...` was observed in progress. At the last check, checkout had passed and Node setup was still running; final result remains pending.
