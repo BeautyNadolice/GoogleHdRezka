@@ -237,4 +237,4 @@ GitHub Actions run #42 (`48931895711`) for code commit `66846a03bba73402b632aff4
 
 The only code adjustment for this cartoon template was to let duration extraction fall back to `td[itemprop="duration"]` after the existing `time[itemprop="duration"]` selector. The Horton test now passes for the source-observed `21 мин.` value. No season/episode progress parsing was added.
 
-Branch comparison after this work: `main...feature/rich-hdrezka-metadata-draft` remains diverged, 138 commits ahead / 1 behind. Latest branch head at this handoff refresh: `9769cabb41ead9b83b420bb2f0beaa89977a5550` (documentation-only handoff update). No merge/rebase/cherry-pick. Keep all existing production boundaries unchanged.
+Branch comparison measured after parser/test work and before the final handoff-only refresh: `main...feature/rich-hdrezka-metadata-draft` was diverged, 138 commits ahead / 1 behind. No merge/rebase/cherry-pick. The latest parser/test code commit remains `66846a03bba73402b632aff4ce8b48d95e0ca406`; subsequent changes in this section are documentation-only. Keep all existing production boundaries unchanged.
