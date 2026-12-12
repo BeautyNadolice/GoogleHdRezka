@@ -370,7 +370,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
     ].join("");
     let out='<div class="details-hero">'+poster+'<div class="details-core">'+original+release+rating+'<div class="metadata-grid">'+facts+'</div></div></div>';
     if(x.description)out+=section("Анотація",'<p class="metadata-row details-description">'+esc(x.description)+'</p>');
-    const sourcePosition=[x.season?esc(x.season):"",x.episode?esc(x.episode)+(x.totalEpisodes?" / "+esc(x.totalEpisodes):"")+" серій":"",(!x.episode&&x.totalEpisodes)?esc(x.totalEpisodes)+" серій":""].filter(Boolean).join(" · ");
+    const sourcePosition=[x.season?esc(x.season):"",x.episode?esc(x.episode)+(x.totalEpisodes?" / "+esc(x.totalEpisodes)+" серій":""):"",(!x.episode&&x.totalEpisodes)?esc(x.totalEpisodes)+" серій":""].filter(Boolean).join(" · ");
     if(sourcePosition)out+=section(x.source==="HDRezka"?"Дані зі списку HDRezka":"Дані запису",'<div class="metadata-row">'+sourcePosition+'</div>');
     const userProgress=x.userProgress&&typeof x.userProgress==="object"?x.userProgress:null;
     const personalPosition=userProgress?[userProgress.season?esc(userProgress.season)+" сезон":"",userProgress.episode?esc(userProgress.episode)+" серія":""].filter(Boolean).join(" · "):"";
