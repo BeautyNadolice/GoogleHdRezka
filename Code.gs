@@ -183,7 +183,7 @@ function parseHdrezkaMetadataHtml_(html, options) {
         const year = value.match(/(?:^|\s)(19\d{2}|20\d{2}|21\d{2})(?:\s|$)/);
         if (year) result.releaseYear = Number(year[1]);
       } else if (label === "страна") {
-        result.country = value;
+        result.country = value.replace(/\s*,\s*/g, ", ");
       } else if (label === "в качестве" || label === "качество") {
         result.quality = value;
       } else if (label === "возраст") {
