@@ -13,6 +13,15 @@ const missing = [...new Set(references.filter(id => !ids.has(id)))];
 assert.deepStrictEqual(missing, [], "Every JavaScript DOM reference must exist in the HTML");
 
 assert.match(html, /function openEdit\(id\)/, "Edit buttons must call a defined handler");
+
+assert.match(html, /id="details-modal"/, "Read-only source metadata details modal must exist");
+assert.match(html, /data-detail=/, "Library rows must expose a details action");
+assert.match(html, /function openDetails\(id\)/, "Details buttons must call a defined handler");
+assert.match(html, /seasonNavigation/, "Details view must render season navigation metadata");
+assert.match(html, /episodeSchedule/, "Details view must render episode schedule metadata");
+assert.match(html, /selectedEpisode/, "Details view must render selected episode metadata");
+assert.match(html, /Доступність у каталозі/, "Details view must distinguish catalogue availability from personal watch state");
+
 assert.match(html, /Очікую нові серії/, "The approved unified waiting label must be present");
 assert.match(html, /Не зацікавило/, "The not-interested status must be available");
 assert.match(html, /value="Жду перевод"/, "Legacy translation status value must remain unchanged");
