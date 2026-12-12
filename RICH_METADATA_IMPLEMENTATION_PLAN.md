@@ -62,6 +62,7 @@ Do not replace or reinterpret existing user fields: `status`, `note`, `watchedAt
 - Synopsis/description below the poster and core facts; no literal heading "Про что фильм". A small "Аннотация" heading is acceptable, or just the text.
 - No trailer-play button in the card. Trailer URL can be retained as metadata for unreleased-title handling if useful.
 - Show source release state below the original title, distinct from personal watch status.
+- Add two distinct personal library statuses: `Не вышел` (for a title whose premiere is still in the future; show expected release date when known) and `Ожидается хорошая озвучка` (for a title already released, while the user waits for a preferred high-quality dub/translation). These must not be conflated. The second status must not display or imply a future premiere date.
 - Show personal progress compactly: season, current episode and total episodes (e.g. 1 сезон · 5 / 12 серий). This is separate from whether all episodes have been released.
 - Franchise list shows each linked part's title, year and IMDb rating; current part is highlighted.
 - Library layout should become two columns on wide screens, with compact entries showing poster, title, type, personal status, season/episode, ongoing/update marker and edit control. Responsive layout collapses to one column on narrow screens.
@@ -113,6 +114,15 @@ Do not ship guessed selectors based only on screenshots or third-party parser li
 8. Run source syntax, parser fixture, merge preservation, DOM contract and responsive UI checks.
 9. Only after user review and the existing Apps Script read-only resource inspection, prepare a controlled update to the existing Apps Script project.
 
-## 9. Current decision
+## 9. Confirmed status decision (2026-12-12)
+
+The user explicitly confirmed two separate personal statuses:
+
+- `Не вышел` — the title itself has not yet premiered. Display the expected release date from HDRezka when available.
+- `Ожидается хорошая озвучка` — the title has already been released, but the user is waiting for a good-quality voice-over/translation. Do not treat this as an unreleased title and do not attach a future premiere date to this status.
+
+These are personal library statuses (`status`), not substitutes for source metadata. Keep `releaseState` and `releaseDate` source-owned and independent. Import preview may suggest the appropriate personal status based on explicit page evidence, but must ask for confirmation. Metadata refresh must never silently change an existing personal status.
+
+## 10. Current decision
 
 No production implementation is committed yet because the real HTML fixtures needed to identify the current HDRezka selectors have not been received in this conversation. The working branch is isolated from `main`; no Google Drive data, Apps Script deployment or Vercel production resource has been changed.
