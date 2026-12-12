@@ -376,9 +376,11 @@ function parseHdrezkaMetadataHtml_(html, options) {
     if (localizedTitle) selected.title = localizedTitle;
     if (original) selected.originalTitle = original;
     if (releaseDate) selected.releaseDate = releaseDate;
-    if (availabilityCell) {
-      selected.available = /exists-episode/.test(availabilityCell) ||
-        /(?:^|\\s)exists-episode(?:\\s|$)/.test(availabilityCell);
+    // The presence of a cell without .exists-episode is not an explicit
+    // negative: upcoming schedule rows may contain a date or countdown.
+    // Emit only source-confirmed positive availability; otherwise leave unknown.
+    if (availabilityCell && /exists-episode/.test(availabilityCell)) {
+      selected.available = true;
     }
     if (Object.keys(selected).length) result.selectedEpisode = selected;
   }
@@ -421,8 +423,10 @@ function parseHdrezkaMetadataHtml_(html, options) {
       if (originalText) item.originalTitle = originalText;
       const dateText = dateCell ? htmlText_(dateCell) : "";
       if (dateText) item.releaseDate = dateText;
-      if (availabilityCell) {
-        item.available = /exists-episode/.test(availabilityCell);
+      // An empty/non-marker cell is unknown or scheduled, not a confirmed
+      // unavailable state. Only the explicit source marker means available.
+      if (availabilityCell && /exists-episode/.test(availabilityCell)) {
+        item.available = true;
       }
       item.selected = /(?:^|\s)current-episode(?:\s|$)/.test(
         getHtmlAttribute_((rowHtml.match(/^<tr\b[^>]*>/i) || [""])[0], "class")
