@@ -307,7 +307,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
     });
     if(sort==="title")list.sort((a,b)=>String(a.title).localeCompare(String(b.title),"uk"));
     else list.sort((a,b)=>{const ar=a.source==="HDRezka",br=b.source==="HDRezka";if(ar!==br)return ar?-1:1;if(ar&&br){const ad=rezkaDateTimestamp(a.date),bd=rezkaDateTimestamp(b.date);if(ad!==null&&bd!==null&&ad!==bd)return bd-ad;if(ad!==null&&bd===null)return -1;if(ad===null&&bd!==null)return 1;const ao=typeof a.rezkaOrder==="number"?a.rezkaOrder:Number.MAX_SAFE_INTEGER;const bo=typeof b.rezkaOrder==="number"?b.rezkaOrder:Number.MAX_SAFE_INTEGER;if(ao!==bo)return ao-bo;}return entries.indexOf(a)-entries.indexOf(b);});
-    $("list-title").textContent=active==="Все"?"Бібліотека":statusLabel(active);
+    $("list-title").textContent=active==="Все"?"Бібліотека":active==="Новые серии"?"Оновлення HDRezka":statusLabel(active);
     $("list-count").textContent=list.length+" тайтлів";
     $("cards").innerHTML=list.length?'<div class="library-grid">'+list.map(cardHtml).join("")+'</div>':'<div class="empty">Записів немає. Зміни фільтр або додай перший тайтл.</div>';
     $("cards").querySelectorAll("[data-detail]").forEach(b=>b.addEventListener("click",()=>openDetails(b.dataset.detail)));
