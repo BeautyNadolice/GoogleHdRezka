@@ -143,7 +143,7 @@ const richDetails = renderRecord(richRecord, [richRecord, { id: "other", url: "h
 assert.match(richDetails, /Original title/);
 assert.match(richDetails, /Очікується прем&#39;єра/);
 assert.match(richDetails, /IMDb/);
-assert.match(richDetails, /8\\.4/);
+assert.match(richDetails, /8\.4/);
 assert.match(richDetails, /72%/);
 assert.match(richDetails, /PREMIUM/);
 assert.match(richDetails, /franchise-current/);
