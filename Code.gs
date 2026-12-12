@@ -415,8 +415,8 @@ function parseHdrezkaMetadataHtml_(html, options) {
       if (availabilityCell) {
         item.available = /exists-episode/.test(availabilityCell);
       }
-      item.selected = /(?:^|\\s)current-episode(?:\\s|$)/.test(
-        getHtmlAttribute_((rowHtml.match(/^<tr\\b[^>]*>/i) || [""])[0], "class")
+      item.selected = /(?:^|\s)current-episode(?:\s|$)/.test(
+        getHtmlAttribute_((rowHtml.match(/^<tr\b[^>]*>/i) || [""])[0], "class")
       );
       episodeSchedule.push(item);
     });
