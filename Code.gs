@@ -399,8 +399,8 @@ function parseHdrezkaMetadataHtml_(html, options) {
       const originalText = originalTag ? htmlText_(originalTag) : "";
       if (!positionLabel && !titleText && !originalText) return;
       const item = { positionLabel: positionLabel };
-      const yearPrefix = positionLabel.match(/^((?:19|20|21)\\d{2})\\s+сезон\\s+(\\d+)\\s+серия$/i);
-      const standardPosition = positionLabel.match(/^(\\d+)\\s*сезон\\s*(\\d+)\\s*серия$/i);
+      const yearPrefix = positionLabel.match(/^((?:19|20|21)\d{2})\s+сезон\s+(\d+)\s+серия$/i);
+      const standardPosition = positionLabel.match(/^(\d+)\s*сезон\s*(\d+)\s*серия$/i);
       if (yearPrefix) {
         item.releaseYear = Number(yearPrefix[1]);
         item.episodeNumber = Number(yearPrefix[2]);
