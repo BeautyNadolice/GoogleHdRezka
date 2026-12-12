@@ -13,6 +13,14 @@ const missing = [...new Set(references.filter(id => !ids.has(id)))];
 assert.deepStrictEqual(missing, [], "Every JavaScript DOM reference must exist in the HTML");
 
 assert.match(html, /function openEdit\(id\)/, "Edit buttons must call a defined handler");
+assert.match(html, /class="library-grid-wrap"/, "Library must use the responsive card-grid container");
+assert.match(html, /\.library-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, "Wide screens must show two library columns");
+assert.match(html, /@media\(max-width:850px\)\{\.library-grid\{grid-template-columns:1fr\}\}/, "Narrow screens must collapse the library to one column");
+assert.match(html, /<article class="library-card">/, "Each library entry must render as a card");
+assert.match(html, /class="card-open" type="button" data-detail=/, "Poster/title area must open Details");
+assert.match(html, /data-edit=/, "Card edit action must remain separate from Details");
+assert.doesNotMatch(html, /<table class="library-table">/, "The old horizontally scrolling library table must be removed");
+
 
 assert.match(html, /id="details-modal"/, "Read-only source metadata details modal must exist");
 assert.match(html, /data-detail=/, "Library rows must expose a details action");
