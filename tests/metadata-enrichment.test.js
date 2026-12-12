@@ -5,7 +5,7 @@ const assert = require('assert');
 const toPlain = value => JSON.parse(JSON.stringify(value));
 
 let source = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8');
-source += '\n;globalThis.__test={APP,previewMetadataEnrichment_,normalizeCanonicalMetadataUrl_,parseHdrezkaMetadataHtml_};';
+source += '\n;globalThis.__test={APP,previewMetadataEnrichment_,normalizeCanonicalMetadataUrl_,parseHdrezkaMetadataHtml_,extractFirstHtmlBlockByAttribute_,extractHtmlBlocksByClass_,extractFirstTag_};';
 const context = { Map, Set, Date, JSON, Object, String, Number, Array, Math, URL };
 vm.createContext(context);
 vm.runInContext(source, context);
@@ -141,6 +141,17 @@ const scannerEdgeHtml = '<main class="b-post" data-note="quoted > character">' +
   '<meta itemprop="description" content="Short fallback">' +
   '</main>';
 const scannerEdge = parseHdrezkaMetadataHtml_(scannerEdgeHtml);
+
+const quotedTagHtml = '<section data-x="one > two"><!-- <article data-kind="fake"></article> -->' +
+  '<article class="entry" data-kind="real"><img src="x > y" /></article>' +
+  '<article class="entry" data-kind="second"></article></section>';
+assert.strictEqual(
+  context.__test.extractFirstHtmlBlockByAttribute_(quotedTagHtml, 'data-x', 'one > two').indexOf('</section>') > -1,
+  true
+);
+assert.strictEqual(context.__test.extractHtmlBlocksByClass_(quotedTagHtml, 'entry', 'article').length, 2);
+assert.ok(context.__test.extractFirstTag_(quotedTagHtml, 'img').includes('src="x > y"'));
+
 assert.strictEqual(scannerEdge.description, 'Full visible synopsis');
 
 const filmHtml = fs.readFileSync(path.join(fixtureDir, 'amziah-king-film.html'), 'utf8');
