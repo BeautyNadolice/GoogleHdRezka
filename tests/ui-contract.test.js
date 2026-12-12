@@ -250,4 +250,41 @@ assert.doesNotMatch(hostileDetails, /<img|<script|<svg|javascript:/);
 
 console.log("Google Edition Details behavioral rendering checks passed.");
 
+
+/*
+ * Editor regression: removing the sourceSite control must not erase legacy
+ * values. Existing records keep sourceSite and unknown fields.
+ */
+assert.doesNotMatch(html, /id="f-sourceSite"/, "The source/site editor field must be removed");
+assert.doesNotMatch(script, /\$\("f-sourceSite"\)/, "Editor save must not read the removed source/site control");
+const saveEntryStart = script.indexOf("async function saveEntry(){");
+const saveEntryEnd = script.indexOf("async function removeEntry", saveEntryStart);
+assert.ok(saveEntryStart >= 0 && saveEntryEnd > saveEntryStart, "Editor save handler must be extractable");
+const saveEntrySource = script.slice(saveEntryStart, saveEntryEnd).trim();
+const editorSave = new Function("$", "entries", "editingId", "save", "closeEntry", "alert", "return (" + saveEntrySource + ");");
+const editorValues = {
+  "f-title": { value: "Updated title" }, "f-original": { value: "Original" },
+  "f-kind": { value: "Аниме" }, "f-status": { value: "Смотрю" },
+  "f-season": { value: "2 сезон" }, "f-episode": { value: "4 серия" },
+  "f-total": { value: "12" }, "f-dubbing": { value: "Ukrainian dub" },
+  "f-url": { value: "https://rezka.ag/animation/test.html" },
+  "f-poster": { value: "https://rezka.ag/poster.jpg" }, "f-note": { value: "Keep note" }
+};
+const editorGet = id => editorValues[id];
+const legacyEditorRecord = {
+  id: "legacy-edit", source: "Вручну", sourceSite: "Legacy external source",
+  title: "Old title", status: "Смотрю", note: "Old note",
+  privateCustomField: { keep: true }, imdbRating: 8.1
+};
+let savedEditorEntries = null, editorClosed = false, editorError = null;
+const saveEditor = async next => { savedEditorEntries = next; return { ok: true }; };
+editorSave(editorGet, [legacyEditorRecord], "legacy-edit", saveEditor, () => { editorClosed = true; }, e => { editorError = e; })().then(() => {
+  assert.ifError(editorError);
+  assert.strictEqual(savedEditorEntries[0].sourceSite, "Legacy external source", "Editing must preserve a legacy sourceSite value");
+  assert.deepStrictEqual(savedEditorEntries[0].privateCustomField, { keep: true }, "Editing must preserve unknown fields");
+  assert.strictEqual(savedEditorEntries[0].imdbRating, 8.1, "Editing must preserve source metadata");
+  assert.strictEqual(savedEditorEntries[0].title, "Updated title");
+  assert.strictEqual(editorClosed, true);
+}).catch(error => { throw error; });
+
 console.log("Google Edition UI contract checks passed.");
