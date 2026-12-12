@@ -371,14 +371,15 @@ function scanHtmlTagTokens_(html) {
   return tokens;
 }
 function extractFirstHtmlBlockByAttribute_(html, attributeName, attributeValue) {
-  const openingRe = /<([a-z][a-z0-9]*)\b[^>]*>/gi;
-  let match;
-  while ((match = openingRe.exec(html)) !== null) {
-    if (getHtmlAttribute_(match[0], attributeName) !== attributeValue) continue;
-    return extractFirstHtmlBlock_(html.slice(match.index), match[1]);
+  const tokens = scanHtmlTagTokens_(html);
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token.closing || getHtmlAttribute_(token.raw, attributeName) !== attributeValue) continue;
+    return extractFirstHtmlBlock_(html.slice(token.start), token.tagName);
   }
   return "";
 }
+
 
 function hasHtmlClass_(html, className) {
   const tags = html.match(/<[a-z][a-z0-9]*\b[^>]*>/gi) || [];
@@ -388,37 +389,45 @@ function hasHtmlClass_(html, className) {
 }
 
 function extractFirstTagByClass_(html, tagName, className) {
-  const blocks = extractHtmlBlocksByClass_(html, className, tagName);
-  if (!blocks.length) return "";
-  const match = blocks[0].match(new RegExp("<" + tagName + "\\b[^>]*>", "i"));
-  return match ? match[0] : "";
+  const tokens = scanHtmlTagTokens_(html);
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token.closing || token.tagName !== tagName.toLowerCase()) continue;
+    const classes = getHtmlAttribute_(token.raw, "class").split(/\\s+/);
+    if (classes.indexOf(className) !== -1) return token.raw;
+  }
+  return "";
 }
 
 /** Extract balanced HTML blocks carrying a required class, optionally by tag. */
 function extractHtmlBlocksByClass_(html, className, tagName) {
   const blocks = [];
-  const openingRe = tagName ?
-    new RegExp("<" + tagName + "\\b[^>]*>", "gi") :
-    /<([a-z][a-z0-9]*)\b[^>]*>/gi;
-  let match;
-  while ((match = openingRe.exec(html)) !== null) {
-    const opening = match[0];
-    const actualTag = tagName || opening.match(/^<([a-z][a-z0-9]*)/i)[1];
-    if (getHtmlAttribute_(opening, "class").split(/\s+/).indexOf(className) === -1) continue;
-    const block = extractFirstHtmlBlock_(html.slice(match.index), actualTag, className);
+  const tokens = scanHtmlTagTokens_(html);
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token.closing || (tagName && token.tagName !== tagName.toLowerCase())) continue;
+    const classes = getHtmlAttribute_(token.raw, "class").split(/\\s+/);
+    if (classes.indexOf(className) === -1) continue;
+    const block = extractFirstHtmlBlock_(html.slice(token.start), token.tagName, className);
     if (block) {
       blocks.push(block);
-      openingRe.lastIndex = match.index + block.length;
+      // Skip nested matches already contained in this extracted block.
+      const blockEnd = token.start + block.length;
+      while (i + 1 < tokens.length && tokens[i + 1].start < blockEnd) i++;
     }
   }
   return blocks;
 }
 
+
 function extractFirstTag_(html, tagName) {
-  const re = new RegExp("<" + tagName + "\\b[^>]*>", "i");
-  const match = html.match(re);
-  return match ? match[0] : "";
+  const tokens = scanHtmlTagTokens_(html);
+  for (let i = 0; i < tokens.length; i++) {
+    if (!tokens[i].closing && tokens[i].tagName === tagName.toLowerCase()) return tokens[i].raw;
+  }
+  return "";
 }
+
 
 function getHtmlAttribute_(tagHtml, attributeName) {
   const escaped = attributeName;
