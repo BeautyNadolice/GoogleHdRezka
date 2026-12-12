@@ -475,3 +475,42 @@ No parser, UI, Drive data or deployment changes are included in this design upda
 ### Evidence boundary
 
 The currently inspected saved fixtures establish title-page metadata, translator and franchise structures, but do not yet establish a complete, stable set of selectors for episode progress across series/anime/cartoon templates. Before implementing the progress parser, inspect actual saved `/continue/` and episode/player HTML fixtures and record selectors per page template. Until then, the above is the behavioral contract, not a claim that the source parser is ready.
+
+## 17. Existing Code.gs merge-path audit for initial enrichment (2026-12-12)
+
+The current working-branch `Code.gs` was inspected read-only. This is a code-path audit, not a production change.
+
+### Confirmed safe existing behavior
+
+- `parseLibraryText_` preserves the full top-level JSON document and validates the entries array.
+- `mergeEntries_` retains the existing array order, preserves the existing local `id`, copies all old record properties first (therefore retaining unknown fields), and explicitly preserves the fields listed in `USER_FIELDS`.
+- `commitHtmlImport` acquires a script lock, re-reads current data, creates a backup, writes, reads back and compares the serialized result.
+- `commitHtmlImport` re-merges against the latest library while holding the lock, so it avoids using a stale client-side merged array.
+
+### Critical mismatch for metadata-only enrichment
+
+The existing HTML-import merge path is **not safe to reuse unchanged** for the initial rich-metadata enrichment:
+
+1. `mergeEntries_` matches only `rezkaId || id`. It does not attempt exact canonical URL matching. It cannot safely resolve an existing record that has a URL but no stable Rezka ID.
+2. If the incoming `rezkaId` does not match the existing `rezkaId || id`, the incoming record is appended as a new record. That is unacceptable for enrichment because it can create duplicates among the existing 425 records.
+3. `SOURCE_FIELDS` currently includes legacy `season`, `episode` and `totalEpisodes`. The merge copies these fields whenever present in the incoming record. They must not be emitted by the rich-metadata-only parser until the legacy progress semantics have been mapped and a separate progress update path is approved.
+4. The `USER_FIELDS` allowlist does not include `season`, `episode` or `totalEpisodes`. Those properties are currently treated as source-owned by this merge implementation. This confirms that the current code does not yet separate user-confirmed progress from source episode availability.
+5. The existing `commitHtmlImport` is an import/continue-list operation. Calling it for rich metadata would mix enrichment with import behavior and could append records or alter fields outside the intended metadata scope.
+
+### Required dedicated enrichment path
+
+Before any write to the main library, implement and test a separate metadata-only merge path with these properties:
+
+- Accept only a validated metadata patch for an already matched existing record. Do not accept new entries in this operation.
+- Match stable `rezkaId` first. If absent, match exact canonical URL after strict safe normalization. If neither gives one unique match, return `unmatched` or `ambiguous_match`; never append and never use fuzzy title matching for an automatic write.
+- Use an explicit metadata-only field allowlist that excludes personal status, progress, legacy `season`/`episode`/`totalEpisodes`, selected `dubbing`, notes, ratings, dates, favorites, local ID, order and unknown fields.
+- Omit absent, blank and empty-array values; do not treat them as deletion instructions.
+- Re-read under lock, verify the expected library version/hash, create a backup, merge only approved metadata fields, write, read back and compare. Stop on any conflict or mismatch.
+- Keep initial enrichment outcomes in a resumable audit manifest, not by inserting temporary status fields into user records without a separately approved schema change.
+- Make the preview report show per-record match reason and all proposed field changes, plus counts for duplicate IDs, URL collisions, ambiguous matches and records that would otherwise be appended (which must be zero).
+
+### Migration gate for progress fields
+
+Before any future progress sync writes `season`, `episode` or `totalEpisodes`, inspect representative current library records and document what those legacy values mean in practice. Then define a migration map to separate user progress from source availability. Until that is done, the metadata enrichment patch must never write these three fields.
+
+No code, Drive library, Apps Script deployment or Vercel resource was changed during this audit.
