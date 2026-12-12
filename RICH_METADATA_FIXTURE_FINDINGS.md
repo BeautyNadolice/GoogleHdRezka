@@ -272,4 +272,4 @@ A second «Кис-Мяу» title-page HTML was also present in the ZIP and was i
 
 ### Duration selector correction from Horton page
 
-The Horton source uses `td[itemprop="duration"]`, while earlier fixtures used `time[itemprop="duration"]`. `parseHdrezkaMetadataHtml_` now checks both forms (the existing `time` selector remains first). The Horton regression assertion expects the observed value `21 мин.`. This selector extension is isolated to duration extraction; no season/episode progress parsing was added. CI run #42 is pending at the time of this note.
+The Horton source uses `td[itemprop="duration"]`, while earlier fixtures used `time[itemprop="duration"]`. `parseHdrezkaMetadataHtml_` now checks both forms (the existing `time` selector remains first). The Horton regression assertion expects the observed value `21 мин.`. This selector extension is isolated to duration extraction; no season/episode progress parsing was added. CI run #42 (`48931895711`) for parser commit `66846a03...` completed SUCCESS; Fixture safety, Metadata parser and merge contracts, Merge contract and UI contract all passed.
