@@ -809,19 +809,25 @@ function previewFranchiseCandidateHtml(html, expectedUrl, expectedRezkaId) {
   // The host may be a supported mirror; stable numeric ID is the identity check.
   parsed.rezkaId = expectedId;
   const required = ["title", "original", "poster", "description", "releaseYear",
-    "genres", "country", "imdbRating", "kind", "translators"];
-  const present = required.filter(function (field) {
+    "genres", "country", "imdbRating", "translators"];
+  const optional = ["kind"];
+  const isPresent = function (field) {
     const value = parsed[field];
     return value !== undefined && value !== null && value !== "" &&
       (!Array.isArray(value) || value.length > 0);
-  });
+  };
+  const present = required.filter(isPresent);
   const missing = required.filter(function (field) { return present.indexOf(field) === -1; });
+  const optionalMissing = optional.filter(function (field) { return !isPresent(field); });
   return {
     ok: true,
     readOnly: true,
     identity: { rezkaId: expectedId, canonicalUrl: parsedCanonical },
     candidate: parsed,
-    completeness: { present: present, missing: missing, presentCount: present.length, total: required.length }
+    completeness: {
+      present: present, missing: missing, optionalMissing: optionalMissing,
+      presentCount: present.length, total: required.length
+    }
   };
 }
 
