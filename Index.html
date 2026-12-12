@@ -453,7 +453,16 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
                   (candidate.poster?'<small>Постер: знайдений</small>':"")+
                   (candidate.description?'<p>'+esc(candidate.description)+'</p>':"")+
                   (candidate.genres?'<small>Жанри: '+esc(candidate.genres.join(", "))+'</small>':"")+
-                  (candidate.imdbRating!=null?'<small>IMDb: '+esc(candidate.imdbRating)+'</small>':"")+'</div>'+
+                  (candidate.country?'<small>Країна: '+esc(candidate.country)+'</small>':"")+
+                  (candidate.duration?'<small>Тривалість: '+esc(candidate.duration)+'</small>':"")+
+                  (candidate.quality?'<small>Якість: '+esc(candidate.quality)+'</small>':"")+
+                  (candidate.ageRating?'<small>Вікове обмеження: '+esc(candidate.ageRating)+'</small>':"")+
+                  (candidate.imdbRating!=null?'<small>IMDb: '+esc(candidate.imdbRating)+'</small>':"")+
+                  (Array.isArray(candidate.translators)&&candidate.translators.length?'<div class="metadata-list"><strong>Переклади та озвучення</strong>'+candidate.translators.map(item=>'<div class="metadata-row"><strong>'+esc(item.name||"Переклад")+'</strong><small>'+[item.language,item.active?"Активний":null,item.premium?"Premium":null].filter(Boolean).map(esc).join(" · ")+'</small></div>').join("")+'</div>':"")+
+                  (Array.isArray(candidate.translationPopularity)&&candidate.translationPopularity.length?'<div class="metadata-list"><strong>Популярність перекладів</strong>'+candidate.translationPopularity.map(item=>'<div class="metadata-row">'+esc(item.name||"Переклад")+' · '+esc(item.percentage)+'%</div>').join("")+'</div>':"")+
+                  (candidate.selectedEpisode?'<div class="metadata-row"><strong>Вибрана серія: '+esc(candidate.selectedEpisode.seasonNumber||"")+' сезон · '+esc(candidate.selectedEpisode.episodeNumber||"")+' серія</strong>'+(candidate.selectedEpisode.title?'<small>'+esc(candidate.selectedEpisode.title)+'</small>':"")+'</div>':"")+
+                  (Array.isArray(candidate.seasonNavigation)&&candidate.seasonNavigation.length?'<div class="metadata-row"><strong>Сезони та навігація</strong>'+candidate.seasonNavigation.map(item=>'<small>Сезон '+esc(item.seasonNumber)+' · '+esc(item.episodeCount||0)+' серій</small>').join("")+'</div>':"")+
+                  (Array.isArray(candidate.episodeSchedule)&&candidate.episodeSchedule.length?'<div class="metadata-row"><strong>Розклад серій: '+esc(candidate.episodeSchedule.length)+' записів</strong></div>':"")+'</div>'+
                   '<p class="metadata-muted">Знайдено: '+complete.present.map(k=>esc(fieldNames[k]||k)).join(", ")+'</p>'+
                   (complete.missing.length?'<p class="metadata-muted">Не знайдено обов’язкові поля: '+complete.missing.map(k=>esc(fieldNames[k]||k)).join(", ")+'</p>':'<p class="preview-new-mark">Усі обов’язкові поля знайдені.</p>')+
                   (complete.optionalMissing&&complete.optionalMissing.length?'<p class="metadata-muted">Необов’язкові поля не визначені: '+complete.optionalMissing.map(k=>esc(fieldNames[k]||k)).join(", ")+'</p>':"")+
