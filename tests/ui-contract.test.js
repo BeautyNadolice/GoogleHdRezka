@@ -22,6 +22,17 @@ assert.match(html, /episodeSchedule/, "Details view must render episode schedule
 assert.match(html, /selectedEpisode/, "Details view must render selected episode metadata");
 assert.match(html, /Доступність у каталозі/, "Details view must distinguish catalogue availability from personal watch state");
 
+assert.match(html, /if\(Array\.isArray\(x\.seasonNavigation\)&&x\.seasonNavigation\.length\)/, "Missing season navigation must be safely omitted");
+assert.match(html, /if\(Array\.isArray\(x\.episodeSchedule\)&&x\.episodeSchedule\.length\)/, "Missing episode schedule must be safely omitted");
+assert.match(html, /if\(Array\.isArray\(x\.translators\)&&x\.translators\.length\)/, "Missing translators must be safely omitted");
+assert.match(html, /if\(Array\.isArray\(x\.franchiseParts\)&&x\.franchiseParts\.length\)/, "Missing franchise parts must be safely omitted");
+assert.match(html, /const line=\(label,value\)=>value==null\|\|value===""\?"":/, "Missing scalar metadata must not render empty placeholder fields");
+assert.match(html, /esc\(e\.title\)/, "Episode titles must be HTML-escaped");
+assert.match(html, /safeWebUrl\(p\.url\)/, "Franchise links must pass the HTTP(S)-only URL validator");
+assert.match(html, /rel="noopener"/, "External franchise links must use noopener");
+assert.match(html, /if\(!out\.replace\(\/<\[\^>\]\*>\/g,""\)\.trim\(\)\)/, "Empty metadata must show a safe empty-state message");
+
+
 assert.match(html, /Очікую нові серії/, "The approved unified waiting label must be present");
 assert.match(html, /Не зацікавило/, "The not-interested status must be available");
 assert.match(html, /value="Жду перевод"/, "Legacy translation status value must remain unchanged");
