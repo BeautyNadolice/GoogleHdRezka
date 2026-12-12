@@ -524,3 +524,24 @@ The report deliberately excludes titles, local IDs, HDRezka IDs, URLs, notes and
 **Execution is still pending.** The helper must be copied into the existing main Apps Script project and run manually by the user. The returned report is required before a reliable migration map can be finalized. No assumptions about the meaning of existing `season`, `episode` or `totalEpisodes` values should be made until that report is reviewed.
 
 The helper is a temporary audit utility on the feature branch; it is not exposed through the Web App UI and is not deployed.
+
+## 19. Live legacy library schema inventory results (2026-12-12)
+
+The user executed `previewLibrarySchemaInventory()` in the existing main Apps Script project. Execution completed successfully at **2026-12-12T03:03:51.209Z**; the library snapshot timestamp was **2026-12-12T00:06:10.655Z**. This was a read-only operation.
+
+- Total: **425** records — Anime 229, Film 119, Series 49, Cartoon 28.
+- All 425 records are HDRezka records and have `id`, `rezkaId`, `url`, `sourceSite`, `kind` and `status`.
+- All 425 current `status` values are `Смотрю`. This is observed data; it is not permission to change personal statuses.
+- `season`, `episode` and `totalEpisodes` are each present on one record only, and all three are empty strings on that same record. They are absent on the other 424 records. There is no usable stored watch-progress value in these tracked legacy fields.
+- `dubbing` and `note` are each present once as empty strings; absent on 424 records.
+- `notes`, `rating`, `userRating`, `watchedAt`, `lastViewedAt`, `userStatus` and `favorite` are absent on all 425 records.
+
+### Implementation consequences
+
+1. Do not migrate the one set of empty legacy progress properties. Keep those legacy names backward-compatible and exclude them from metadata-only writes.
+2. Model user-confirmed progress and source availability as distinct new concepts. Missing progress means unknown/not captured, not zero or watched.
+3. The inventory does not establish whether other unknown properties or a separate Vercel library contain progress. No claims are made about those sources.
+4. Do not create optional user fields with placeholder values. Add them only through a real user action or the approved schema.
+5. The initial rich-metadata pass remains an in-place enrichment of the existing 425 records. It must not append, reorder, recreate, or reset personal status.
+
+The inventory did not write to Drive, change any library record, or deploy code.
