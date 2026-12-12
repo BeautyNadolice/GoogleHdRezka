@@ -148,3 +148,27 @@ GitHub compare `main...feature/rich-hdrezka-metadata-draft` reports the feature 
 ## Remaining template coverage gap
 
 A Project-file search did not surface representative saved HDRezka series or cartoon title-page HTML captures. Parser coverage for those templates remains unverified. Next step: obtain one representative saved series page and one cartoon page, sanitize only relevant blocks, and add fixture-based tests before changing selectors or claiming support. Do not bypass Anubis/CAPTCHA or use cookie scraping.
+
+
+## Follow-up completed — By the Grace of the Gods TV1 (2026-12-12)
+
+A second user ZIP included the main HTML page for «Избранный богами / Милостью богов [ТВ-1]». The page was inspected locally; only a minimized sanitized fragment was committed as tests/fixtures/by-the-grace-of-the-gods-tv1-relations.html. No raw HTML, scripts, player data, cookies, account/session values or unrelated resources were committed.
+
+Verified source facts:
+- Three translator controls in order: StudioBand (ID 105, active), AniLibria (19), Оригинал (+субтитры) (238).
+- None has a Premium marker; parser should report premium=false.
+- Franchise link is https://hdrezka-home.tv/franchises/2815-vse-chasti-anime-izbrannyy-bogami/ and matches the TV2 saved page.
+- Popularity trigger has no tooltip payload; translationPopularity remains omitted.
+- TV1 page has season 1 / 12 episode controls in the HTML, with episode 12 selected, but parseHdrezkaMetadataHtml_ does NOT currently extract season/episode navigation. Do not claim this parser support.
+- TV1 title page has no franchise-parts list; franchiseParts remains omitted. The linked franchise page has not been captured.
+
+Feature-branch commits from this follow-up:
+- 58256418dfbeb7129e914c3bd4290eeeaaf9d661 — add sanitized TV1 fixture.
+- 208bd944dc9643fba46433d4ec4e925a686e06a2 — add parser assertions for translators, active/Premium flags, franchise URL and omitted unknown fields.
+- 695bd74dba435352227eacf3db09fd68de795879 — update fixture findings.
+- 5cc442029c2addeb869348cac6115d89c1a4271e — update implementation plan.
+- 59112343e2415c0cb41cdc2a7adff3c9bfad7492 — update data contract.
+
+CI for this follow-up must be checked before declaring it green. The TV1 fixture is reconstructed/minimized from source observations, not a byte-for-byte HTML extract. The project still lacks a representative cartoon page and a captured franchise landing page. Series template coverage is improved by TV1/TV2 and Wistoria examples, but not universal.
+
+Next: verify CI for the latest branch head; if green, update this handoff with the run ID and current branch head. Then obtain a representative cartoon page and, optionally, the linked By the Grace of the Gods franchise page. Do not expand season/episode parsing without a separately scoped implementation and regression tests. All production/Drive/Apps Script deployment/Vercel boundaries above remain unchanged.
