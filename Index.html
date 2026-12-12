@@ -332,7 +332,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
   }
   function openModal(id){$("entry-modal").classList.remove("hidden");editingId=id||null;const x=id?entries.find(e=>String(e.id)===String(id)):null;
     $("modal-title").textContent=x?"Редагувати тайтл":"Додати тайтл";$("modal-eyebrow").textContent=x?"РЕДАГУВАННЯ":"НОВИЙ ЗАПИС";
-    const map={title:"title",original:"original",kind:"kind",status:"status",season:"season",episode:"episode",total:"totalEpisodes",dubbing:"dubbing",url:"url",sourceSite:"sourceSite",poster:"poster",note:"note"};
+    const map={title:"title",original:"original",kind:"kind",status:"status",season:"season",episode:"episode",total:"totalEpisodes",dubbing:"dubbing",url:"url",poster:"poster",note:"note"};
     Object.keys(map).forEach(k=>$( "f-"+k).value=x?(x[map[k]]||""):(k==="kind"?"Аниме":k==="status"?"Смотрю":""));
     $("f-user-season").value=x&&x.userProgress&&x.userProgress.season!=null?x.userProgress.season:"";
     $("f-user-episode").value=x&&x.userProgress&&x.userProgress.episode!=null?x.userProgress.episode:"";
