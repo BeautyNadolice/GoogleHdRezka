@@ -109,11 +109,10 @@ On first import, show the suggested personal status in the preview and apply it 
 - Any future write to the main library must use preview, backup, optimistic concurrency, lock, write and read-back verification.
 - Tests must run against saved HTML fixtures and isolated test data, never the production Drive library.
 
-## Still awaiting source evidence
+## Remaining source-evidence gaps
 
-The actual saved HTML examples are required before finalizing selectors and parser behavior for:
-- unreleased title state, expected date and trailer-only page;
-- IMDb and other title facts;
-- translator Premium marker and active translator;
-- anime translation popularity ranking and its threshold;
-- franchise list, order, year, rating and current-item marker.
+The supplied fixtures now confirm unreleased page state/date, franchise markup, translator list, Premium marker, active translator and anime popularity percentages. Still to verify before production parser release:
+- the exact IMDb rating element and whether it is present consistently;
+- direct trailer URL extraction (the observed `.show-trailer[data-id]` is only an action trigger);
+- page-template differences for series and cartoons;
+- whether any other fixture exposes popularity counts or a minimum-view threshold. Until then, do not store counts or thresholds.
