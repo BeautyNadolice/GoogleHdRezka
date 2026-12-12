@@ -40,8 +40,10 @@ const SOURCE_FIELDS = Object.freeze([
   "sourceMetadataUpdatedAt", "sourceMetadataVersion"
 ]);
 
+// User-owned viewing progress is separate from source-owned season/episode
+// catalogue values imported from the HDRezka saved-library list.
 const USER_FIELDS = Object.freeze([
-  "status", "note", "notes", "rating", "userRating", "userNotes",
+  "status", "userProgress", "note", "notes", "rating", "userRating", "userNotes",
   "watchedAt", "lastViewedAt", "userStatus", "favorite"
 ]);
 
