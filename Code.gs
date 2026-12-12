@@ -34,7 +34,7 @@ const SOURCE_FIELDS = Object.freeze([
 
   // Franchise / related titles. Array items may contain title, year, imdbRating,
   // url, sourceOrder and current.
-  "franchiseUrl", "franchiseParts",
+  "franchiseUrl", "franchiseParts", "seasonNavigation",
 
   // Provenance for refresh diagnostics; never store cookies or access tokens here.
   "sourceMetadataUpdatedAt", "sourceMetadataVersion"
@@ -55,7 +55,7 @@ const METADATA_ENRICHMENT_FIELDS = Object.freeze([
   "title", "original", "kind", "poster",
   "imdbRating", "imdbUrl", "releaseDate", "releaseYear", "country", "genres",
   "quality", "ageRating", "duration", "description", "releaseState", "trailerUrl",
-  "translators", "translationPopularity", "franchiseUrl", "franchiseParts",
+  "translators", "translationPopularity", "franchiseUrl", "franchiseParts", "seasonNavigation",
   "sourceMetadataUpdatedAt", "sourceMetadataVersion"
 ]);
 
@@ -306,6 +306,43 @@ function parseHdrezkaMetadataHtml_(html, options) {
     });
     if (parts.length) result.franchiseParts = parts;
   }
+
+  // Season/episode navigation is catalogue structure, not personal watch progress.
+  const seasonItems = extractHtmlBlocksByClass_(post, "b-simple_season__item", "li");
+  const seasonNavigation = [];
+  seasonItems.forEach(function (seasonItem) {
+    const seasonOpen = seasonItem.match(/^<li\\b[^>]*>/i);
+    if (!seasonOpen) return;
+    const seasonNumberText = getHtmlAttribute_(seasonOpen[0], "data-tab_id");
+    if (!/^\\d+$/.test(seasonNumberText)) return;
+    const seasonNumber = Number(seasonNumberText);
+    const episodeListId = "simple-episodes-list-" + seasonNumber;
+    const episodeList = extractFirstHtmlBlockByAttribute_(post, "id", episodeListId);
+    if (!episodeList) return;
+    const episodeItems = extractHtmlBlocksByClass_(episodeList, "b-simple_episode__item", "li");
+    const episodes = [];
+    episodeItems.forEach(function (episodeItem) {
+      const episodeOpen = episodeItem.match(/^<li\\b[^>]*>/i);
+      if (!episodeOpen) return;
+      const episodeNumberText = getHtmlAttribute_(episodeOpen[0], "data-episode_id");
+      if (!/^\\d+$/.test(episodeNumberText)) return;
+      const quality = getHtmlAttribute_(episodeOpen[0], "data-cdn_quality");
+      episodes.push({
+        episodeNumber: Number(episodeNumberText),
+        selected: /(?:^|\\s)active(?:\\s|$)/.test(getHtmlAttribute_(episodeOpen[0], "class")),
+        quality: quality && quality !== "null" ? quality : null
+      });
+    });
+    if (episodes.length) {
+      seasonNavigation.push({
+        seasonNumber: seasonNumber,
+        selected: /(?:^|\\s)active(?:\\s|$)/.test(getHtmlAttribute_(seasonOpen[0], "class")),
+        episodeCount: episodes.length,
+        episodes: episodes
+      });
+    }
+  });
+  if (seasonNavigation.length) result.seasonNavigation = seasonNavigation;
 
   return result;
 }
