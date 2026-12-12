@@ -433,7 +433,8 @@ assert.strictEqual(candidatePreview.candidate.original, "Dr. Stone");
 assert.strictEqual(candidatePreview.candidate.description, "A verified synopsis.");
 assert.strictEqual(candidatePreview.identity.rezkaId, "56426");
 assert.ok(candidatePreview.completeness.present.includes("title"));
-assert.ok(candidatePreview.completeness.missing.includes("kind"));
+assert.ok(candidatePreview.completeness.optionalMissing.includes("kind"));
+assert.ok(!candidatePreview.completeness.missing.includes("kind"));
 assert.throws(() => previewFranchiseCandidateHtml(
   franchiseCandidateHtml,
   "https://hdrezka-home.tv/animation/adventures/99999-other.html",
