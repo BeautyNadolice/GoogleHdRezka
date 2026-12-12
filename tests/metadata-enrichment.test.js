@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
+const toPlain = value => JSON.parse(JSON.stringify(value));
 
 let source = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8');
 source += '\n;globalThis.__test={APP,previewMetadataEnrichment_,normalizeCanonicalMetadataUrl_,parseHdrezkaMetadataHtml_};';
@@ -48,13 +49,13 @@ const result = previewMetadataEnrichment_(base, [{
 
 assert.strictEqual(result.appendCount, 0);
 assert.strictEqual(result.entries.length, 3);
-assert.deepStrictEqual(result.entries.map(x => x.id), base.map(x => x.id));
+assert.deepStrictEqual(toPlain(result.entries.map(x => x.id)), base.map(x => x.id));
 assert.strictEqual(result.stats.matched, 1);
 assert.strictEqual(result.stats.changed, 1);
-assert.deepStrictEqual(result.outcomes[0].changedFields.sort(), ['description', 'genres', 'title']);
+assert.deepStrictEqual(toPlain(result.outcomes[0].changedFields).sort(), ['description', 'genres', 'title']);
 assert.strictEqual(result.entries[0].title, 'Updated title');
 assert.strictEqual(result.entries[0].description, 'Verified synopsis');
-assert.deepStrictEqual(result.entries[0].genres, ['Drama']);
+assert.deepStrictEqual(toPlain(result.entries[0].genres), ['Drama']);
 assert.strictEqual(result.entries[0].status, 'Смотрю');
 assert.strictEqual(result.entries[0].season, '');
 assert.strictEqual(result.entries[0].episode, '');
@@ -63,7 +64,7 @@ assert.strictEqual(result.entries[0].dubbing, 'Selected dub');
 assert.strictEqual(result.entries[0].note, 'keep note');
 assert.strictEqual(result.entries[0].rating, 8);
 assert.strictEqual(result.entries[0].favorite, true);
-assert.deepStrictEqual(result.entries[0].customField, { keep: true });
+assert.deepStrictEqual(toPlain(result.entries[0].customField), { keep: true });
 assert.strictEqual(result.entries[0].url, base[0].url);
 assert.strictEqual(result.entries[0].unknownField, undefined);
 
@@ -106,9 +107,9 @@ const preserve = previewMetadataEnrichment_([{
 }], [{
   rezkaId: 'x', genres: [], description: '', translators: null
 }]);
-assert.deepStrictEqual(preserve.entries[0].genres, ['Drama']);
+assert.deepStrictEqual(toPlain(preserve.entries[0].genres), ['Drama']);
 assert.strictEqual(preserve.entries[0].description, 'Existing');
-assert.deepStrictEqual(preserve.entries[0].translators, [{ name: 'Dub' }]);
+assert.deepStrictEqual(toPlain(preserve.entries[0].translators), [{ name: 'Dub' }]);
 assert.strictEqual(preserve.stats.unchanged, 1);
 
 // One record cannot be targeted twice in a single preview batch.
@@ -149,7 +150,7 @@ assert.strictEqual(doctor.imdbRating, 8.1);
 assert.strictEqual(doctor.releaseDate, '9 января 2025 года');
 assert.strictEqual(doctor.releaseYear, 2025);
 assert.strictEqual(doctor.country, 'Япония');
-assert.deepStrictEqual(doctor.genres, ['Приключения', 'Фантастика', 'Боевики']);
+assert.deepStrictEqual(toPlain(doctor.genres), ['Приключения', 'Фантастика', 'Боевики']);
 assert.strictEqual(doctor.quality, '720p');
 assert.strictEqual(doctor.ageRating, '18+');
 assert.strictEqual(doctor.duration, '24 мин.');
@@ -165,7 +166,7 @@ assert.strictEqual(film.imdbRating, 6.5);
 assert.strictEqual(film.poster, 'https://static.hdrezka.ac/i/2026/9/17/r855393ce8d9axl34h83l.jpg');
 assert.strictEqual(film.translators.length, 6);
 assert.deepStrictEqual(
-  film.translators.map(item => item.translatorId),
+  toPlain(film.translators.map(item => item.translatorId)),
   ['111', '355', '376', '673', '565', '628']
 );
 assert.strictEqual(film.translators[0].premium, true);
