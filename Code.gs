@@ -34,7 +34,7 @@ const SOURCE_FIELDS = Object.freeze([
 
   // Franchise / related titles. Array items may contain title, year, imdbRating,
   // url, sourceOrder and current.
-  "franchiseUrl", "franchiseParts", "seasonNavigation", "selectedEpisode",
+  "franchiseUrl", "franchiseParts", "seasonNavigation", "selectedEpisode", "episodeSchedule",
 
   // Provenance for refresh diagnostics; never store cookies or access tokens here.
   "sourceMetadataUpdatedAt", "sourceMetadataVersion"
@@ -55,7 +55,7 @@ const METADATA_ENRICHMENT_FIELDS = Object.freeze([
   "title", "original", "kind", "poster",
   "imdbRating", "imdbUrl", "releaseDate", "releaseYear", "country", "genres",
   "quality", "ageRating", "duration", "description", "releaseState", "trailerUrl",
-  "translators", "translationPopularity", "franchiseUrl", "franchiseParts", "seasonNavigation", "selectedEpisode",
+  "translators", "translationPopularity", "franchiseUrl", "franchiseParts", "seasonNavigation", "selectedEpisode", "episodeSchedule",
   "sourceMetadataUpdatedAt", "sourceMetadataVersion"
 ]);
 
@@ -373,6 +373,53 @@ function parseHdrezkaMetadataHtml_(html, options) {
     }
     if (Object.keys(selected).length) result.selectedEpisode = selected;
   }
+
+  // Episode schedule rows are catalogue data. Ignore all data-id and watch-action
+  // attributes: those identify account actions and are not needed by the Tracker.
+  const scheduleTables = extractHtmlBlocksByClass_(post, "b-post__schedule_table", "table");
+  const episodeSchedule = [];
+  scheduleTables.forEach(function (tableHtml, tableIndex) {
+    const rows = extractHtmlBlocksByClass_(tableHtml, "current-episode", "tr");
+    const allRows = rows.length
+      ? [rows[0]].concat(extractHtmlBlocksByClass_(tableHtml, "episode-schedule-row", "tr"))
+      : extractHtmlBlocksByClass_(tableHtml, "episode-schedule-row", "tr");
+    // Parse every table row in source order; current rows are recognized separately.
+    const rowBlocks = extractHtmlBlocksByClass_(tableHtml, "td-1", "tr");
+    rowBlocks.forEach(function (rowHtml) {
+      const positionCell = extractFirstHtmlBlock_(rowHtml, "td", "td-1");
+      const titleCell = extractFirstHtmlBlock_(rowHtml, "td", "td-2");
+      const dateCell = extractFirstHtmlBlock_(rowHtml, "td", "td-4");
+      const availabilityCell = extractFirstHtmlBlock_(rowHtml, "td", "td-5");
+      const positionLabel = positionCell ? htmlText_(positionCell) : "";
+      const titleTag = titleCell ? extractFirstHtmlBlock_(titleCell, "b", null) : "";
+      const originalTag = titleCell ? extractFirstHtmlBlock_(titleCell, "span", null) : "";
+      const titleText = titleTag ? htmlText_(titleTag) : "";
+      const originalText = originalTag ? htmlText_(originalTag) : "";
+      if (!positionLabel && !titleText && !originalText) return;
+      const item = { positionLabel: positionLabel };
+      const yearPrefix = positionLabel.match(/^((?:19|20|21)\\d{2})\\s+сезон\\s+(\\d+)\\s+серия$/i);
+      const standardPosition = positionLabel.match(/^(\\d+)\\s*сезон\\s*(\\d+)\\s*серия$/i);
+      if (yearPrefix) {
+        item.releaseYear = Number(yearPrefix[1]);
+        item.episodeNumber = Number(yearPrefix[2]);
+      } else if (standardPosition) {
+        item.seasonNumber = Number(standardPosition[1]);
+        item.episodeNumber = Number(standardPosition[2]);
+      }
+      if (titleText) item.title = titleText;
+      if (originalText) item.originalTitle = originalText;
+      const dateText = dateCell ? htmlText_(dateCell) : "";
+      if (dateText) item.releaseDate = dateText;
+      if (availabilityCell) {
+        item.available = /exists-episode/.test(availabilityCell);
+      }
+      item.selected = /(?:^|\\s)current-episode(?:\\s|$)/.test(
+        getHtmlAttribute_((rowHtml.match(/^<tr\\b[^>]*>/i) || [""])[0], "class")
+      );
+      episodeSchedule.push(item);
+    });
+  });
+  if (episodeSchedule.length) result.episodeSchedule = episodeSchedule;
 
   return result;
 }
