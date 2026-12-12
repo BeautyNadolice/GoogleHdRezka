@@ -281,6 +281,7 @@ const richRelationsHtml = '<head><meta property="og:url" content="https://hdrezk
     '<div class="b-post__partcontent_item"><div class="td num">1</div><div class="td title"><a href="https://hdrezka-home.tv/anime/one.html">Doctor Stone TV4</a></div><div class="td year">2025</div><div class="td rating">9.1</div></div>' +
     '<div class="b-post__partcontent_item current"><div class="td num">2</div><div class="td title">Doctor Stone TV5</div><div class="td year">2027</div><div class="td rating">9.8</div></div>' +
   '</div>' +
+  '<table class="b-post__info"><tr><td class="l">Из серии:</td><td>Аниме 2027 года</td></tr></table>' +
 '</main>';
 const richRelations = parseHdrezkaMetadataHtml_(richRelationsHtml);
 assert.strictEqual(richRelations.translators.length, 2);
@@ -292,6 +293,7 @@ assert.deepStrictEqual(toPlain(richRelations.translationPopularity), [
   { name: 'AniLibria', percentage: 50.91, rank: 1 },
   { name: 'HDrezka Studio', percentage: 25.42, rank: 2 }
 ]);
+assert.strictEqual(richRelations.kind, 'Аниме');
 assert.strictEqual(richRelations.franchiseUrl, 'https://hdrezka-home.tv/franchises/1454-doctor-stone/');
 assert.strictEqual(richRelations.franchiseParts.length, 2);
 assert.strictEqual(richRelations.franchiseParts[0].title, 'Doctor Stone TV4');
