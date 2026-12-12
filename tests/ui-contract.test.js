@@ -312,7 +312,8 @@ assert.strictEqual(statusHelpers.statusLabel("Брошено"), "Припини�
 assert.match(html, /data-status="Новые серии"><span class="nav-icon">☆<\/span>Оновлення HDRezka/, "Update navigation must be named as a system signal");
 assert.match(html, /value="Новые серии" disabled/, "Legacy update status must not be selectable for new personal status changes");
 assert.match(script, /if\(x\.status!==\"Новые серии\"\)/, "Legacy system status must be excluded from personal-status statistics");
-assert.match(script, /x\.status!==\"Новые серии\"\?'<span class=\"pill /, "Legacy update status must not render as a personal-status pill");
+assert.ok(script.includes('hasSystemUpdate(x)?\'<span class="pill update">Нові серії</span>\':(x.status!=="Новые серии"?'), "System update badge must replace, not accompany, the personal-status badge");
+assert.doesNotMatch(script, /const update=hasSystemUpdate/, "Update detail text must not replace the concise system badge");
 assert.match(script, /active===\"Новые серии\"\?hasSystemUpdate\(x\)/, "Update filter must use the dedicated system-update predicate");
 const importParserStart = script.indexOf("function parseSavedHtml(");
 const importParserEnd = script.indexOf("async function analyzeImport(", importParserStart);
