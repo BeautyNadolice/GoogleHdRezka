@@ -161,3 +161,30 @@ The implementation should model these concepts separately (exact property names 
 The system has four distinct jobs: (1) initial full metadata population; (2) routine progress/new-entry sync; (3) franchise/continuation scan; (4) release and non-Premium translation scan.
 
 Data acquisition should be adapter-based: browser-assisted Brave capture and a possible future Google Apps Script direct-fetch adapter feed the same validation, parsing, normalization, matching, diff, preview, merge and audit pipeline. Direct authenticated Google retrieval is not yet proven. One-time cookie transfer does not guarantee durable access. Credentials/cookies must never be written to library metadata, GitHub or logs; do not implement cookie extraction or anti-bot circumvention. Browser-assisted capture remains the fallback.
+
+
+## Initial enrichment of an existing library (confirmed 2026-12-12)
+
+The personal library already contains 425 imported records (Anime 229, Multfilm 28, Serial 49, Film 119). The initial rich-metadata phase is **not a new library import**. It enriches these existing records in place and must not reset or replace the library.
+
+### Identity and matching
+
+- Match by stable HDRezka `rezkaId` first.
+- If no ID exists, use an exact canonical HDRezka page URL after safe host/path normalization.
+- Title-only/fuzzy matching is never an automatic merge key. Mark uncertain candidates as ambiguous for review.
+- Preserve local record ID, array order, personal status, watch progress, notes, ratings, dates, favorites and unknown fields.
+
+### Batch enrichment
+
+- Inventory every existing record and assign an operational enrichment outcome: `pending`, `matched_full`, `matched_partial`, `unmatched`, `ambiguous_match`, `source_unavailable`, or `parse_failed`.
+- Collect the fullest available verified source metadata during the initial page capture. This includes title-page details, IMDb-only rating, release information, translation options/Premium flags, popularity percentages where present, and franchise relationships.
+- Preview the entire batch and report counts, per-field coverage, unresolved matches, inaccessible pages, parse errors and sample changes before writing.
+- Process in resumable batches. Each record must have a stable outcome and source snapshot/provenance; a failed batch must not mark remaining records complete.
+- Missing/blank/empty source fields do not delete or clear existing data. Explicit deletion requires a separate deliberate user action and is outside ordinary metadata refresh.
+- Before each batch write: lock, re-read, optimistic concurrency check, backup, merge approved source fields only, write, read-back and verify. Stop on conflict or mismatch.
+
+### Baseline semantics
+
+The first successful metadata capture is the baseline for future change detection. A translator, franchise part or release state discovered during this first capture is not automatically a “new” event. Subsequent successful snapshots are compared with this baseline to detect actual changes.
+
+Initial metadata enrichment must not reset watch progress or personal status and must not repeat the original continue-list import. Routine progress sync is a separate job. Every existing record must have an explicit enrichment outcome before the initial scan is considered complete; unavailable metadata may remain blank rather than being guessed.
