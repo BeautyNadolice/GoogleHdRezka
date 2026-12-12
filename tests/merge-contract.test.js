@@ -24,7 +24,25 @@ assert.strictEqual(merged.entries[1].note, 'my note');
 assert.strictEqual(merged.entries[1].rating, 9);
 assert.strictEqual(merged.entries[1].customField, 'keep');
 assert.strictEqual(merged.entries[1].episode, '4');
+assert.strictEqual(merged.entries[1].availableUpdate, undefined);
 assert.strictEqual(merged.stats.updated, 1);
+
+// A source update must not turn a personal watch status into an HDRezka update state.
+const personalStatusMerge = mergeEntries_(
+  [{ id: 33, rezkaId: '33', source: 'HDRezka', title: 'Watched title', status: 'Просмотрено', note: 'keep note' }],
+  [{ id: '33', rezkaId: '33', source: 'HDRezka', title: 'Watched title', availableUpdate: 'Новая серия', status: 'Новые серии' }]
+);
+assert.strictEqual(personalStatusMerge.entries[0].status, 'Просмотрено');
+assert.strictEqual(personalStatusMerge.entries[0].availableUpdate, 'Новая серия');
+assert.strictEqual(personalStatusMerge.entries[0].note, 'keep note');
+
+// New HTML-imported records receive a neutral personal status, while update text stays separate.
+const newUpdateMerge = mergeEntries_([], [
+  { id: '34', rezkaId: '34', source: 'HDRezka', title: 'Upcoming title', availableUpdate: 'Новая серия' }
+]);
+assert.strictEqual(newUpdateMerge.entries[0].status, 'На потом');
+assert.strictEqual(newUpdateMerge.entries[0].availableUpdate, 'Новая серия');
+assert.notStrictEqual(newUpdateMerge.entries[0].status, 'Новые серии');
 assert.throws(
   () => validateNoSourceEntryLoss_(
     [{ id: 22, rezkaId: "22", source: "HDRezka", title: "Keep me" }],
