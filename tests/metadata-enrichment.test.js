@@ -170,6 +170,7 @@ assert.strictEqual(scannerEdge.description, 'Full visible synopsis');
 
 const filmHtml = fs.readFileSync(path.join(fixtureDir, 'amziah-king-film.html'), 'utf8');
 const doctorRelationsHtml = fs.readFileSync(path.join(fixtureDir, 'doctor-stone-relations.html'), 'utf8');
+const graceOfGodsTv1Html = fs.readFileSync(path.join(fixtureDir, 'by-the-grace-of-the-gods-tv1-relations.html'), 'utf8');
 const divWrappedDoctorHtml = doctorHtml
   .replace('<main class="b-post"', '<div class="b-post"')
   .replace('</main>', '</div>');
@@ -245,6 +246,29 @@ assert.strictEqual(Object.prototype.hasOwnProperty.call(film, 'kinopoisk'), fals
 assert.throws(() => parseHdrezkaMetadataHtml_(''), /HDREZKA_HTML_INVALID/);
 const unsafeUrl = parseHdrezkaMetadataHtml_('<main class="b-post"><meta itemprop="url" content="https://attacker.example/title"></main>');
 assert.strictEqual(Object.prototype.hasOwnProperty.call(unsafeUrl, 'url'), false);
+
+// Real-page-derived sanitized series fixture: translators and franchise link
+// are verified; season/episode DOM is not part of this metadata parser contract.
+const graceOfGodsTv1 = parseHdrezkaMetadataHtml_(graceOfGodsTv1Html);
+assert.deepStrictEqual(
+  toPlain(graceOfGodsTv1.translators.map(item => item.translatorId)),
+  ['105', '19', '238']
+);
+assert.deepStrictEqual(
+  toPlain(graceOfGodsTv1.translators.map(item => item.name)),
+  ['StudioBand', 'AniLibria', 'Оригинал (+субтитры)']
+);
+assert.strictEqual(graceOfGodsTv1.translators[0].active, true);
+assert.strictEqual(graceOfGodsTv1.translators[1].active, false);
+assert.strictEqual(graceOfGodsTv1.translators[2].active, false);
+assert.ok(graceOfGodsTv1.translators.every(item => item.premium === false));
+assert.strictEqual(
+  graceOfGodsTv1.franchiseUrl,
+  'https://hdrezka-home.tv/franchises/2815-vse-chasti-anime-izbrannyy-bogami/'
+);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(graceOfGodsTv1, 'franchiseParts'), false);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(graceOfGodsTv1, 'translationPopularity'), false);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(graceOfGodsTv1, 'kinopoisk'), false);
 
 const richRelationsHtml = '<main class="b-post">' +
   '<div id="translators-list">' +
