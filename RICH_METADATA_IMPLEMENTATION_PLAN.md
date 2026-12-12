@@ -579,3 +579,23 @@ No Google Drive library, Apps Script deployment, Vercel Production resource or l
 - [ ] Run the committed Node test file with `node tests/metadata-enrichment.test.js` in a local repository checkout. The repository test file itself has not been run by the Node CLI in this environment.
 - [ ] Run existing merge and UI Node test files.
 - [ ] No Apps Script runtime test has been performed; no Drive writes are implemented or authorized.
+
+
+## 21. Franchise and translation parser draft (2026-12-12)
+
+A conservative parser draft has been added on feature/rich-hdrezka-metadata-draft for:
+- Available translator items: ID, visible name, explicit language label, explicit Premium marker and active selection.
+- Translation popularity: separate viewer-preference percentages and source rank; no invented counts or thresholds.
+- Explicit franchise relationship: franchise URL and source-ordered parts with title, year, source order, current flag and approved HDRezka URL when present.
+- Franchise rating field is ignored because inspected fixture evidence identifies it as Kinopoisk. IMDb remains the only supported rating.
+
+Synthetic tests were added for these mappings. They are contract tests, not a substitute for regression against the sanitized real page captures. CI was queued for parser commit 9a5378fa1ac3b8ef0337b09135c9760bbb3f1dbd and test commit 77465227ef7b9d53a32631914c99fd93b2cc65f5; result is pending.
+
+Next required gates:
+1. Confirm the latest GitHub Actions run succeeds; inspect logs and fix any failures.
+2. Run the new parser against sanitized fragments derived from the actual Doctor Stone and film captures. Never commit raw saved pages because they contain session/account data.
+3. Validate translator item tag/class placement and language flag labels, and ensure popularity percentages parse from the encoded title attribute.
+4. Validate franchise rows including a current row without an anchor, a prior row with an anchor, and the absence of an approved URL.
+5. Verify the parser does not emit empty arrays when a block is missing or incomplete.
+6. Only after these checks, consider extending parser coverage to series/cartoon page templates.
+7. Do not connect this parser to live Drive writes or deploy it. A production metadata-only write path requires separate explicit authorization and its own preview/backup/lock/concurrency/read-back safeguards.
