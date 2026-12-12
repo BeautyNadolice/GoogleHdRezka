@@ -300,7 +300,7 @@ editorSave(editorGet, [legacyEditorRecord], "legacy-edit", saveEditor, () => { e
   assert.strictEqual(savedEditorEntries[0].imdbRating, 8.1, "Editing must preserve source metadata");
   assert.strictEqual(savedEditorEntries[0].title, "Updated title");
   assert.deepStrictEqual(savedEditorEntries[0].userProgress && { season: savedEditorEntries[0].userProgress.season, episode: savedEditorEntries[0].userProgress.episode }, { season: 3, episode: 7 }, "Saving the editor must persist explicit personal progress");
-  assert.ok(/^\\d{4}-\\d\\d-\\d\\dT/.test(savedEditorEntries[0].userProgress.updatedAt), "Personal progress must carry an ISO timestamp");
+  assert.ok(/^\d{4}-\d\d-\d\dT/.test(savedEditorEntries[0].userProgress.updatedAt), "Personal progress must carry an ISO timestamp");
   assert.strictEqual(editorClosed, true);
 }).catch(error => { throw error; });
 
