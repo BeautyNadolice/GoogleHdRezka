@@ -191,6 +191,102 @@ function inspectGoogleEditionResources() {
   return report;
 }
 
+
+/**
+ * Read-only schema inventory for migration planning.
+ * Returns aggregate field statistics and redacted progress samples only.
+ * Does not write to Drive, create backups, change properties, or expose titles,
+ * local IDs, HDRezka IDs, URLs, notes, or other free-text personal data.
+ * Run manually from the Apps Script editor on the existing main project.
+ */
+function previewLibrarySchemaInventory() {
+  const data = readLibrary_();
+  const entries = data.entries;
+  const tracked = [
+    "id", "rezkaId", "url", "source", "sourceSite", "kind",
+    "season", "episode", "totalEpisodes", "status", "dubbing",
+    "note", "notes", "rating", "userRating", "watchedAt",
+    "lastViewedAt", "userStatus", "favorite"
+  ];
+  const fields = {};
+  tracked.forEach(function (field) {
+    const stats = { present: 0, missing: 0, null: 0, blank: 0, types: {} };
+    entries.forEach(function (entry) {
+      if (!Object.prototype.hasOwnProperty.call(entry, field)) {
+        stats.missing++;
+        return;
+      }
+      stats.present++;
+      const value = entry[field];
+      if (value === null) stats.null++;
+      else if (value === "") stats.blank++;
+      const type = Array.isArray(value) ? "array" : typeof value;
+      stats.types[type] = (stats.types[type] || 0) + 1;
+    });
+    fields[field] = stats;
+  });
+
+  function distribution(field) {
+    const counts = {};
+    entries.forEach(function (entry) {
+      if (!Object.prototype.hasOwnProperty.call(entry, field)) return;
+      const value = entry[field];
+      const key = value === null ? "[null]" :
+        value === "" ? "[blank]" :
+        typeof value === "object" ? (Array.isArray(value) ? "[array]" : "[object]") :
+        String(value);
+      counts[key] = (counts[key] || 0) + 1;
+    });
+    return counts;
+  }
+
+  const kindCounts = {};
+  const sourceCounts = {};
+  entries.forEach(function (entry) {
+    const kind = String(entry.kind || "[missing]");
+    const source = String(entry.source || "[missing]");
+    kindCounts[kind] = (kindCounts[kind] || 0) + 1;
+    sourceCounts[source] = (sourceCounts[source] || 0) + 1;
+  });
+
+  const samples = [];
+  entries.forEach(function (entry, index) {
+    if (samples.length >= 40) return;
+    if (entry.season == null && entry.episode == null && entry.totalEpisodes == null) return;
+    samples.push({
+      index: index,
+      kind: entry.kind || null,
+      season: entry.season == null ? null : entry.season,
+      episode: entry.episode == null ? null : entry.episode,
+      totalEpisodes: entry.totalEpisodes == null ? null : entry.totalEpisodes,
+      status: entry.status || null,
+      source: entry.source || null,
+      hasDubbing: Object.prototype.hasOwnProperty.call(entry, "dubbing")
+    });
+  });
+
+  return {
+    readOnly: true,
+    generatedAt: new Date().toISOString(),
+    libraryUpdatedAt: data.updatedAt,
+    totalRecords: entries.length,
+    kindCounts: kindCounts,
+    sourceCounts: sourceCounts,
+    fields: fields,
+    valueDistributions: {
+      season: distribution("season"),
+      episode: distribution("episode"),
+      totalEpisodes: distribution("totalEpisodes"),
+      status: distribution("status"),
+      dubbing: distribution("dubbing")
+    },
+    progressSamples: samples,
+    samplesTruncated: entries.filter(function (entry) {
+      return entry.season != null || entry.episode != null || entry.totalEpisodes != null;
+    }).length > samples.length
+  };
+}
+
 function getAppData() {
   const data = readLibrary_();
   return { entries: data.entries, updatedAt: data.updatedAt, version: APP.VERSION };
