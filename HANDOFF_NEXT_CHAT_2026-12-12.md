@@ -471,3 +471,18 @@ Production boundaries unchanged: no Drive/library.json write, import/restore, Ap
 - Confirm an explicit negative availability marker if the source has one; none is currently evidenced.
 - Do not auto-advance userProgress, infer watched state from the selected episode, or use legacy `totalEpisodes`.
 - No Drive writes, library migration, Apps Script deployment, setupGoogleEdition(), or Vercel modifications.
+
+### Final read-back snapshot — 2026-12-12
+- Feature branch HEAD confirmed by compare: `82937f7781337af6ab682b0f4b8445c702ab5de9` (identical to `feature/rich-hdrezka-metadata-draft`).
+- `Code.gs`: `03b8e406d887ce31205b990ba16d1149459f39d4`.
+- `Index.html`: `e554d2842666e141ffe868b95667315a0cdf456a`.
+- `tests/metadata-enrichment.test.js`: `1f6d9f18e124000a6a9000e88c13a75f4b92b7df`.
+- `tests/merge-contract.test.js`: `616f22f388f622a03b4943f1f01741ebe9385b70`.
+- `tests/ui-contract.test.js`: `2072f65543aede5bef5748bd05aefc75f8827593`.
+- `RICH_METADATA_DATA_CONTRACT.md`: `4a0a8199562529d6684a49e62dcd96fc58623aaf`.
+- `RICH_METADATA_IMPLEMENTATION_PLAN.md`: `4891de682bff0a6d4d1fe1ebebc8aa0a0f2ed1ec`.
+- `RICH_METADATA_FIXTURE_FINDINGS.md`: `a525648cf233fc857718dc25168976bb06f63a40`.
+- `tests/TEST_PLAN.md`: `8a202877b8579b40b315f0e1dc755915a4af1235`.
+- JavaScript syntax compilation passed for backend, inline frontend and parser/merge/UI test files. Parser read-back confirmed four unmarked schedule rows (Horton year-prefixed rows and Returner's S2E11/E12) omit `available`; explicit `.exists-episode` rows retain `available:true`.
+- CI #164 passed all four checks on the UI implementation and selector-count regression commit. Subsequent commits were documentation-only.
+- No Drive/library write, migration, Apps Script deployment, setupGoogleEdition(), or Vercel modification.
