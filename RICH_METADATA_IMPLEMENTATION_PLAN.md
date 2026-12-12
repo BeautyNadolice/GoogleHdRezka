@@ -718,3 +718,17 @@ The user explicitly confirmed that **Google Edition is the primary/canonical sit
 ### Audit conclusion / next implementation gate
 
 The architecture decision is settled. Before changing UI code, finish the source-contract audit by recording exact current field ownership, editor/status legacy mapping, current render/filter/sort/delete event wiring, and the complete Details rendering gaps. Then implement the responsive card UI as an isolated feature-branch change with updated DOM/behavioral tests. No live library or Apps Script changes are part of that step.
+
+
+## 23. Responsive library card UI — first implementation slice (2026-12-12)
+
+Implemented on the isolated feature branch:
+- Replaced the single wide HTML table with semantic `article.library-card` entries inside a CSS grid.
+- Wide layout uses two columns; at widths up to 850px it collapses to one column, with smaller poster sizing on narrow mobile screens.
+- The poster/title/content area is one explicit Details button; edit and manual-delete actions remain separate controls.
+- Existing filtering, sorting, record order, personal status labels, source labels, progress text and available-update text continue to be generated from the same existing fields.
+- No library records, backend merge behavior, status values, Drive resources, Apps Script deployment or Vercel resources were changed.
+
+Verification: workflow #75, run ID `48934725175`, on UI/test commit `00ae276830cc45a0c5851832b15b19de5d575e71` completed SUCCESS. All four checks passed: fixture safety, metadata parser/merge contracts, merge contract and UI contract. The following documentation-only commits do not change the tested UI/code payload.
+
+Remaining UI work: verify actual rendered desktop/mobile appearance in HtmlService after a separately authorized test process; complete the agreed Details layout and franchise interactions; implement the two personal statuses and system-status presentation only after the status/state model is specified and tested.
