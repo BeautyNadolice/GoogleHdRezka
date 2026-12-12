@@ -153,3 +153,21 @@ A pure helper `parseHdrezkaMetadataHtml_(html, options)` has been added to the i
 The parser accepts an optional already-known `expectedRezkaId`; it does not guess record identity from a title. Canonical page URLs are accepted only on the inspected HDRezka domains. It deliberately omits IMDb vote count (no destination field is approved yet), Kinopoisk/World Art, direct trailer URL, synopsis (the current sanitized Doctor Stone fixture has no full visible description), franchise, popularity, and episode progress.
 
 Fixture assertions were added, but no Node or GitHub Actions run has yet been observed. The parser is not connected to any sync/import/Drive write path and is not production-ready. Additional page templates and executable test results remain mandatory gates.
+
+
+## 2026-12-12 parser implementation draft — relationships and translation signals
+
+The isolated feature branch now includes parser code for the fixture-confirmed structures:
+
+- Translator items from #translators-list .b-translator__item, with ID, name, explicit Premium marker, active marker and explicit language label.
+- Popularity rows from the encoded span.b-rgstats__help[title] tooltip, with name, percentage and source rank.
+- Franchise URL and ordered parts from a.b-post__franchise_link_title and .b-post__partcontent_item, including current flag and approved part URL where available.
+- Franchise .td.rating is excluded completely; it is not IMDb.
+
+A synthetic regression block was added to the parser test suite. It validates expected field mapping, including that franchise rating values are not copied. The test does not replace testing against the sanitized real Doctor Stone and film captures. Verify actual tag nesting, title attributes and Premium marker placement against those captures before enabling any production extraction.
+
+Current branch commits:
+- Parser implementation: 9a5378fa1ac3b8ef0337b09135c9760bbb3f1dbd
+- Test coverage: 77465227ef7b9d53a32631914c99fd93b2cc65f5
+
+GitHub Actions for those commits were queued at the time this note was written; do not mark them passed until the run is completed successfully.
