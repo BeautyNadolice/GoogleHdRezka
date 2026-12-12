@@ -169,6 +169,7 @@ assert.strictEqual(scriptEdge.title, 'Script-safe title');
 assert.strictEqual(scannerEdge.description, 'Full visible synopsis');
 
 const filmHtml = fs.readFileSync(path.join(fixtureDir, 'amziah-king-film.html'), 'utf8');
+const doctorRelationsHtml = fs.readFileSync(path.join(fixtureDir, 'doctor-stone-relations.html'), 'utf8');
 const divWrappedDoctorHtml = doctorHtml
   .replace('<main class="b-post"', '<div class="b-post"')
   .replace('</main>', '</div>');
@@ -209,15 +210,37 @@ assert.strictEqual(film.title, 'Соперники Амзиа Кинга / Гн�
 assert.strictEqual(film.original, 'The Rivals of Amziah King');
 assert.strictEqual(film.imdbRating, 6.5);
 assert.strictEqual(film.poster, 'https://static.hdrezka.ac/i/2026/9/17/r855393ce8d9axl34h83l.jpg');
-assert.strictEqual(film.translators.length, 6);
+assert.strictEqual(film.translators.length, 7);
 assert.deepStrictEqual(
   toPlain(film.translators.map(item => item.translatorId)),
-  ['111', '355', '376', '673', '565', '628']
+  ['111', '355', '376', '673', '565', '628', '238']
 );
 assert.strictEqual(film.translators[0].premium, true);
 assert.strictEqual(film.translators[4].active, true);
 assert.strictEqual(film.translators[5].premium, false);
 assert.strictEqual(film.translators[5].language, 'Украинский');
+
+assert.strictEqual(film.translators[6].name, 'Оригинал (+субтитры)');
+assert.strictEqual(film.translators[6].premium, true);
+
+const doctorRelations = parseHdrezkaMetadataHtml_(doctorRelationsHtml);
+assert.deepStrictEqual(
+  toPlain(doctorRelations.translators.map(item => item.translatorId)),
+  ['111', '56', '19', '115', '608', '238']
+);
+assert.strictEqual(doctorRelations.translators[2].active, true);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(doctorRelations, 'translationPopularity'), false);
+assert.strictEqual(doctorRelations.franchiseUrl, 'https://hdrezka-home.tv/franchises/1454-vse-chasti-anime-doktor-stoun/');
+assert.strictEqual(doctorRelations.franchiseParts.length, 5);
+assert.strictEqual(doctorRelations.franchiseParts[0].title, 'Доктор Стоун: Научное будущее [ТВ-4]');
+assert.strictEqual(doctorRelations.franchiseParts[0].sourceOrder, 5);
+assert.strictEqual(doctorRelations.franchiseParts[0].year, 2025);
+assert.strictEqual(doctorRelations.franchiseParts[0].current, true);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(doctorRelations.franchiseParts[0], 'url'), false);
+assert.strictEqual(doctorRelations.franchiseParts[1].sourceOrder, 4);
+assert.strictEqual(doctorRelations.franchiseParts[1].year, 2023);
+assert.strictEqual(doctorRelations.franchiseParts[1].url, 'https://hdrezka-home.tv/animation/adventures/56426-doktor-stoun-novyy-svet-tv-3-2023.html');
+
 assert.strictEqual(Object.prototype.hasOwnProperty.call(film, 'kinopoisk'), false);
 assert.throws(() => parseHdrezkaMetadataHtml_(''), /HDREZKA_HTML_INVALID/);
 const unsafeUrl = parseHdrezkaMetadataHtml_('<main class="b-post"><meta itemprop="url" content="https://attacker.example/title"></main>');
