@@ -1452,6 +1452,15 @@ function validateEntries_(entries) {
     if (typeof e.title !== "string" || !e.title.trim() || e.title.length > 500) {
       throw new Error("Некорректное название записи №" + (i + 1));
     }
+    if (Object.prototype.hasOwnProperty.call(e, "userProgress") && e.userProgress != null) {
+      const progress = e.userProgress;
+      if (!progress || typeof progress !== "object" || Array.isArray(progress) ||
+          !Number.isInteger(progress.season) || progress.season < 1 ||
+          !Number.isInteger(progress.episode) || progress.episode < 1 ||
+          typeof progress.updatedAt !== "string" || !isFinite(Date.parse(progress.updatedAt))) {
+        throw new Error("Некорректный личный прогресс записи №" + (i + 1));
+      }
+    }
   });
 }
 
