@@ -170,4 +170,4 @@ Current branch commits:
 - Parser implementation: 9a5378fa1ac3b8ef0337b09135c9760bbb3f1dbd
 - Test coverage: 77465227ef7b9d53a32631914c99fd93b2cc65f5
 
-GitHub Actions for those commits were queued at the time this note was written; do not mark them passed until the run is completed successfully.
+CI history: the synthetic test commit 7746522 initially failed because the parser still selected only LI elements. The parser was corrected in commit 0383c6c992b679443920cf177960b9f5f0410066. GitHub Actions run 48925609660 for that fix completed SUCCESS, including fixture safety, parser/merge contracts, merge contract and UI contract. This is synthetic contract coverage only; actual sanitized saved-page regression is still required.
