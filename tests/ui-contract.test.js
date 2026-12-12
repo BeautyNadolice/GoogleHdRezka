@@ -71,6 +71,7 @@ assert.ok(openDetailsStart >= 0 && openDetailsEnd > openDetailsStart, "Details h
 const openDetailsSource = script.slice(openDetailsStart, openDetailsEnd).trim();
 const renderDetails = new Function("entries", "$", "esc", "kindLabel", "safeWebUrl", "return (" + openDetailsSource + ");");
 
+let lastRenderedDetailsTitle = "";
 function renderRecord(record) {
   const nodes = {
     "details-title": { textContent: "" },
@@ -87,6 +88,7 @@ function renderRecord(record) {
   handler(record.id || "test");
   assert.strictEqual(nodes["details-modal"].classList.removed, true, "Details modal should open");
   assert.strictEqual(nodes["details-title"].textContent, record.title || "Деталі тайтлу");
+  lastRenderedDetailsTitle = nodes["details-title"].textContent;
   assert.strictEqual(JSON.stringify(record), before, "Opening Details must not mutate library data");
   return nodes["details-content"].innerHTML;
 }
@@ -126,8 +128,9 @@ const hostileDetails = renderRecord({
   franchiseUrl: "javascript:alert(1)",
   franchiseParts: [{ title: '<svg onload="alert(1)">', url: "javascript:alert(1)" }]
 });
-assert.match(hostileDetails, /&lt;img/);
+assert.strictEqual(lastRenderedDetailsTitle, '<img src=x onerror="alert(1)">', "Untrusted title must be assigned as textContent, not parsed as HTML");
 assert.match(hostileDetails, /&lt;script&gt;/);
+assert.match(hostileDetails, /&lt;svg/);
 assert.doesNotMatch(hostileDetails, /<img|<script|<svg|javascript:/);
 
 console.log("Google Edition Details behavioral rendering checks passed.");
