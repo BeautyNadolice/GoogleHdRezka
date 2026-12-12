@@ -178,3 +178,44 @@ The user clarified that the library should use compact **system statuses on the 
 ### Two acquisition adapters, one processing pipeline
 
 Prepare the design for both browser-assisted Brave capture and a future Google Apps Script direct-fetch adapter. Both must feed the same validation, parsing, normalization, matching, diff, preview, merge and audit pipeline. The direct Google adapter is an unproven future option; a one-time cookie transfer does not guarantee durable authenticated access. Never log or store credentials/cookies in the library, GitHub or sync logs. Do not implement cookie extraction or anti-bot circumvention. If direct retrieval fails or expires, the browser-assisted route remains the fallback.
+
+
+## 13. Initial rich-metadata population for the existing library (2026-12-12)
+
+Important distinction: the existing personal library is **not empty**. The previously imported baseline contains 425 records (Anime 229, Multfilm 28, Serial 49, Film 119). What is initially empty/incomplete is the new rich-metadata layer. Therefore this phase is an enrichment of existing records, not a fresh import and not a replacement of the library.
+
+### Initial enrichment workflow
+
+1. Read the current library and create an immutable audit snapshot/backup before enrichment. No record is removed, reordered, re-created or assigned a new local ID.
+2. Build an inventory of all 425 records, including title, kind, existing `rezkaId`, URL, poster, source and current personal fields. Classify records by whether a reliable HDRezka page URL/ID is already known.
+3. Resolve missing page matches using stable HDRezka ID first, then exact canonical URL. Title-only or fuzzy matches are candidates only and must be reviewed; never silently merge on title similarity.
+4. Fetch/capture source pages in controlled batches. Initial pass should gather the fullest available metadata per matched page, not only progress. Use the same parser and normalized metadata contract for browser-assisted and any future direct-Google retrieval.
+5. Produce a preview report before any write: total inventory, matched, unmatched, ambiguous, inaccessible, parse-failed, partial, fully enriched; per-field coverage; duplicate source IDs; and a sample of proposed changes.
+6. Apply only verified source-owned fields. Missing, inaccessible, or unparseable pages leave existing values unchanged. Empty arrays and blank strings are not deletion instructions.
+7. Preserve every personal field, local ID, record order, unknown field and existing source data not explicitly updated. Do not silently change personal status or watch progress during metadata enrichment.
+8. Commit in small resumable batches with a stable run ID and per-record outcome. A failed batch must not cause already successful batches to be repeated destructively or cause unprocessed records to be marked complete.
+9. Before each write, re-read the current library under lock and verify optimistic concurrency. Create a backup, merge only the approved delta, write, read back and compare. On conflict or mismatch, stop rather than retrying blindly.
+10. After all batches, generate a completion report and retain a list of records needing manual URL resolution or another capture attempt.
+
+### Per-record enrichment outcomes
+
+Use distinct outcomes such as `matched_full`, `matched_partial`, `unmatched`, `ambiguous_match`, `source_unavailable`, `parse_failed`, and `pending`. These are operational outcomes, not personal watch statuses. They must not be presented as user-selected statuses.
+
+### Scope separation
+
+- Initial enrichment fills rich title metadata and captures a baseline of source translator/franchise/release information where available.
+- It does not import the continue list again, change current progress, or reset the existing 425 records.
+- The first successful enrichment snapshot becomes the comparison baseline for later detection of new episodes, new franchise parts, release changes and newly appearing non-Premium translators. Do not infer that an item is newly added merely because the first enrichment discovers it for the first time.
+- Routine progress synchronization is a separate subsequent job and must continue to preserve last-known progress when the source omits it.
+
+### Matching and data safety
+
+- Primary identity: stable `rezkaId`.
+- Secondary identity: exact canonical HDRezka URL after safe host/path normalization.
+- Never use localized title alone as an automatic identity key; franchise members can have similar titles and titles may change.
+- If one source page appears to match multiple library records, or one library record has conflicting source IDs/URLs, mark it ambiguous and require review.
+- Keep source URL and source ID provenance so future mirror/domain changes can be reconciled without duplicate entries.
+
+### Initial scan completion criteria
+
+The initial scan is complete only when every existing record has an explicit outcome, every accepted match has a source snapshot timestamp/version, all proposed field updates have passed preview and merge-preservation tests, and unresolved records are listed. “Complete” does not mean every field is populated: unavailable source fields remain blank/unchanged rather than guessed.
