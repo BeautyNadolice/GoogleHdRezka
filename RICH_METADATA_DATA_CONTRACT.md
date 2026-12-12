@@ -65,16 +65,14 @@ Premium availability and popularity must remain separate properties. Absence of 
 
 ## Translation popularity object
 
-If the source exposes a separate ranking widget, `translationPopularity` may contain:
+The saved Doctor Stone page exposes viewer-preference percentages in a separate tooltip. A `translationPopularity` item may contain:
 
-- `translatorId`;
-- `name`;
-- `rank`;
-- `count`;
-- `threshold`;
-- `sourceLabel`.
+- `name`: translator label;
+- `percentage`: numeric percentage shown by the source;
+- `rank`: order in the source popularity list, if the parser preserves list order;
+- `sourceLabel`: source explanation/heading where useful.
 
-Store only the values actually present in captured HTML or a verified source response. Do not manufacture a ranking from the order of translator buttons.
+The observed tooltip provides percentages, not absolute view counts, and does not disclose a minimum-view threshold. Do not create `count` or `threshold` values unless a future fixture explicitly exposes them. Popularity is viewer preference, not objective translation quality, and is separate from Premium and active selection.
 
 ## Franchise part object
 
@@ -82,12 +80,13 @@ A `franchiseParts` item may contain:
 
 - `title`: linked title;
 - `year`: year displayed on franchise page;
-- `imdbRating`: rating displayed on franchise page, if present;
+- `rating`: rating displayed on franchise page, if present;
+- `ratingSource`: provider label, e.g. `Kinopoisk`, only when confirmed by source tooltip;
 - `url`: linked title URL;
 - `sourceOrder`: position in the franchise list;
 - `current`: whether HDRezka marks this part as current/selected.
 
-Keep the franchise source order. The selected/current item is a visual state, not a replacement for the user's watch status.
+Keep the franchise source order. The selected/current item is a visual state, not a replacement for the user's watch status. Do not map franchise `rating` to `imdbRating`: the captured Doctor Stone franchise tooltip identifies the rating as Kinopoisk.
 
 ## Release state and personal statuses
 
