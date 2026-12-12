@@ -75,23 +75,21 @@ Do not replace or reinterpret existing user fields: `status`, `note`, `watchedAt
 - Enrich dubbing/translation from the source with individual translator entries and Premium state; do not infer Premium from translator name.
 - Original title should be populated from the dedicated HDRezka field, not guessed from the localized title.
 
-## 6. Required HTML fixtures before implementing the parser
+## 6. HTML fixture evidence received
 
-The user has indicated that two saved HTML pages for unreleased titles and one saved film HTML example with Premium translators will be supplied. These are required fixtures for selectors and behavior.
+Saved HTML fixtures have now been inspected:
+- two unreleased film pages (How to Train Your Dragon 2 and Road House 2);
+- a Doctor Stone TV4 anime title page;
+- a film page used to inspect translator Premium markers.
 
-For each fixture, verify:
-- title and original title;
-- poster;
-- release date and release-state wording;
-- presence/absence of player vs YouTube trailer;
-- IMDb rating and the exact element containing it;
-- country, genres, quality, translator list, age and duration;
-- synopsis block;
-- franchise link/list and per-part year/rating/current marker;
-- Premium marker class and active translator;
-- whether the HTML contains any popularity/ranking data for anime translators.
+Confirmed evidence and selectors are recorded in `RICH_METADATA_FIXTURE_FINDINGS.md`. Key conclusions:
+- unreleased pages expose explicit waiting text, expected release dates, title/original title, synopsis, poster and franchise markup;
+- franchise parts use `.b-post__partcontent_item`; `.current` marks the selected title; `.td.num`, `.td.title`, `.td.year` and `.td.rating` expose row details;
+- franchise row ratings in the inspected fixture are Kinopoisk, not IMDb;
+- translator controls are in `#translators-list`; `.b-translator__item.active` marks selected translation; `.b-prem_translator` marks Premium in the inspected film fixture;
+- Doctor Stone popularity is stored in the `title` attribute of `span.b-rgstats__help`; `.b-rgstats__list_item` contains translator label and percentage. No view count or minimum threshold was found.
 
-Do not ship guessed selectors based only on screenshots or third-party parser libraries. A screenshot is a visual requirement, not proof of HTML structure.
+Remaining fixture gaps: verify IMDb's exact source element, direct trailer URL extraction, and template differences for additional series/cartoon pages. Do not ship guessed selectors based only on screenshots or third-party parser libraries.
 
 ## 7. Retrieval strategy and safety
 
@@ -104,13 +102,13 @@ Do not ship guessed selectors based only on screenshots or third-party parser li
 
 ## 8. Implementation sequence
 
-1. Receive and inspect the three saved HTML fixtures.
-2. Write parser functions with fixture-based tests; extract only observed fields.
-3. Extend `SOURCE_FIELDS` and merge tests for new metadata while preserving all user-owned fields.
+1. Complete fixture inventory and settle all source field semantics (including IMDb vs Kinopoisk and popularity percentages).
+2. Implement parser functions against saved HTML fixtures; extract only observed fields.
+3. Add fixture-based parser tests and merge-preservation tests, including no-empty-array overwrite behavior.
 4. Add safe preview-before-save metadata import/update operation, with backup and read-back if it writes the main library.
-5. Add the detail card and personal progress display.
+5. Add the detail card and personal progress display, including franchise navigation.
 6. Convert the wide table to two-column responsive library entries while retaining filters, sorting, editing and delete protections.
-7. Update editor labels/fields; hide source-site input without deleting legacy stored values.
+7. Add the two confirmed personal statuses and update editor/filter options; hide source-site input without deleting legacy stored values.
 8. Run source syntax, parser fixture, merge preservation, DOM contract and responsive UI checks.
 9. Only after user review and the existing Apps Script read-only resource inspection, prepare a controlled update to the existing Apps Script project.
 
@@ -125,4 +123,4 @@ These are personal library statuses (`status`), not substitutes for source metad
 
 ## 10. Current decision
 
-No production implementation is committed yet because the real HTML fixtures needed to identify the current HDRezka selectors have not been received in this conversation. The working branch is isolated from `main`; no Google Drive data, Apps Script deployment or Vercel production resource has been changed.
+No production implementation is committed yet. Fixture evidence is now sufficient to begin an isolated parser prototype, but IMDb extraction, direct trailer URL extraction and additional page-template coverage remain open. The working branch is isolated from `main`; no Google Drive data, Apps Script deployment or Vercel production resource has been changed.
