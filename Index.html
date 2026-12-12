@@ -455,7 +455,8 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
                   (candidate.genres?'<small>Жанри: '+esc(candidate.genres.join(", "))+'</small>':"")+
                   (candidate.imdbRating!=null?'<small>IMDb: '+esc(candidate.imdbRating)+'</small>':"")+'</div>'+
                   '<p class="metadata-muted">Знайдено: '+complete.present.map(k=>esc(fieldNames[k]||k)).join(", ")+'</p>'+
-                  '<p class="metadata-muted">Не знайдено: '+complete.missing.map(k=>esc(fieldNames[k]||k)).join(", ")+'</p>'+
+                  (complete.missing.length?'<p class="metadata-muted">Не знайдено обов’язкові поля: '+complete.missing.map(k=>esc(fieldNames[k]||k)).join(", ")+'</p>':'<p class="preview-new-mark">Усі обов’язкові поля знайдені.</p>')+
+                  (complete.optionalMissing&&complete.optionalMissing.length?'<p class="metadata-muted">Необов’язкові поля не визначені: '+complete.optionalMissing.map(k=>esc(fieldNames[k]||k)).join(", ")+'</p>':"")+
                   '<p class="preview-new-mark">Це лише попередній перегляд. Додавання та зміни Google Drive вимкнені.</p>';
               }catch(error){resultHost.textContent="Перевірку не пройдено: "+(error.message||String(error));}
             });
