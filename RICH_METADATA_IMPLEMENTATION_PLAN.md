@@ -219,3 +219,37 @@ Use distinct outcomes such as `matched_full`, `matched_partial`, `unmatched`, `a
 ### Initial scan completion criteria
 
 The initial scan is complete only when every existing record has an explicit outcome, every accepted match has a source snapshot timestamp/version, all proposed field updates have passed preview and merge-preservation tests, and unresolved records are listed. “Complete” does not mean every field is populated: unavailable source fields remain blank/unchanged rather than guessed.
+
+
+## 14. Franchise navigation, continuation discovery and duplicate prevention (2026-12-12)
+
+### Franchise is a source relationship, not an automatic library grouping
+
+- Use the HDRezka franchise link and its ordered parts list as the authoritative relationship when present.
+- Do not infer franchise membership solely from similar titles, shared words, character names or matching years.
+- The detail card should show the franchise parts in HDRezka source order, including title and year when available; the current part is highlighted.
+- Selecting a franchise part should open/select that title within the same detail experience (or navigate to its source page when no local metadata exists), without confusing the selected franchise part with the user's personal watch status.
+- Franchise membership does not mean every part is already in the user's library. The card may display related parts that are not imported.
+
+### Newly discovered franchise part
+
+- When a later scan discovers a franchise part absent from the library, record it as a discovery candidate/system event; do not silently create a library record or assign a personal status.
+- Show a concise system state such as «Нова частина» on the relevant parent/franchise card and let the user open the franchise list to inspect it.
+- Offer an explicit user action to add the selected part. Before adding, show its title, year, type and canonical HDRezka URL; collect full metadata through the normal preview/validation pipeline.
+- If the user declines or postpones adding it, retain the discovery state without repeatedly generating the same event on every sync. A later source change (new URL/ID, release transition or genuinely new part) may create a new event.
+- Adding one part must not automatically add every other part in the franchise.
+
+### Duplicate prevention and identity
+
+- First compare stable HDRezka `rezkaId`; then compare exact canonical page URL.
+- If the part is already in the library, link it to the franchise relationship; do not create a second record.
+- If a part has no stable ID and URL is missing/ambiguous, do not auto-add. Mark it for review.
+- Keep one library record per actual HDRezka title page, even when it appears in multiple franchise lists. Store relationships separately rather than copying/cloning entries.
+- Do not merge distinct seasons/OVAs/movies merely because their names are similar. Conversely, do not create duplicate entries for a title already present under a slightly different localized display title when its HDRezka ID or canonical URL matches.
+
+### Franchise change detection
+
+- Compare ordered franchise snapshots only after successful page parsing. A failed or partial parse must not be interpreted as removal of old parts.
+- New source-order items create discovery candidates. Reordering or changed labels update franchise metadata but do not create a new title if identity matches.
+- Missing rows in a later incomplete snapshot do not delete stored relationships. Removal requires a verified complete source snapshot or explicit user action.
+- The source's `current` flag identifies the current page's row in the franchise list; it is not a watch-progress field and must not overwrite the user's season/episode.
