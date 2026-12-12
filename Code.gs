@@ -397,17 +397,6 @@ function scanHtmlTagTokens_(html) {
         });
         cursor = closeEnd + 1;
         continue;
-        }
-        tokens.push({
-          start: closeMatch.index,
-          end: closeRe.lastIndex,
-          raw: closeMatch[0],
-          closing: true,
-          tagName: tagName,
-          selfClosing: false
-        });
-        cursor = closeRe.lastIndex;
-        continue;
       }
     }
     cursor = end + 1;
