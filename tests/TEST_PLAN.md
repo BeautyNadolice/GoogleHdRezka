@@ -101,3 +101,16 @@ Reference: `ARTWORK_REFERENCE_2026-12-07.md`. Source update only; live Apps Scri
 - [ ] Add further page-template fixtures for series and cartoons before treating those templates as supported.
 
 Fixture files are minimized selector-preserving extracts, not full raw captures. Values not directly confirmed by source inspection must not be added as fixture facts. Raw user-supplied HTML captures remain outside GitHub.
+
+
+## 9. First conservative HTML parser — 2026-12-12
+
+- [x] Add `parseHdrezkaMetadataHtml_(html, options)` as a pure Apps Script V8 helper. It does not fetch pages, access Drive, or mutate the library.
+- [x] Restrict canonical page URLs to the inspected HDRezka domains; reject arbitrary external page hosts.
+- [x] Extract only confirmed title/original title, poster, IMDb score, labeled release date/year, country, genre spans, quality, age, duration and translator IDs/labels/language/Premium/active markers.
+- [x] Keep IMDb isolated to `.b-post__info_rates.imdb`; do not inspect Kinopoisk or World Art rating blocks.
+- [x] Do not fabricate trailer URLs from `.show-trailer[data-id]`.
+- [x] Add fixture-based parser assertions to `tests/metadata-enrichment.test.js`.
+- [ ] Execute parser and repository Node tests in GitHub Actions or a local checkout; no successful run has been observed yet.
+- [ ] Review parser behavior on additional series/cartoon templates and real browser-captured sanitized fixtures.
+- [ ] Do not connect this parser to import/sync or any production write path until the parser tests pass and a separate preview-only integration is reviewed.
