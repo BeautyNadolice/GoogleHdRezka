@@ -107,7 +107,7 @@ const doctorDetails = renderRecord(Object.assign({ id: "doctor" }, doctor));
 assert.match(doctorDetails, /Переклади та озвучення/);
 assert.match(doctorDetails, /AniLibria/);
 assert.match(doctorDetails, /Частини франшизи/);
-assert.match(doctorDetails, /Doctor Stone TV4/);
+assert.match(doctorDetails, /Доктор Стоун: Научное будущее/);
 assert.doesNotMatch(doctorDetails, /9\.1|9\.8/, "Franchise rating cells must not be surfaced");
 
 const filmDetails = renderRecord(Object.assign({ id: "film" }, film));
