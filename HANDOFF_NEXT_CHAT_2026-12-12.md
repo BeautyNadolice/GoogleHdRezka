@@ -1,0 +1,90 @@
+# HDRezka Tracker — handoff for next chat
+Updated: 2026-12-12
+Repository: BeautyNadolice/GoogleHdRezka
+Working branch: feature/rich-hdrezka-metadata-draft
+Google Edition version: 0.1.8-dev
+
+## User request
+Continue the HDRezka Tracker Google Edition rich-metadata work. The user asked that after this stage, prepare a handover to a new ChatGPT chat. The user prefers concise, direct progress in Russian/Polish and often says “dalej”.
+
+## Boundaries — must preserve
+- Work only on the feature branch above until separately approved.
+- Do not merge to main, create/modify Google Apps Script deployments, write to Google Drive, alter library.json, or change Vercel Production.
+- Keep existing Apps Script project and deployment identity. Never run setupGoogleEdition().
+- Existing library has 425 records. Do not reimport or append.
+- Preserve personal statuses, progress, notes, ratings, watched dates, favorites, selected dubbing, stable local IDs, order, and unknown fields.
+- Never put raw saved HTML fixtures into GitHub: they contain session/account identifiers. Only sanitized fragments may be used.
+- Never expose cookies, sync tokens, Script Properties or private IDs.
+- IMDb only. Never fetch, parse, store, map, or display Kinopoisk.
+- Do not infer missing data as empty/zero; omit unknown fields and empty arrays.
+- Direct Apps Script UrlFetch previously hit Anubis/CAPTCHA. Do not implement cookie scraping or anti-bot bypass. Browser-assisted capture remains a possible compliant adapter.
+
+## Current project facts
+- Google Edition is the primary personal library: Apps Script + Drive + library.json + Index.html + Brave extension.
+- Vercel Edition is separate reference and is not to be modified.
+- Existing Apps Script web app URL is already documented in project memory; do not change it.
+- Brave extension currently imports poster URLs from data-cover_url; poster work is considered done.
+- Script Properties contain BRAVE_SYNC_TOKEN; never reveal it.
+- Existing imported library count: 425 (Anime 229, Film 119, Series 49, Cartoon 28).
+- Inventory showed all 425 records status “Смотрю”; season/episode/totalEpisodes were present once only as blank strings, absent for 424; no usable stored watch progress in those tracked fields.
+
+## Current feature branch and latest commits
+- 40927bac22eb42a8e65e07852e483183addf02ed — fix Node VM deepStrictEqual cross-context comparisons.
+- 2e54a4b04f5d10d5cb1bda12aa841f125d98426b — parse verified description and releaseState.
+- b0aae0079e034917de09178f81c896f7dc3e1118 — tests for description and releaseState.
+- 9a5378fa1ac3b8ef0337b09135c9760bbb3f1dbd — initial translator/popularity/franchise draft.
+- 77465227ef7b9d53a32631914c99fd93b2cc65f5 — synthetic tests exposed that translator parser still selected only LI items; CI failed.
+- 0383c6c992b679443920cf177960b9f5f0410066 — fix: support DIV translator items, generic #translators-list, nested Premium marker and metadata relation extraction.
+
+## CI verification
+- Earlier runs #9, #10 and #11 succeeded.
+- Run 48925499417 for commit 7746522 failed as expected: parser returned no translators because it only matched LI.
+- Run 48925609660 for commit 0383c6c completed SUCCESS. All steps passed:
+  - Fixture safety
+  - Metadata parser and merge contracts
+  - Merge contract
+  - UI contract
+This verifies the synthetic tests and existing contracts, not all live HDRezka page templates.
+
+## Parser state
+parseHdrezkaMetadataHtml_ in Code.gs now handles:
+- Title/original title, canonical URL on allowlisted hosts, poster, IMDb score only.
+- Release date/year, country, genres, quality, age, duration.
+- Full schema description with Open Graph fallback.
+- Explicit release state text.
+- Translators draft: #translators-list (div or ul) / .b-translator__item; translator ID, visible name, explicit Premium marker (including nested marker), active flag, language from image title/alt.
+- Popularity draft: span.b-rgstats__help[title], rows .b-rgstats__list_item, title/name and percentage; stores percentage and source rank only.
+- Franchise draft: a.b-post__franchise_link_title and .b-post__partcontent_item; title, year, source order, current flag, approved part URL when present.
+- It intentionally ignores franchise .td.rating (Kinopoisk).
+- It does not derive record identity from title or page URL; expectedRezkaId may be passed from an already matched record.
+- Regex parser is conservative, not a general HTML parser; no claim of universal page template coverage.
+- It does not extract trailer URL; .show-trailer[data-id] is an action, not direct YouTube URL.
+- IMDb selector verified on two fixture families only. Series/cartoon template coverage remains unverified.
+- New franchise/translation tests are synthetic markup based on selectors observed in saved captures. They are not yet sanitized real-fragment regression tests.
+
+## Immediate next tasks
+1. Add sanitized real-fragment tests from Doctor Stone and Amzia King captures if those files can be retrieved. Never commit full raw HTML.
+2. Review helper extraction for comments, self-closing tags, quoted > and malformed HTML; keep documented parser limitations.
+3. Verify Premium marker placement and language labels against actual saved captures.
+4. Verify popularity tooltip title parsing against actual saved capture and do not infer counts/thresholds.
+5. Verify franchise block extraction against actual saved capture, including current row without anchor and prior row with anchor; ignore .td.rating.
+6. Verify missing/partial lists never become empty arrays in metadata patches. The preview merge already treats empty arrays as unknown/no-op.
+7. Expand parser coverage to series/cartoon templates only after obtaining representative sanitized fixtures.
+8. Update contract/findings/implementation plan after each validated finding.
+9. Do not connect this parser to live Drive writes or deploy it. A production metadata-only write path requires separate explicit authorization and its own preview/backup/lock/concurrency/read-back safeguards.
+
+## Relevant docs
+- RICH_METADATA_DATA_CONTRACT.md
+- RICH_METADATA_FIXTURE_FINDINGS.md
+- RICH_METADATA_IMPLEMENTATION_PLAN.md
+- PROJECT_INSTRUCTION.md
+- Tests: tests/metadata-enrichment.test.js
+- CI: .github/workflows/metadata-parser-tests.yml
+
+## Safety gates before production
+- Preview-only matching: stable rezkaId first, exact canonical URL fallback only if ID absent; no fuzzy title match.
+- No appends in metadata-only enrichment.
+- Metadata allowlist only; exclude status/progress/dubbing/date semantics/order/identity/user fields/unknown keys.
+- Missing/null/blank/empty arrays omitted, not deleted.
+- Before any future write: user explicit approval, lock, fresh re-read, optimistic concurrency, backup, validated patch, write, read-back comparison and audit.
+- Browser capture must not expose or transfer cookies/tokens into library/logs/GitHub.
