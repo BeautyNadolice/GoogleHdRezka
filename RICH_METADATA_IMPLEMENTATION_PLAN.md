@@ -89,6 +89,7 @@ Confirmed evidence and selectors are recorded in `RICH_METADATA_FIXTURE_FINDINGS
 - translator controls are in `#translators-list`; `.b-translator__item.active` marks selected translation; `.b-prem_translator` marks Premium in the inspected film fixture;
 - Doctor Stone popularity is stored in the `title` attribute of `span.b-rgstats__help`; `.b-rgstats__list_item` contains translator label and percentage. No view count or minimum threshold was found.
 - Re-opened the exact saved Doctor Stone title-page fixture and confirmed IMDb extraction: scope to `span.b-post__info_rates.imdb`; score is its nested `.bold`, vote count is its nested `i`. The same ratings row also contains Kinopoisk and World Art, both explicitly ignored. The IMDb redirect is a `/help/<base64>/` URL; validate any decoded destination host before retaining an IMDb identity.
+- Cross-checked the same IMDb-only score/vote structure in the saved film fixture «Соперники Амзиа Кинга / Гнев улья» (IMDb 6.5; 10 347 votes). This confirms the selector on the inspected anime and film fixtures, but not every HDRezka template.
 - The Doctor Stone fixture confirms release date/country/quality/age rows, genres via `span[itemprop="genre"]`, duration via `[itemprop="duration"]`, and full synopsis via `.b-post__description_text`. In this capture, `meta[itemprop="description"]` is truncated, so prefer the visible full synopsis and use schema description only as fallback.
 - This is still one anime/series-style page fixture, not proof of identical selectors on all series/cartoon templates.
 
