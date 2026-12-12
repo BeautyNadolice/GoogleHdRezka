@@ -498,3 +498,14 @@ The actual saved Doctor Stone TV4 page has six translator controls and five fran
 ## Additional source fixture evidence (2026-12-12)
 
 A sanitized real-page-derived fixture for «Избранный богами / Милостью богов [ТВ-1]» confirms three translator entries in source order (StudioBand 105, AniLibria 19, Оригинал (+субтитры) 238), StudioBand active, no Premium markers, and the explicit franchise URL shared with TV2. The page has season/episode navigation in its HTML, but the current rich-metadata parser does not yet expose these controls; do not treat their presence in the source page as parsed metadata. No popularity tooltip payload or franchise-parts list is present, so those fields remain omitted. See RICH_METADATA_FIXTURE_FINDINGS.md for evidence and scope.
+
+
+## Season and episode navigation (2026-12-12)
+
+The metadata parser now extracts `seasonNavigation` as catalogue structure, separate from personal watch progress. Each season entry contains `seasonNumber`, `selected`, `episodeCount`, and `episodes`; each episode contains `episodeNumber`, `selected`, and `quality` (null when the saved page has no quality value). The field is included in source metadata and metadata-enrichment allowlists. It does not write `season`, `episode`, watched status, or user progress.
+
+Verified against sanitized saved-page fixtures:
+- Horton (Rezka ID 82657): season 1 has 7 episodes; season 2 has 6; selected season 2 / episode 6; only that selected episode carries `480p` in the capture.
+- Kis-Meow (Rezka ID 88323): season 1 has 31 episodes; selected season 1 / episode 1; only that selected episode carries `480p` in the capture.
+
+The `data-cdn_url` player value is deliberately not retained. `null` quality on non-selected entries means the saved HTML did not expose a quality value; it is not proof that an episode is unavailable. CI run #49 passed all four checks on commit `9c58dda234025a596972086992c45141de578993`.
