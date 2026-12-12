@@ -25,6 +25,12 @@ assert.doesNotMatch(html, /<table class="library-table">/, "The old horizontally
 assert.match(html, /id="details-modal"/, "Read-only source metadata details modal must exist");
 assert.match(html, /data-detail=/, "Library rows must expose a details action");
 assert.match(html, /function openDetails\(id\)/, "Details buttons must call a defined handler");
+assert.match(html, /candidate\.country/, "Candidate preview must show country");
+assert.match(html, /candidate\.translators/, "Candidate preview must show translators and Premium flags");
+assert.match(html, /candidate\.translationPopularity/, "Candidate preview must show translation popularity when available");
+assert.match(html, /candidate\.seasonNavigation/, "Candidate preview must show season navigation when available");
+assert.match(html, /candidate\.selectedEpisode/, "Candidate preview must show selected episode when available");
+assert.match(html, /candidate\.episodeSchedule/, "Candidate preview must show episode schedule summary when available");
 assert.match(html, /seasonNavigation/, "Details view must render season navigation metadata");
 assert.match(html, /episodeSchedule/, "Details view must render episode schedule metadata");
 assert.match(html, /selectedEpisode/, "Details view must render selected episode metadata");
