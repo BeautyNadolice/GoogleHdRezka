@@ -270,7 +270,7 @@ assert.strictEqual(Object.prototype.hasOwnProperty.call(graceOfGodsTv1, 'franchi
 assert.strictEqual(Object.prototype.hasOwnProperty.call(graceOfGodsTv1, 'translationPopularity'), false);
 assert.strictEqual(Object.prototype.hasOwnProperty.call(graceOfGodsTv1, 'kinopoisk'), false);
 
-const richRelationsHtml = '<main class="b-post">' +
+const richRelationsHtml = '<head><meta property="og:url" content="https://hdrezka-home.tv/anime/two.html"></head><main class="b-post">' +
   '<div id="translators-list">' +
     '<div class="b-translator__item active" data-translator_id="111" title="HDrezka Studio"><span class="b-prem_translator">Premium</span></div>' +
     '<div class="b-translator__item" data-translator_id="222" title="Украинский двухголосый"><img alt="Украинский"></div>' +
@@ -300,7 +300,7 @@ assert.strictEqual(richRelations.franchiseParts[0].year, 2025);
 assert.strictEqual(richRelations.franchiseParts[0].url, 'https://hdrezka-home.tv/anime/one.html');
 assert.strictEqual(richRelations.franchiseParts[0].current, false);
 assert.strictEqual(richRelations.franchiseParts[1].current, true);
-assert.strictEqual(Object.prototype.hasOwnProperty.call(richRelations.franchiseParts[1], 'url'), false);
+assert.strictEqual(richRelations.franchiseParts[1].url, 'https://hdrezka-home.tv/anime/two.html');
 assert.strictEqual(Object.prototype.hasOwnProperty.call(richRelations.franchiseParts[0], 'rating'), false);
 
 
