@@ -168,7 +168,7 @@ function parseHdrezkaMetadataHtml_(html, options) {
       if (!value) return;
       if (label === "дата выхода" || label === "дата премьеры") {
         result.releaseDate = value;
-        const year = value.match(/(?:^|\\s)(19\\d{2}|20\\d{2}|21\\d{2})(?:\\s|$)/);
+        const year = value.match(/(?:^|\s)(19\d{2}|20\d{2}|21\d{2})(?:\s|$)/);
         if (year) result.releaseYear = Number(year[1]);
       } else if (label === "страна") {
         result.country = value;
@@ -204,7 +204,7 @@ function parseHdrezkaMetadataHtml_(html, options) {
       const name = titleAttr || htmlText_(item);
       if (!name) return;
       const translator = { name: name };
-      if (id && /^\\d+$/.test(id)) translator.translatorId = id;
+      if (id && /^\d+$/.test(id)) translator.translatorId = id;
       translator.premium = /(?:^|\s)b-prem_translator(?:\s|$)/.test(className);
       translator.active = /(?:^|\s)active(?:\s|$)/.test(className);
       const languageImage = extractFirstTag_(item, "img");
@@ -220,15 +220,15 @@ function parseHdrezkaMetadataHtml_(html, options) {
 }
 
 function extractFirstHtmlBlock_(html, tagName, className, attrName, attrValue) {
-  const tag = tagName.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
+  if (!/^[a-z][a-z0-9]*$/i.test(tagName)) return "";
   const re = new RegExp("<" + tag + "\\b[^>]*>[\\s\\S]*?<\\/" + tag + "\\s*>", "gi");
   const blocks = html.match(re) || [];
   for (let i = 0; i < blocks.length; i++) {
     const opening = blocks[i].match(/^<[^>]+>/);
     if (!opening) continue;
     if (className) {
-      const classes = getHtmlAttribute_(opening[0], "class").split(/\\s+/);
-      const required = className.split(/\\s+/);
+      const classes = getHtmlAttribute_(opening[0], "class").split(/\s+/);
+      const required = className.split(/\s+/);
       if (!required.every(function (name) { return classes.indexOf(name) !== -1; })) continue;
     }
     if (attrName && getHtmlAttribute_(opening[0], attrName) !== attrValue) continue;
@@ -245,7 +245,7 @@ function extractFirstTag_(html, tagName) {
 
 function getHtmlAttribute_(tagHtml, attributeName) {
   const escaped = attributeName.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
-  const re = new RegExp("(?:^|\\\\s)" + escaped + "\\\\s*=\\\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\\\s>]+))", "i");
+  const re = new RegExp("(?:^|\\s)" + escaped + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", "i");
   const match = tagHtml.match(re);
   return match ? htmlEntityDecode_(match[1] || match[2] || match[3] || "") : "";
 }
