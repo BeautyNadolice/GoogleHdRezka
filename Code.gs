@@ -45,6 +45,163 @@ const USER_FIELDS = Object.freeze([
   "watchedAt", "lastViewedAt", "userStatus", "favorite"
 ]);
 
+
+/**
+ * Narrow allowlist for metadata-only enrichment of records already in library.
+ * Deliberately excludes identity, personal fields, progress, selected dubbing,
+ * legacy date semantics, order, and all unknown fields.
+ */
+const METADATA_ENRICHMENT_FIELDS = Object.freeze([
+  "title", "original", "kind", "poster",
+  "imdbRating", "imdbUrl", "releaseDate", "releaseYear", "country", "genres",
+  "quality", "ageRating", "duration", "description", "releaseState", "trailerUrl",
+  "translators", "translationPopularity", "franchiseUrl", "franchiseParts",
+  "sourceMetadataUpdatedAt", "sourceMetadataVersion"
+]);
+
+/**
+ * Normalize a URL conservatively for exact identity matching.
+ * Host is case-insensitive; scheme/default port and trailing slash are normalized.
+ * Query strings and paths are retained; no mirror-host equivalence is guessed.
+ */
+function normalizeCanonicalMetadataUrl_(value) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  try {
+    const parsed = new URL(value.trim());
+    if (!/^https?:$/.test(parsed.protocol) || parsed.username || parsed.password) return null;
+    parsed.hostname = parsed.hostname.toLowerCase();
+    if ((parsed.protocol === "https:" && parsed.port === "443") ||
+        (parsed.protocol === "http:" && parsed.port === "80")) parsed.port = "";
+    parsed.hash = "";
+    let normalized = parsed.toString();
+    normalized = normalized.replace(/\/$/, "");
+    return normalized;
+  } catch (err) {
+    return null;
+  }
+}
+
+/**
+ * Pure preview/merge for metadata patches. Existing records only: never appends.
+ * A supplied rezkaId is authoritative; URL fallback is used only when it is absent.
+ * Empty strings, null, undefined and empty arrays are treated as unknown, not deletion.
+ */
+function previewMetadataEnrichment_(currentEntries, patches) {
+  if (!Array.isArray(currentEntries) || !Array.isArray(patches)) {
+    throw new Error("METADATA_INPUT_INVALID: expected entries and patches arrays.");
+  }
+
+  const entries = currentEntries.slice();
+  const idIndex = new Map();
+  const urlIndex = new Map();
+  currentEntries.forEach(function (entry, index) {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      throw new Error("METADATA_CURRENT_INVALID: invalid current record.");
+    }
+    if (entry.rezkaId != null && String(entry.rezkaId).trim()) {
+      const key = String(entry.rezkaId).trim();
+      if (!idIndex.has(key)) idIndex.set(key, []);
+      idIndex.get(key).push(index);
+    }
+    const url = normalizeCanonicalMetadataUrl_(entry.url);
+    if (url) {
+      if (!urlIndex.has(url)) urlIndex.set(url, []);
+      urlIndex.get(url).push(index);
+    }
+  });
+
+  const seenTargets = new Set();
+  const outcomes = [];
+  const stats = {
+    total: patches.length, matched: 0, unmatched: 0, ambiguous: 0,
+    duplicatePatchTarget: 0, changed: 0, unchanged: 0, appended: 0
+  };
+
+  patches.forEach(function (patch, patchIndex) {
+    if (!patch || typeof patch !== "object" || Array.isArray(patch)) {
+      throw new Error("METADATA_PATCH_INVALID: invalid patch at index " + patchIndex);
+    }
+
+    let candidates = [];
+    let matchBy = null;
+    const rezkaId = patch.rezkaId == null ? "" : String(patch.rezkaId).trim();
+    if (rezkaId) {
+      candidates = idIndex.get(rezkaId) || [];
+      matchBy = "rezkaId";
+    } else {
+      const canonicalUrl = normalizeCanonicalMetadataUrl_(patch.url);
+      if (canonicalUrl) {
+        candidates = urlIndex.get(canonicalUrl) || [];
+        matchBy = "canonicalUrl";
+      }
+    }
+
+    if (candidates.length === 0) {
+      stats.unmatched++;
+      outcomes.push({ patchIndex: patchIndex, outcome: "unmatched", matchBy: matchBy, changedFields: [] });
+      return;
+    }
+    if (candidates.length !== 1) {
+      stats.ambiguous++;
+      outcomes.push({ patchIndex: patchIndex, outcome: "ambiguous_match", matchBy: matchBy, candidateCount: candidates.length, changedFields: [] });
+      return;
+    }
+
+    const targetIndex = candidates[0];
+    if (seenTargets.has(targetIndex)) {
+      stats.duplicatePatchTarget++;
+      outcomes.push({ patchIndex: patchIndex, outcome: "duplicate_patch_target", matchBy: matchBy, changedFields: [] });
+      return;
+    }
+    seenTargets.add(targetIndex);
+
+    const old = currentEntries[targetIndex];
+    const next = Object.assign({}, old);
+    const changedFields = [];
+    const omittedFields = [];
+
+    METADATA_ENRICHMENT_FIELDS.forEach(function (field) {
+      if (!Object.prototype.hasOwnProperty.call(patch, field)) return;
+      const value = patch[field];
+      if (value === undefined || value === null || value === "") {
+        omittedFields.push(field);
+        return;
+      }
+      if (Array.isArray(value) && value.length === 0) {
+        omittedFields.push(field);
+        return;
+      }
+      if (JSON.stringify(next[field]) !== JSON.stringify(value)) {
+        next[field] = value;
+        changedFields.push(field);
+      }
+    });
+
+    if (changedFields.length) {
+      entries[targetIndex] = next;
+      stats.changed++;
+    } else {
+      stats.unchanged++;
+    }
+    stats.matched++;
+    outcomes.push({
+      patchIndex: patchIndex,
+      outcome: changedFields.length ? "matched_partial" : "matched_unchanged",
+      matchBy: matchBy,
+      targetIndex: targetIndex,
+      changedFields: changedFields,
+      omittedFields: omittedFields
+    });
+  });
+
+  return {
+    entries: entries,
+    stats: stats,
+    outcomes: outcomes,
+    appendCount: 0
+  };
+}
+
 function doGet() {
   return HtmlService.createHtmlOutputFromFile("Index")
     .setTitle("HDRezka Tracker — Google Edition")
