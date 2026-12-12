@@ -318,3 +318,55 @@ Release and translator events normally belong to different personal-status conte
 ### Compact UI
 
 Show one primary badge, optionally one independent red uncertainty note, and the existing progress/availability text. Do not stack multiple colored status badges on narrow screens. Pending lower-priority events remain available in the detail view with concise labels and review actions.
+
+## Watch-progress and episode-availability contract (design, 2026-12-12)
+
+### Separate user progress from source availability
+
+These must be stored as separate concepts:
+
+- **User progress:** the last episode/season the user confirmed or manually entered.
+- **Source availability:** the latest episode/season/count that HDRezka explicitly exposes.
+- **Observation health:** last attempt, last successful observation, consecutive unknown/failure count and diagnostic reason.
+
+Existing `season`, `episode`, and `totalEpisodes` remain backward-compatible until the current code and real library schema are inspected and a migration map is approved. Do not silently change the meaning of legacy fields. A source refresh updates source availability only; it never advances or overwrites user progress.
+
+### Valid and invalid observations
+
+- A valid observation must identify the title and the relevant season/episode/count, and retain capture time and source URL.
+- Distinguish known value, explicit source-confirmed absence/zero, omitted/unknown, inaccessible source and parse failure.
+- Missing or empty values are unknown, not zero and not deletion instructions.
+- Only successful sufficiently complete snapshots participate in change/deletion comparisons.
+- Failed or partial observations preserve the last successful cached values. Partial data may update only independently verified fields.
+- A source-side count reduction does not reduce user progress or automatically delete the prior availability snapshot.
+
+### New episode detection
+
+- Compare available episode positions against the user's last confirmed progress within the same season/episode sequence.
+- «Нові серії» is eligible only when one or more verified available episodes are beyond user progress and season/numbering identity is unambiguous.
+- Never advance user progress because new episodes appeared.
+- Show remaining count only when user progress and source availability make the calculation reliable. If progress is unknown, do not invent a remaining count.
+- A new season is a season transition, not a simple numeric comparison against the previous season's episode number.
+- Ordinary episode additions do not replace personal status «Переглянуто». A distinct new season/franchise continuation may be surfaced separately under its own event rules.
+
+### Specials and nonstandard episode numbering
+
+- Season is part of an episode's identity.
+- Do not fold specials, OVA, ONA, films, recaps or franchise parts into a regular season based only on title similarity.
+- Prefer stable source episode ID or canonical episode URL when present. Otherwise use a conservative key containing title-page identity, season identity, episode number and explicit special/type label.
+- Preserve source labels and numbering. If numbering is missing, duplicated, reordered or ambiguous, keep the raw label and do not claim a confident new-episode event.
+- A special/OVA listed as an explicit franchise part belongs to franchise handling; it is not automatically a regular-season episode.
+
+### User edits and failure handling
+
+- Explicit user progress edits are authoritative, including corrections downward or season changes.
+- Recalculate pending new-episode state against the latest known availability after a user edit; do not discard the source snapshot.
+- Track last attempt separately from last successful observation.
+- One failed/unknown check does not create a persistent uncertainty warning. Repeated failures may show «Статус перегляду неясний» as a separate red secondary note; the threshold must be configured and tested before implementation.
+- A successful complete observation clears uncertainty for the fields it actually verifies. Partial capture cannot clear uncertainty for unobserved fields.
+- A site challenge, login page, empty page, missing player or parser mismatch is not evidence of zero episodes or a completed title.
+
+### Fixture/evidence boundary
+
+Current inspected fixtures do not yet prove stable episode-progress selectors across series, anime and cartoon templates. The progress parser must not be implemented from guesses. First inspect saved `/continue/` list and episode/player HTML fixtures, document the selectors by template, and add tests for normal episodes, season changes and specials.
+
