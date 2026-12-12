@@ -1,7 +1,7 @@
 # HDRezka Tracker — Google Edition project instruction
 
-**Updated:** 2026-12-05  
-**Source:** `BeautyNadolice/GoogleHdRezka`, branch `main`  
+**Updated:** 2026-12-12
+**Source:** `BeautyNadolice/GoogleHdRezka`, working branch `feature/rich-hdrezka-metadata-draft`
 **Source version:** `0.1.8-dev`  
 **Purpose:** canonical operating instructions for the existing main Google Apps Script edition.
 
