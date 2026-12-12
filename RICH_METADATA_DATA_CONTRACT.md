@@ -600,3 +600,29 @@ The Google Edition editor now exposes a separate personal-progress pair:
 - New manual entries can be created with `userProgress`; existing entries can update or explicitly clear it. Ordinary source import/metadata enrichment cannot set or overwrite it.
 
 This remains user-entered progress only. The Tracker does not yet infer progress from player state, title-level watched flags, selected page episodes or HDRezka list position. Remaining-episode calculations and progress-health warnings remain disabled until source availability semantics and thresholds are verified.
+
+## 2026-12-12 — episode selector comparison and tri-state availability
+
+### Source evidence and conservative interpretation
+- `seasonNavigation` is parsed from `ul#simple-seasons-tabs li.b-simple_season__item` and the matching `ul#simple-episodes-list-N li.b-simple_episode__item` entries. These are the episodes actually exposed in the title page's season/episode selector. They are selector-listed episodes, not player state and not watch history.
+- A selector season is eligible for a same-season remaining-count comparison only when its episode numbers are unique, positive integers, and form a complete contiguous sequence from 1 through N. Gaps, duplicates, malformed values or a missing season produce no estimate.
+- The card may display `У списку HDRezka ще N серій` only when an explicit `userProgress` exists for that exact season and the complete selector list contains episodes beyond the user's episode. The count is calculated from selector entries, not `totalEpisodes`.
+- The selector count does not advance `userProgress`, change personal status, or by itself set the system badge. It is labelled as a count in the HDRezka selector, not as proof that the player was watched.
+- If an explicit schedule row is marked available beyond the selector's latest listed episode, the selector snapshot is inconsistent and the remaining count is omitted.
+
+### Tri-state schedule availability
+- `available: true` is emitted only when the source explicitly contains `.exists-episode` in the availability cell.
+- If the cell is empty, contains a release countdown, or lacks the explicit marker, `available` is omitted (unknown/scheduled). It is not converted to `false`.
+- Do not interpret absence of `.exists-episode` as confirmed unavailable. A future scheduled row and a missing/unknown value are different from a source-confirmed negative.
+- No fixture currently establishes an explicit negative/unavailable marker. Until such a selector is captured and documented, the parser emits no `available: false` for schedule rows.
+
+### Fixture cross-checks
+- Horton: selector lists season 1 episodes 1–7 and season 2 episodes 1–6; schedule explicitly confirms season 1 episode 7 and season 2 episodes 5–6. Separate year-prefixed specials remain outside regular-season comparisons.
+- Kis-Meow: selector lists season 1 episodes 1–31; schedule explicitly confirms episodes 30–31.
+- Returner's Magic TV2: selector lists season 2 episodes 1–10; schedule confirms episode 10. Episodes 11 and 12 appear as future scheduled rows without `.exists-episode`; they remain unknown/scheduled, not `available:false`.
+
+### Current UI behavior
+- The compact library card keeps the user's personal progress as the primary progress line.
+- When the same season has a complete contiguous selector list, a second line may show the number of selector-listed episodes after that progress.
+- This estimate is omitted for cross-season comparisons, missing progress, incomplete selector sequences, or conflicting confirmed schedule evidence.
+- The UI does not calculate from legacy `totalEpisodes`, and it does not display zero as a remaining-count message.
