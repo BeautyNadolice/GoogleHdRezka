@@ -732,3 +732,22 @@ Implemented on the isolated feature branch:
 Verification: workflow #75, run ID `48934725175`, on UI/test commit `00ae276830cc45a0c5851832b15b19de5d575e71` completed SUCCESS. All four checks passed: fixture safety, metadata parser/merge contracts, merge contract and UI contract. The following documentation-only commits do not change the tested UI/code payload.
 
 Remaining UI work: verify actual rendered desktop/mobile appearance in HtmlService after a separately authorized test process; complete the agreed Details layout and franchise interactions; implement the two personal statuses and system-status presentation only after the status/state model is specified and tested.
+
+
+## 24. Franchise local-identity preview — safe duplicate detection (2026-12-12)
+
+Implemented in Google Edition on `feature/rich-hdrezka-metadata-draft`:
+
+- Franchise-part preview now classifies local matches as `existing`, `ambiguous`, `not_found`, or `unverifiable`.
+- A valid numeric HDRezka ID is the primary identity. When an ID is supplied, URL matching is not used as a fallback if that ID has no local match.
+- Exact normalized HTTP(S) URL matching is used only when the franchise item has no stable numeric ID.
+- URL comparison ignores query strings and fragments, normalizes host casing, and removes a trailing slash.
+- The currently opened library entry is excluded from duplicate matching.
+- Multiple matches are reported as ambiguous; the UI does not auto-select one.
+- This remains a read-only preview. It does not create records, link franchise entries, call `saveEntries`, or write to Google Drive. A separately specified and explicitly authorized relationship/commit workflow is still required.
+
+Behavioral tests cover stable-ID precedence, no ID-to-URL fallback, URL-only matching when ID is absent, unsafe/unverifiable URLs, ambiguous duplicates, and exclusion of the current entry.
+
+Verification: CI run #126, run ID `49010891838`, completed SUCCESS. All four checks passed: fixture safety, metadata parser/merge contracts, merge contract and UI contract.
+
+The failed intermediate runs #121–#125 exposed test harness/escaping issues while implementing this guard. They were corrected; the final tested code is commit `f5444cd0527be87a781014f7301bcc561c948897` with test harness commit `45291b7b3796df5f6b88574b186b89fa2c28b3fe`. No Apps Script deployment or live library write was performed.
