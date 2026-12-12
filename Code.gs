@@ -221,18 +221,24 @@ function parseHdrezkaMetadataHtml_(html, options) {
 
 function extractFirstHtmlBlock_(html, tagName, className, attrName, attrValue) {
   if (!/^[a-z][a-z0-9]*$/i.test(tagName)) return "";
-  const re = new RegExp("<" + tagName + "\\b[^>]*>[\\s\\S]*?<\\/" + tagName + "\\s*>", "gi");
-  const blocks = html.match(re) || [];
-  for (let i = 0; i < blocks.length; i++) {
-    const opening = blocks[i].match(/^<[^>]+>/);
-    if (!opening) continue;
+  const re = new RegExp("<" + tagName + "\\b[^>]*>|</" + tagName + "\\s*>", "gi");
+  let match;
+  while ((match = re.exec(html)) !== null) {
+    const openingTag = match[0];
+    if (openingTag.charAt(1) === "/") continue;
     if (className) {
-      const classes = getHtmlAttribute_(opening[0], "class").split(/\s+/);
+      const classes = getHtmlAttribute_(openingTag, "class").split(/\s+/);
       const required = className.split(/\s+/);
       if (!required.every(function (name) { return classes.indexOf(name) !== -1; })) continue;
     }
-    if (attrName && getHtmlAttribute_(opening[0], attrName) !== attrValue) continue;
-    return blocks[i];
+    if (attrName && getHtmlAttribute_(openingTag, attrName) !== attrValue) continue;
+    let depth = 1;
+    let inner;
+    while ((inner = re.exec(html)) !== null) {
+      if (inner[0].charAt(1) === "/") depth--;
+      else depth++;
+      if (depth === 0) return html.slice(match.index, re.lastIndex);
+    }
   }
   return "";
 }
