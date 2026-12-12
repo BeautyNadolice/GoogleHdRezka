@@ -270,6 +270,8 @@ assert.match(html, /id="f-user-episode" type="number"/, "The editor must expose 
 assert.match(script, /const progressPrefix=personalPosition\?"Мій прогрес: "/, "Cards must prefer explicit personal progress when available");
 assert.doesNotMatch(html, /id="f-sourceSite"/, "The source/site editor field must be removed");
 assert.doesNotMatch(script, /\$\("f-sourceSite"\)/, "Editor save must not read the removed source/site control");
+const openModalLine = script.split("\n").find(line => line.trim().startsWith("function openModal(")) || "";
+assert.doesNotMatch(openModalLine, /sourceSite/, "Editor open handler must not access the removed source/site control");
 const saveEntryStart = script.indexOf("async function saveEntry(){");
 const saveEntryEnd = script.indexOf("async function removeEntry", saveEntryStart);
 assert.ok(saveEntryStart >= 0 && saveEntryEnd > saveEntryStart, "Editor save handler must be extractable");
