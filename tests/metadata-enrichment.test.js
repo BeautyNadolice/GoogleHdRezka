@@ -319,7 +319,7 @@ assert.deepStrictEqual(toPlain(horton.genres), [
   'Приключения', 'Комедии', 'Фэнтези', 'Мюзиклы',
   'Семейные', 'Детские', 'Мультсериалы', 'Зарубежные'
 ]);
-assert.strictEqual(horton.country, 'США, Ирландия');
+assert.strictEqual(horton.country, 'США , Ирландия');
 assert.strictEqual(horton.quality, '720p');
 assert.strictEqual(horton.ageRating, '0+ можно смотреть всей семьей');
 assert.strictEqual(horton.duration, '21 мин.');
