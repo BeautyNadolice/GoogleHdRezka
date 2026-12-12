@@ -379,12 +379,14 @@ function parseHdrezkaMetadataHtml_(html, options) {
   const scheduleTables = extractHtmlBlocksByClass_(post, "b-post__schedule_table", "table");
   const episodeSchedule = [];
   scheduleTables.forEach(function (tableHtml, tableIndex) {
-    const rows = extractHtmlBlocksByClass_(tableHtml, "current-episode", "tr");
-    const allRows = rows.length
-      ? [rows[0]].concat(extractHtmlBlocksByClass_(tableHtml, "episode-schedule-row", "tr"))
-      : extractHtmlBlocksByClass_(tableHtml, "episode-schedule-row", "tr");
-    // Parse every table row in source order; current rows are recognized separately.
-    const rowBlocks = extractHtmlBlocksByClass_(tableHtml, "td-1", "tr");
+    // Collect all TR blocks in source order, regardless of row class.
+    const rowBlocks = [];
+    scanHtmlTagTokens_(tableHtml).forEach(function (token) {
+      if (!token.closing && token.tagName === "tr") {
+        const rowBlock = extractFirstHtmlBlock_(tableHtml.slice(token.start), "tr", null);
+        if (rowBlock) rowBlocks.push(rowBlock);
+      }
+    });
     rowBlocks.forEach(function (rowHtml) {
       const positionCell = extractFirstHtmlBlock_(rowHtml, "td", "td-1");
       const titleCell = extractFirstHtmlBlock_(rowHtml, "td", "td-2");
