@@ -779,3 +779,16 @@ Remaining implementation tasks:
 - Derive a remaining-episode phrase only when user and source positions can be compared within a verified season and a complete available-episode count is known.
 - Define progress-observation health and its repeated-failure threshold before implementing uncertainty warnings.
 - Keep `availableUpdate` as an independent source signal; never overwrite `userProgress` or personal status.
+
+## 27. Explicit personal progress editor — 2026-12-12
+
+Implemented on the Google Edition feature branch:
+- Added numeric season and watched-episode inputs separate from the legacy HDRezka source-position fields.
+- Both values are required together; partial progress is rejected. Clearing both removes the personal progress object.
+- Save writes `userProgress` with positive integer season/episode and an ISO `updatedAt` timestamp.
+- New manual entries can start with explicit progress; existing entries can update or clear it.
+- Library cards prefer personal progress when present; otherwise an HDRezka source position is shown with an `HDRezka:` prefix.
+- Backend `validateEntries_()` validates the object shape, positive integer values and parseable timestamp.
+- The removed `sourceSite` control is no longer accessed by either the editor open or save handler; legacy `sourceSite` remains preserved on the record.
+
+Remaining: determine the latest available episode from verified source data, classify `totalEpisodes`, calculate remaining episodes only with complete same-season data, and define the repeated-failure threshold for progress-health warnings. No source-derived value may advance `userProgress`.
