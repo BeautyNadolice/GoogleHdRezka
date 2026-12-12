@@ -34,7 +34,7 @@ const SOURCE_FIELDS = Object.freeze([
 
   // Franchise / related titles. Array items may contain title, year, imdbRating,
   // url, sourceOrder and current.
-  "franchiseUrl", "franchiseParts", "seasonNavigation",
+  "franchiseUrl", "franchiseParts", "seasonNavigation", "selectedEpisode",
 
   // Provenance for refresh diagnostics; never store cookies or access tokens here.
   "sourceMetadataUpdatedAt", "sourceMetadataVersion"
@@ -55,7 +55,7 @@ const METADATA_ENRICHMENT_FIELDS = Object.freeze([
   "title", "original", "kind", "poster",
   "imdbRating", "imdbUrl", "releaseDate", "releaseYear", "country", "genres",
   "quality", "ageRating", "duration", "description", "releaseState", "trailerUrl",
-  "translators", "translationPopularity", "franchiseUrl", "franchiseParts", "seasonNavigation",
+  "translators", "translationPopularity", "franchiseUrl", "franchiseParts", "seasonNavigation", "selectedEpisode",
   "sourceMetadataUpdatedAt", "sourceMetadataVersion"
 ]);
 
@@ -343,6 +343,36 @@ function parseHdrezkaMetadataHtml_(html, options) {
     }
   });
   if (seasonNavigation.length) result.seasonNavigation = seasonNavigation;
+
+  // The selected episode row describes the page's current player selection.
+  // Its watch-action control is account-specific; never read or store that state.
+  const selectedEpisodeRow = extractFirstHtmlBlock_(post, "tr", "current-episode");
+  if (selectedEpisodeRow) {
+    const positionCell = extractFirstHtmlBlock_(selectedEpisodeRow, "td", "td-1");
+    const titleCell = extractFirstHtmlBlock_(selectedEpisodeRow, "td", "td-2");
+    const dateCell = extractFirstHtmlBlock_(selectedEpisodeRow, "td", "td-4");
+    const availabilityCell = extractFirstHtmlBlock_(selectedEpisodeRow, "td", "td-5");
+    const positionText = positionCell ? htmlText_(positionCell) : "";
+    const positionMatch = positionText.match(/(\\d+)\\s*сезон\\s*(\\d+)\\s*серия/i);
+    const episodeTitle = titleCell ? extractFirstHtmlBlock_(titleCell, "b", null) : "";
+    const originalTitle = titleCell ? extractFirstHtmlBlock_(titleCell, "span", null) : "";
+    const selected = {};
+    if (positionMatch) {
+      selected.seasonNumber = Number(positionMatch[1]);
+      selected.episodeNumber = Number(positionMatch[2]);
+    }
+    const localizedTitle = episodeTitle ? htmlText_(episodeTitle) : "";
+    const original = originalTitle ? htmlText_(originalTitle) : "";
+    const releaseDate = dateCell ? htmlText_(dateCell) : "";
+    if (localizedTitle) selected.title = localizedTitle;
+    if (original) selected.originalTitle = original;
+    if (releaseDate) selected.releaseDate = releaseDate;
+    if (availabilityCell) {
+      selected.available = /exists-episode/.test(availabilityCell) ||
+        /(?:^|\\s)exists-episode(?:\\s|$)/.test(availabilityCell);
+    }
+    if (Object.keys(selected).length) result.selectedEpisode = selected;
+  }
 
   return result;
 }
