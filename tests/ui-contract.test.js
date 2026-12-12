@@ -73,7 +73,8 @@ assert.doesNotMatch(script, /add-open-2/, "Removed duplicate add button must not
  */
 const vm = require("vm");
 const backend = fs.readFileSync(path.join(__dirname, "..", "Code.gs"), "utf8") +
-  '\n;globalThis.__detailsTest={parseHdrezkaMetadataHtml_};';
+  '
+;globalThis.__detailsTest={parseHdrezkaMetadataHtml_};';
 const backendContext = { Map, Set, Date, JSON, Object, String, Number, Array, Math, URL };
 vm.createContext(backendContext);
 vm.runInContext(backend, backendContext);
@@ -175,9 +176,9 @@ assert.match(lastRenderedFranchisePreview, /Ця частина вже є у б�
 assert.match(lastRenderedFranchisePreview, /збіг за HDRezka ID/);
 assert.match(lastRenderedFranchisePreview, /Тип: не надано у списку франшизи/);
 assert.match(lastRenderedFranchisePreview, /HDRezka ID: 56426/);
-assert.match(lastRenderedFranchisePreview, /Завантаж збережену HTML-сторінку/);\nassert.match(lastRenderedFranchisePreview, /data-franchise-html/);
-assert.match(lastRenderedFranchisePreview, /без запису/);
-assert.match(lastRenderedFranchisePreview, /без запису/);
+assert.match(lastRenderedFranchisePreview, /Завантаж збережену HTML-сторінку/);
+assert.match(lastRenderedFranchisePreview, /data-franchise-html/);
+assert.match(lastRenderedFranchisePreview, /запису до бібліотеки не буде/);
 assert.doesNotMatch(richDetails, /Kinopoisk|Кинопоиск/);
 assert.doesNotMatch(lastRenderedFranchisePreview, /saveEntries|commitHtmlImport/);
 
