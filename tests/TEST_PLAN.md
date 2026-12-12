@@ -124,3 +124,18 @@ Fixture files are minimized selector-preserving extracts, not full raw captures.
 - [x] Assert the input library object is not mutated.
 - [ ] Execute the expanded workflow and review all four CI steps.
 - [ ] This remains a pure in-memory preview test; it does not exercise Drive persistence or live Apps Script runtime.
+
+
+## 11. Source catalogue position vs. personal watch progress — 2026-12-12
+
+- [x] Confirm from Vercel reference source that `season` / `episode` are parsed from saved-list `.td.info`, while the watched marker is title-level only.
+- [x] Keep `season` / `episode` in the HDRezka source-owned merge allowlist.
+- [x] Add `userProgress` to the explicit user-owned merge fields; exclude it from source and metadata-enrichment allowlists.
+- [x] Add merge regression coverage: source episode advances while existing personal progress, status and note remain unchanged.
+- [x] Separate Details display labels: HDRezka list position is not labelled as personal progress; explicit `userProgress` has its own section.
+- [x] CI run #144 passed all four checks on the UI contract commit before the final suffix-formatting correction.
+- [ ] Confirm CI run #145 for the final source-position formatting change and its regression test.
+- [ ] Add editor controls and validation for explicit `userProgress`; do not infer it from HDRezka's selected episode or list position.
+- [ ] Verify the source's latest available episode/count semantics before deriving remaining episodes.
+- [ ] Keep `totalEpisodes` unchanged until its meaning and origin are verified.
+- [ ] Do not migrate existing records; read-only inventory found no usable episode progress in legacy fields.
