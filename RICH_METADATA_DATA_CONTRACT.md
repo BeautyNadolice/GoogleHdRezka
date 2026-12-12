@@ -370,3 +370,35 @@ Existing `season`, `episode`, and `totalEpisodes` remain backward-compatible unt
 
 Current inspected fixtures do not yet prove stable episode-progress selectors across series, anime and cartoon templates. The progress parser must not be implemented from guesses. First inspect saved `/continue/` list and episode/player HTML fixtures, document the selectors by template, and add tests for normal episodes, season changes and specials.
 
+
+## Existing Code.gs merge-path findings and enrichment write boundary (2026-12-12)
+
+A read-only inspection of the current working-branch `Code.gs` found these relevant behaviors:
+
+- `mergeEntries_` matches records by `rezkaId || id` only. It does not match by canonical URL.
+- An incoming record without a matching key is appended. This is correct for list import but unsafe for metadata-only enrichment of an existing library.
+- The current `SOURCE_FIELDS` allowlist includes `season`, `episode` and `totalEpisodes`, and `mergeEntries_` copies any non-empty incoming value for those fields.
+- The current `USER_FIELDS` list does not include those three progress fields. Therefore the existing code does not yet encode the newly agreed distinction between user progress and source availability.
+- `commitHtmlImport` performs lock, re-read, backup, write and read-back verification, but it invokes the general import merge and can append new records. Its safety properties do not make it an appropriate metadata-only operation.
+- `parseLibraryText_` preserves top-level and per-record unknown data; `mergeEntries_` retains old record fields and local IDs when a match is found.
+
+### Mandatory metadata-only write contract
+
+Do not use `previewHtmlImport`, `commitHtmlImport` or `mergeEntries_` unchanged for initial rich-metadata enrichment.
+
+A dedicated operation must:
+
+1. Accept metadata patches only for existing records; it must never add a record.
+2. Match by stable `rezkaId` first, then exact safely normalized canonical URL if the ID is unavailable.
+3. Return `unmatched` or `ambiguous_match` for zero/multiple matches. Fuzzy title matching is review-only.
+4. Use a narrow metadata allowlist that excludes user status, progress fields (`season`, `episode`, `totalEpisodes`), selected `dubbing`, notes, ratings, watched dates, favorites, local ID, record order and unknown fields.
+5. Omit unknown, blank and empty-array values; none of these means delete/clear.
+6. Re-read under lock, verify optimistic concurrency, create a backup, merge only approved fields, write and read back for exact verification. Stop on conflicts or mismatches.
+7. Keep per-record enrichment outcomes in a separate resumable audit manifest until a record-level schema change is explicitly approved.
+8. Preview all matches and proposed field deltas before write. Any proposed append count must be zero.
+
+### Progress migration gate
+
+The current code treats `season`, `episode` and `totalEpisodes` as source-owned merge fields. This conflicts with the newly defined separation of user progress and source availability. Do not write those legacy fields from metadata enrichment or a new progress parser until representative existing records have been inspected and a backward-compatible migration map is approved.
+
+This finding is a design/write boundary only. It does not authorize or perform any Drive write, deployment, or code modification.
