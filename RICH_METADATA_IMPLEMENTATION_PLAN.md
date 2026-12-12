@@ -514,3 +514,13 @@ Before any write to the main library, implement and test a separate metadata-onl
 Before any future progress sync writes `season`, `episode` or `totalEpisodes`, inspect representative current library records and document what those legacy values mean in practice. Then define a migration map to separate user progress from source availability. Until that is done, the metadata enrichment patch must never write these three fields.
 
 No code, Drive library, Apps Script deployment or Vercel resource was changed during this audit.
+
+## 18. Read-only legacy library schema inventory (2026-12-12)
+
+A helper named `previewLibrarySchemaInventory()` has been added to `Code.gs` on the isolated working branch. It calls the existing `readLibrary_()` path and returns aggregate counts for selected legacy/source/user fields, value distributions for `season`, `episode`, `totalEpisodes`, `status` and `dubbing`, and up to 40 redacted progress samples.
+
+The report deliberately excludes titles, local IDs, HDRezka IDs, URLs, notes and other free-text fields. It performs no Drive write, backup, property update, setup, import, restore or deployment action. The function also logs the JSON report to the Apps Script execution log for convenient copying.
+
+**Execution is still pending.** The helper must be copied into the existing main Apps Script project and run manually by the user. The returned report is required before a reliable migration map can be finalized. No assumptions about the meaning of existing `season`, `episode` or `totalEpisodes` values should be made until that report is reviewed.
+
+The helper is a temporary audit utility on the feature branch; it is not exposed through the Web App UI and is not deployed.
