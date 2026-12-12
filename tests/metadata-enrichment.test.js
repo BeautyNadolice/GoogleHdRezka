@@ -5,7 +5,7 @@ const assert = require('assert');
 const toPlain = value => JSON.parse(JSON.stringify(value));
 
 let source = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8');
-source += '\n;globalThis.__test={APP,previewMetadataEnrichment_,normalizeCanonicalMetadataUrl_,parseHdrezkaMetadataHtml_,extractFirstHtmlBlockByAttribute_,extractHtmlBlocksByClass_,extractFirstTag_,htmlText_};';
+source += '\n;globalThis.__test={APP,previewMetadataEnrichment_,normalizeCanonicalMetadataUrl_,parseHdrezkaMetadataHtml_,extractFirstHtmlBlockByAttribute_,extractHtmlBlocksByClass_,extractFirstTag_,htmlText_,scanHtmlTagTokens_,extractFirstHtmlBlock_};';
 const context = { Map, Set, Date, JSON, Object, String, Number, Array, Math, URL };
 vm.createContext(context);
 vm.runInContext(source, context);
@@ -153,10 +153,16 @@ assert.strictEqual(context.__test.extractHtmlBlocksByClass_(quotedTagHtml, 'entr
 assert.ok(context.__test.extractFirstTag_(quotedTagHtml, 'img').includes('src="x > y"'));
 assert.strictEqual(context.__test.htmlText_('<span title="x > y">Visible &amp; text</span><!-- hidden -->'), 'Visible & text');
 
-const scriptEdge = parseHdrezkaMetadataHtml_(
-  '<main class="b-post"><script>const fake = "</main><div>";</script>' +
-  '<div class="b-post__title"><h1 itemprop="name">Script-safe title</h1></div></main>'
-);
+const scriptEdgeHtml = '<main class="b-post"><script>const fake = "</main><div>";</script>' +
+  '<div class="b-post__title"><h1 itemprop="name">Script-safe title</h1></div></main>';
+const scriptTokens = context.__test.scanHtmlTagTokens_(scriptEdgeHtml);
+assert.deepStrictEqual(toPlain(scriptTokens.map(token => [token.tagName, token.closing])), [
+  ['main', false], ['script', false], ['script', true],
+  ['div', false], ['h1', false], ['h1', true], ['div', true], ['main', true]
+]);
+const scriptMain = context.__test.extractFirstHtmlBlock_(scriptEdgeHtml, 'main', 'b-post');
+assert.ok(scriptMain.includes('Script-safe title'));
+const scriptEdge = parseHdrezkaMetadataHtml_(scriptEdgeHtml);
 assert.strictEqual(scriptEdge.title, 'Script-safe title');
 
 
