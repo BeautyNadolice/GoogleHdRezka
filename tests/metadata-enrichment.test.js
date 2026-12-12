@@ -328,6 +328,17 @@ assert.strictEqual(Object.prototype.hasOwnProperty.call(horton, 'translators'), 
 assert.strictEqual(Object.prototype.hasOwnProperty.call(horton, 'translationPopularity'), false);
 assert.strictEqual(Object.prototype.hasOwnProperty.call(horton, 'franchiseParts'), false);
 assert.strictEqual(Object.prototype.hasOwnProperty.call(horton, 'season'), false);
+assert.deepStrictEqual(toPlain(horton.selectedEpisode), {
+  seasonNumber: 2,
+  episodeNumber: 6,
+  title: 'Рыбка не в своей стихии / Путешествие с икотой',
+  originalTitle: 'Fish Out of Water/Hiccup Trip',
+  releaseDate: '5 мая 2026',
+  available: true
+});
+assert.strictEqual(Object.prototype.hasOwnProperty.call(horton.selectedEpisode, 'id'), false);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(horton.selectedEpisode, 'watched'), false);
+
 assert.deepStrictEqual(toPlain(horton.seasonNavigation.map(s => [s.seasonNumber, s.selected, s.episodeCount, s.episodes.map(e => [e.episodeNumber, e.selected, e.quality])])), [
   [1, false, 7, [[1,false,null],[2,false,null],[3,false,null],[4,false,null],[5,false,null],[6,false,null],[7,false,null]]],
   [2, true, 6, [[1,false,null],[2,false,null],[3,false,null],[4,false,null],[5,false,null],[6,true,'480p']]]
