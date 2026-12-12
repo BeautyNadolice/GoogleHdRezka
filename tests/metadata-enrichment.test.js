@@ -303,4 +303,33 @@ assert.strictEqual(richRelations.franchiseParts[1].current, true);
 assert.strictEqual(Object.prototype.hasOwnProperty.call(richRelations.franchiseParts[1], 'url'), false);
 assert.strictEqual(Object.prototype.hasOwnProperty.call(richRelations.franchiseParts[0], 'rating'), false);
 
+
+ 
+// Real-page-derived sanitized cartoon fixture: shared title metadata and the
+// franchise URL are confirmed. The source page also has season/episode controls,
+// but this parser does not extract navigation/progress, translator options or
+// franchise parts from this cartoon template.
+const hortonHtml = fs.readFileSync(path.join(fixtureDir, 'horton-cartoon.html'), 'utf8');
+const horton = parseHdrezkaMetadataHtml_(hortonHtml);
+assert.strictEqual(horton.title, 'Хортон');
+assert.strictEqual(horton.original, "Dr. Seuss's Horton!");
+assert.strictEqual(horton.imdbRating, 6.6);
+assert.strictEqual(horton.releaseYear, 2025);
+assert.deepStrictEqual(toPlain(horton.genres), [
+  'Приключения', 'Комедии', 'Фэнтези', 'Мюзиклы',
+  'Семейные', 'Детские', 'Мультсериалы', 'Зарубежные'
+]);
+assert.strictEqual(horton.country, 'США, Ирландия');
+assert.strictEqual(horton.quality, '720p');
+assert.strictEqual(horton.ageRating, '0+ можно смотреть всей семьей');
+assert.strictEqual(horton.duration, '21 мин.');
+assert.strictEqual(horton.franchiseUrl, 'https://hdrezka-home.tv/franchises/4249-vse-chasti-multfilma-horton/');
+assert.strictEqual(Object.prototype.hasOwnProperty.call(horton, 'translators'), false);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(horton, 'translationPopularity'), false);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(horton, 'franchiseParts'), false);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(horton, 'season'), false);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(horton, 'episode'), false);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(horton, 'totalEpisodes'), false);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(horton, 'kinopoisk'), false);
+
 console.log('HDRezka sanitized fixture parser checks passed.');
