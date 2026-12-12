@@ -106,3 +106,21 @@ New commits:
 Important validation note: GitHub Actions success for the earlier parser state (run `48925609660`) remains valid only for that earlier commit. A CI run covering these latest changes has not yet been confirmed. Do not call this new work CI-passed until a run for the new commit is observed.
 
 The repository fixtures still do not contain the full observed Doctor Stone popularity/franchise block as a sanitized real-fragment regression. Existing coverage for those selectors remains synthetic. The saved Project files could be searched, but raw-byte materialization was unavailable; do not claim the existing synthetic markup is a byte-extracted real fixture. Continue by obtaining or reconstructing a clearly labeled sanitized fragment, then run CI. No production Drive/Apps Script/Vercel operations were performed.
+
+
+## Latest continuation update — 2026-12-12
+
+A CI-detected translator regression was fixed. The quote-aware tokenizer refactor initially returned one of six translator LI controls; the fallback now collects every matching sibling LI in the HDRezka UL template. Do not remove this fallback without rerunning the six-item Amzia King assertion.
+
+Verified CI:
+- Run `48926424761` on `b2e88af` — SUCCESS, all four checks passed.
+- Run `48926448930` on `5208096` — SUCCESS, all four checks passed.
+
+Those runs verify the six-translator assertion, the parser's quoted `>`/comment/self-closing cases, synopsis priority and current franchise part without a URL. They do not validate every live HDRezka template.
+
+After run 26, further code/test changes were made:
+- `bed456b0ea0b9cfddd162da0d57d07052a3cdaec` — scanner skips raw script/style contents so tag-like strings cannot close outer blocks.
+- `e0fc318f9b9be96225b048b72571e9be41572740` — regression test for fake `</main>` inside script content.
+- `affa4ed9fb9bbb02cd266d6d928657b379d38670` — findings update.
+
+**Latest code changes are not yet CI-confirmed.** The next action is to observe a workflow run for `e0fc318...` and fix any failures before claiming the branch is green. Keep all work on the feature branch. No main/Production/Drive/Apps Script deployment/Vercel Production changes.
