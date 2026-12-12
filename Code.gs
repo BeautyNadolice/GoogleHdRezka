@@ -411,9 +411,6 @@ function extractHtmlBlocksByClass_(html, className, tagName) {
     const block = extractFirstHtmlBlock_(html.slice(token.start), token.tagName, className);
     if (block) {
       blocks.push(block);
-      // Skip nested matches already contained in this extracted block.
-      const blockEnd = token.start + block.length;
-      while (i + 1 < tokens.length && tokens[i + 1].start < blockEnd) i++;
     }
   }
   return blocks;
