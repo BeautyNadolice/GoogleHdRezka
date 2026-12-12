@@ -127,7 +127,7 @@ function parseHdrezkaMetadataHtml_(html, options) {
     result.rezkaId = String(opts.expectedRezkaId).trim();
   }
 
-  const titleBlock = extractFirstHtmlBlock_(post, "h1", "b-post__title") ||
+  const titleBlock = extractFirstHtmlBlock_(post, "div", "b-post__title") ||
     extractFirstHtmlBlock_(post, "h1", null, "itemprop", "name");
   const title = titleBlock ? htmlText_(titleBlock) : "";
   if (title) result.title = title;
@@ -157,10 +157,10 @@ function parseHdrezkaMetadataHtml_(html, options) {
 
   const infoTable = extractFirstHtmlBlock_(post, "table", "b-post__info");
   if (infoTable) {
-    const rows = infoTable.match(/<tr\\b[^>]*>[\\s\\S]*?<\\/tr>/gi) || [];
+    const rows = infoTable.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi) || [];
     rows.forEach(function (row) {
       const labelBlock = extractFirstHtmlBlock_(row, "td", "l");
-      const cells = row.match(/<td\\b[^>]*>[\\s\\S]*?<\\/td>/gi) || [];
+      const cells = row.match(/<td\b[^>]*>[\s\S]*?<\/td>/gi) || [];
       if (!labelBlock || cells.length < 2) return;
       const label = htmlText_(labelBlock).replace(/[:：]$/, "").trim().toLowerCase();
       const valueHtml = cells[1];
@@ -178,7 +178,7 @@ function parseHdrezkaMetadataHtml_(html, options) {
         result.ageRating = value;
       } else if (label === "жанр" || label === "жанры") {
         const genres = [];
-        const matches = valueHtml.match(/<span\\b[^>]*itemprop\\s*=\\s*["']genre["'][^>]*>[\\s\\S]*?<\\/span>/gi) || [];
+        const matches = valueHtml.match(/<span\b[^>]*itemprop\s*=\s*["']genre["'][^>]*>[\s\S]*?<\/span>/gi) || [];
         matches.forEach(function (item) {
           const genre = htmlText_(item);
           if (genre && genres.indexOf(genre) === -1) genres.push(genre);
@@ -195,7 +195,7 @@ function parseHdrezkaMetadataHtml_(html, options) {
   const translatorsBlock = extractFirstHtmlBlock_(post, "ul", "b-translators__list") ||
     extractFirstHtmlBlock_(post, "ul", null, "id", "translators-list");
   if (translatorsBlock) {
-    const items = translatorsBlock.match(/<li\\b[^>]*>[\\s\\S]*?<\\/li>/gi) || [];
+    const items = translatorsBlock.match(/<li\b[^>]*>[\s\S]*?<\/li>/gi) || [];
     const translators = [];
     items.forEach(function (item) {
       const className = getHtmlAttribute_(item, "class");
@@ -205,8 +205,8 @@ function parseHdrezkaMetadataHtml_(html, options) {
       if (!name) return;
       const translator = { name: name };
       if (id && /^\\d+$/.test(id)) translator.translatorId = id;
-      translator.premium = /(?:^|\\s)b-prem_translator(?:\\s|$)/.test(className);
-      translator.active = /(?:^|\\s)active(?:\\s|$)/.test(className);
+      translator.premium = /(?:^|\s)b-prem_translator(?:\s|$)/.test(className);
+      translator.active = /(?:^|\s)active(?:\s|$)/.test(className);
       const languageImage = extractFirstTag_(item, "img");
       const language = languageImage ?
         (getHtmlAttribute_(languageImage, "title") || getHtmlAttribute_(languageImage, "alt")) : "";
@@ -251,7 +251,7 @@ function getHtmlAttribute_(tagHtml, attributeName) {
 }
 
 function extractMetaContent_(html, attrName, attrValue) {
-  const tags = html.match(/<meta\\b[^>]*>/gi) || [];
+  const tags = html.match(/<meta\b[^>]*>/gi) || [];
   for (let i = 0; i < tags.length; i++) {
     if (getHtmlAttribute_(tags[i], attrName) === attrValue) {
       return getHtmlAttribute_(tags[i], "content");
@@ -262,10 +262,10 @@ function extractMetaContent_(html, attrName, attrValue) {
 
 function htmlText_(html) {
   return htmlEntityDecode_(String(html || "")
-    .replace(/<script\\b[\\s\\S]*?<\\/script>/gi, " ")
-    .replace(/<style\\b[\\s\\S]*?<\\/style>/gi, " ")
+    .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]*>/g, " ")
-    .replace(/\\s+/g, " ")).trim();
+    .replace(/\s+/g, " ")).trim();
 }
 
 function htmlEntityDecode_(value) {
@@ -276,7 +276,7 @@ function htmlEntityDecode_(value) {
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
-    .replace(/&#(\\d+);/g, function (_, code) {
+    .replace(/&#(\d+);/g, function (_, code) {
       const number = Number(code);
       return number >= 0 && number <= 0x10ffff ? String.fromCharCode(number) : "";
     })
@@ -289,17 +289,17 @@ function htmlEntityDecode_(value) {
 function isApprovedHdrezkaPageUrl_(value) {
   const normalized = normalizeCanonicalMetadataUrl_(value);
   if (!normalized) return false;
-  const match = normalized.match(/^https?:\\/\\/([^/]+)/i);
+  const match = normalized.match(/^https?:\/\/([^/]+)/i);
   if (!match) return false;
-  return /(?:^|\\.)hdrezka-home\\.tv$/i.test(match[1]) ||
-    /(?:^|\\.)hdrezka\\.ac$/i.test(match[1]) ||
-    /(?:^|\\.)rezka\\.ag$/i.test(match[1]);
+  return /(?:^|\.)hdrezka-home\.tv$/i.test(match[1]) ||
+    /(?:^|\.)hdrezka\.ac$/i.test(match[1]) ||
+    /(?:^|\.)rezka\.ag$/i.test(match[1]);
 }
 
 function isSafeImageUrl_(value) {
   if (typeof value !== "string" || !value.trim()) return false;
-  if (/^https:\\/\\//i.test(value)) return true;
-  return /^\\/[^/]/.test(value);
+  if (/^https:\/\//i.test(value)) return true;
+  return /^\/[^/]/.test(value);
 }
 
 /**
