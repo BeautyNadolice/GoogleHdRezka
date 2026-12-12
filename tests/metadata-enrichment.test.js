@@ -345,14 +345,16 @@ assert.deepStrictEqual(toPlain(horton.episodeSchedule.map(item => [
   item.positionLabel, item.seasonNumber || null, item.episodeNumber || null,
   item.releaseYear || null, item.releaseDate || null, item.available, item.selected
 ])), [
-  ['2026 сезон 1 серия', null, 1, 2026, null, false, false],
-  ['2025 сезон 1 серия', null, 1, 2025, '4 ноября 2025', false, false],
+  ['2026 сезон 1 серия', null, 1, 2026, null, null, false],
+  ['2025 сезон 1 серия', null, 1, 2025, '4 ноября 2025', null, false],
   ['2 сезон 6 серия', 2, 6, null, '5 мая 2026', true, true],
   ['2 сезон 5 серия', 2, 5, null, '5 мая 2026', true, false],
   ['1 сезон 7 серия', 1, 7, null, '7 октября 2025', true, false]
 ]);
 assert.strictEqual(horton.episodeSchedule[2].title, 'Рыбка не в своей стихии / Путешествие с икотой');
 assert.strictEqual(horton.episodeSchedule[2].originalTitle, 'Fish Out of Water/Hiccup Trip');
+assert.strictEqual(Object.prototype.hasOwnProperty.call(horton.episodeSchedule[0], 'available'), false, 'A scheduled year-prefixed row without an explicit marker must remain unknown');
+assert.strictEqual(Object.prototype.hasOwnProperty.call(horton.episodeSchedule[1], 'available'), false, 'A schedule row without an explicit availability marker must remain unknown');
 assert.ok(horton.episodeSchedule.every(item => !Object.prototype.hasOwnProperty.call(item, 'id')));
 assert.ok(horton.episodeSchedule.every(item => !Object.prototype.hasOwnProperty.call(item, 'watched')));
 
@@ -492,6 +494,8 @@ assert.deepStrictEqual(toPlain(returners.selectedEpisode), {
 });
 assert.strictEqual(returners.episodeSchedule.length, 3);
 assert.strictEqual(returners.episodeSchedule[0].episodeNumber, 12);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(returners.episodeSchedule[0], 'available'), false, 'Future episode 12 has no explicit available marker');
+assert.strictEqual(Object.prototype.hasOwnProperty.call(returners.episodeSchedule[1], 'available'), false, 'Future episode 11 has no explicit available marker');
 assert.strictEqual(returners.episodeSchedule[2].selected, true);
 assert.strictEqual(returners.episodeSchedule[2].available, true);
 assert.strictEqual(Object.prototype.hasOwnProperty.call(returners, 'kind'), false);
