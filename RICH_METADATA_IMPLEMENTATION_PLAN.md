@@ -545,3 +545,25 @@ The user executed `previewLibrarySchemaInventory()` in the existing main Apps Sc
 5. The initial rich-metadata pass remains an in-place enrichment of the existing 425 records. It must not append, reorder, recreate, or reset personal status.
 
 The inventory did not write to Drive, change any library record, or deploy code.
+
+## 20. Metadata-only enrichment preview prototype (2026-12-12)
+
+A pure `previewMetadataEnrichment_(currentEntries, patches)` helper and a dedicated `tests/metadata-enrichment.test.js` test file have been added on the isolated working branch.
+
+The prototype implements:
+- ID-first matching; exact canonical URL fallback only when the patch has no usable ID.
+- Conservative URL normalization without relying on browser-only APIs.
+- HDRezka-only URL fallback; no title/fuzzy matching.
+- Explicit outcomes for unmatched, ambiguous and duplicate-target patches.
+- A strict metadata allowlist; personal status, legacy progress, selected dubbing, notes, ratings, date semantics, identity, order and unknown fields cannot be changed.
+- Blank/null/empty-array omission and a hard zero-append result.
+- Pure in-memory preview only. It is not connected to `commitHtmlImport`, Drive or the Web App.
+
+### Verification status
+
+- [x] Prototype and dedicated test source committed to the feature branch.
+- [ ] Execute `node tests/metadata-enrichment.test.js` against a local checkout and record exact output.
+- [ ] Execute existing merge/UI tests after the new helper is added.
+- [ ] Add and test the separately approved live commit path only after preview tests pass and the user explicitly authorizes a Drive write workflow.
+
+No Google Drive library, Apps Script deployment, Vercel Production resource or live record has been changed.
