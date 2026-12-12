@@ -175,7 +175,7 @@ assert.match(lastRenderedFranchisePreview, /Ця частина вже є у б�
 assert.match(lastRenderedFranchisePreview, /збіг за HDRezka ID/);
 assert.match(lastRenderedFranchisePreview, /Тип: не надано у списку франшизи/);
 assert.match(lastRenderedFranchisePreview, /HDRezka ID: 56426/);
-assert.match(lastRenderedFranchisePreview, /Повні метадані/);
+assert.match(lastRenderedFranchisePreview, /Завантаж збережену HTML-сторінку/);\nassert.match(lastRenderedFranchisePreview, /data-franchise-html/);
 assert.match(lastRenderedFranchisePreview, /без запису/);
 assert.match(lastRenderedFranchisePreview, /без запису/);
 assert.doesNotMatch(richDetails, /Kinopoisk|Кинопоиск/);
