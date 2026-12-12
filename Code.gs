@@ -14,10 +14,30 @@ const APP = Object.freeze({
   SOURCE: "HDRezka"
 });
 
+// Source-owned fields. Keep this allowlist in sync with the HDRezka metadata parser.
+// Legacy fields (date, dubbing, sourceSite) remain for backward compatibility.
 const SOURCE_FIELDS = Object.freeze([
   "title", "original", "kind", "season", "episode", "totalEpisodes",
   "rezkaId", "url", "poster", "date", "dubbing", "availableUpdate",
-  "rezkaOrder", "source", "sourceSite"
+  "rezkaOrder", "source", "sourceSite",
+
+  // Title-page details
+  "imdbRating", "imdbUrl", "releaseDate", "releaseYear", "country", "genres",
+  "quality", "ageRating", "duration", "description",
+
+  // Release / trailer state (separate from the user's personal watch status)
+  "releaseState", "trailerUrl",
+
+  // Translation data. Array items may contain name, language, translatorId,
+  // premium, active, popularityRank, popularityCount and popularityThreshold.
+  "translators", "translationPopularity",
+
+  // Franchise / related titles. Array items may contain title, year, imdbRating,
+  // url, sourceOrder and current.
+  "franchiseUrl", "franchiseParts",
+
+  // Provenance for refresh diagnostics; never store cookies or access tokens here.
+  "sourceMetadataUpdatedAt", "sourceMetadataVersion"
 ]);
 
 const USER_FIELDS = Object.freeze([
