@@ -138,6 +138,7 @@ Fixture files are minimized selector-preserving extracts, not full raw captures.
 - [x] Add editor controls for explicit `userProgress`, positive-integer validation, partial-pair rejection and explicit clearing; do not infer it from HDRezka's selected episode or list position.
 - [x] Add backend `validateEntries_()` checks for userProgress object shape, positive integer season/episode and a parseable timestamp.
 - [x] Add UI/merge regressions for editing, adding and clearing personal progress while preserving source fields, legacy sourceSite and unknown fields.
+- [x] CI run #159 passed all four workflow checks, including progress editor add/edit/clear, partial-input rejection and backend validation.
 - [ ] Verify the source's latest available episode/count semantics before deriving remaining episodes.
 - [ ] Keep `totalEpisodes` unchanged until its meaning and origin are verified.
 - [ ] Do not migrate existing records; read-only inventory found no usable episode progress in legacy fields.
