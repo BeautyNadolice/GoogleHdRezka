@@ -472,3 +472,15 @@ The helper returns a copied entries array, per-patch match outcomes, changed/omi
 The current feature-branch `Code.gs` compiled successfully in an isolated V8 harness. Eleven behavior groups executed against the exact fetched source and passed: stable-ID match, canonical-URL fallback, no append, preservation of personal status/progress/selected dubbing/notes/ratings/favorites, preservation of unknown fields and identity, exclusion of manual records from URL fallback, ambiguous ID and URL handling, no URL fallback after a supplied ID misses, empty-value non-deletion, duplicate patch-target rejection, and rejection of unsafe URL forms.
 
 The committed `tests/metadata-enrichment.test.js` file is present but has **not** yet been run through the Node CLI. Existing merge/UI test files have also not been rerun. No Apps Script runtime test or live Drive write has occurred.
+
+
+## 2026-12-12 parser implementation update — franchise and translation metadata
+
+The feature branch parser now has an implementation draft for these source-confirmed selectors:
+
+- Available translations: #translators-list, items .b-translator__item; stable identity from data-translator_id; active state from the item's active class; Premium only from explicit .b-prem_translator; language only from an explicit image title or alt.
+- Translation popularity: span.b-rgstats__help[title]; parse tooltip rows .b-rgstats__list_item, name .title, percentage .count. Store percentages and source order only; do not call them counts or quality scores.
+- Franchise: explicit a.b-post__franchise_link_title and .b-post__partcontent_item; capture title, year, source order, current flag and approved HDRezka part URL when present.
+- The franchise .td.rating field is intentionally never read because the inspected fixture identifies it as Kinopoisk. IMDb remains the only rating provider.
+
+The parser draft uses balanced same-tag extraction helpers and includes synthetic contract coverage for these structures. This is not yet a claim of full template coverage: actual saved franchise/tooltip markup still needs a sanitized fixture-level regression test, and series/cartoon templates remain unverified. Missing or partial blocks must not be interpreted as empty/deleted lists by the metadata merge path.
