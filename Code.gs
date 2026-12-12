@@ -379,12 +379,24 @@ function scanHtmlTagTokens_(html) {
       // Script/style bodies are raw text in HTML. Ignore tag-like strings
       // inside them so they cannot terminate an enclosing fragment.
       if (!closing && !selfClosing && (tagName === "script" || tagName === "style")) {
-        const closeRe = new RegExp("</\\\\s*" + tagName + "\\\\s*>", "ig");
-        closeRe.lastIndex = end + 1;
-        const closeMatch = closeRe.exec(html);
-        if (!closeMatch) {
+        const lowerHtml = html.toLowerCase();
+        const closeStart = lowerHtml.indexOf("</" + tagName, end + 1);
+        const closeEnd = closeStart < 0 ? -1 : html.indexOf(">", closeStart);
+        if (closeStart < 0 || closeEnd < 0) {
           cursor = html.length;
           continue;
+        }
+        const closeRaw = html.slice(closeStart, closeEnd + 1);
+        tokens.push({
+          start: closeStart,
+          end: closeEnd + 1,
+          raw: closeRaw,
+          closing: true,
+          tagName: tagName,
+          selfClosing: false
+        });
+        cursor = closeEnd + 1;
+        continue;
         }
         tokens.push({
           start: closeMatch.index,
