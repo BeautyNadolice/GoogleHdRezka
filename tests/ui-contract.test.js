@@ -86,7 +86,8 @@ assert.ok(openDetailsStart >= 0 && openDetailsEnd > openDetailsStart, "Details h
 const openDetailsSource = script.slice(openDetailsStart, openDetailsEnd).trim();
 const renderDetails = new Function("entries", "$", "esc", "kindLabel", "safeWebUrl", "return (" + openDetailsSource + ");");
 
-let lastRenderedDetailsTitle = "";\nlet lastRenderedFranchisePreview = "";
+let lastRenderedDetailsTitle = "";
+let lastRenderedFranchisePreview = "";
 function renderRecord(record, libraryEntries, clickFranchiseIndex) {
   const nodes = {
     "details-title": { textContent: "" },
@@ -162,8 +163,13 @@ assert.match(richDetails, /8\.4/);
 assert.match(richDetails, /72%/);
 assert.match(richDetails, /PREMIUM/);
 assert.match(richDetails, /franchise-current/);
-assert.match(richDetails, /Переглянути частину/);\nassert.match(richDetails, /Вже є у бібліотеці/);\nassert.match(lastRenderedFranchisePreview, /Попередній перегляд частини/);\nassert.match(lastRenderedFranchisePreview, /Ця частина вже є у бібліотеці/);\nassert.match(lastRenderedFranchisePreview, /без запису/);
-assert.doesNotMatch(richDetails, /Kinopoisk|Кинопоиск/);\nassert.doesNotMatch(lastRenderedFranchisePreview, /saveEntries|commitHtmlImport/);
+assert.match(richDetails, /Переглянути частину/);
+assert.match(richDetails, /Вже є у бібліотеці/);
+assert.match(lastRenderedFranchisePreview, /Попередній перегляд частини/);
+assert.match(lastRenderedFranchisePreview, /Ця частина вже є у бібліотеці/);
+assert.match(lastRenderedFranchisePreview, /без запису/);
+assert.doesNotMatch(richDetails, /Kinopoisk|Кинопоиск/);
+assert.doesNotMatch(lastRenderedFranchisePreview, /saveEntries|commitHtmlImport/);
 
 const hostileDetails = renderRecord({
   id: "hostile", title: '<img src=x onerror="alert(1)">',
