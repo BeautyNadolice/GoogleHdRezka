@@ -365,19 +365,44 @@ function scanHtmlTagTokens_(html) {
     const raw = html.slice(open, end + 1);
     const match = raw.match(/^<\s*(\/)?\s*([a-z][a-z0-9]*)\b/i);
     if (match) {
+      const tagName = match[2].toLowerCase();
+      const closing = !!match[1];
+      const selfClosing = !closing && /\/\s*>$/.test(raw);
       tokens.push({
         start: open,
         end: end + 1,
         raw: raw,
-        closing: !!match[1],
-        tagName: match[2].toLowerCase(),
-        selfClosing: !match[1] && /\/\s*>$/.test(raw)
+        closing: closing,
+        tagName: tagName,
+        selfClosing: selfClosing
       });
+      // Script/style bodies are raw text in HTML. Ignore tag-like strings
+      // inside them so they cannot terminate an enclosing fragment.
+      if (!closing && !selfClosing && (tagName === "script" || tagName === "style")) {
+        const closeRe = new RegExp("</\\\\s*" + tagName + "\\\\s*>", "ig");
+        closeRe.lastIndex = end + 1;
+        const closeMatch = closeRe.exec(html);
+        if (!closeMatch) {
+          cursor = html.length;
+          continue;
+        }
+        tokens.push({
+          start: closeMatch.index,
+          end: closeRe.lastIndex,
+          raw: closeMatch[0],
+          closing: true,
+          tagName: tagName,
+          selfClosing: false
+        });
+        cursor = closeRe.lastIndex;
+        continue;
+      }
     }
     cursor = end + 1;
   }
   return tokens;
 }
+
 function extractFirstHtmlBlockByAttribute_(html, attributeName, attributeValue) {
   const tokens = scanHtmlTagTokens_(html);
   for (let i = 0; i < tokens.length; i++) {
