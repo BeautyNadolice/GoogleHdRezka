@@ -306,6 +306,21 @@ editorSave(editorGet, [legacyEditorRecord], "legacy-edit", saveEditor, () => { e
   assert.strictEqual(editorClosed, true);
 }).catch(error => { throw error; });
 
+let addedProgressEntries = null;
+editorSave(editorGet, [], null, async next => { addedProgressEntries = next; return { ok: true }; }, () => {}, e => { throw e; })().then(() => {
+  assert.strictEqual(addedProgressEntries.length, 1);
+  assert.strictEqual(addedProgressEntries[0].source, "Вручну");
+  assert.deepStrictEqual({ season: addedProgressEntries[0].userProgress.season, episode: addedProgressEntries[0].userProgress.episode }, { season: 3, episode: 7 }, "A new manual entry must retain the explicitly entered personal progress");
+}).catch(error => { throw error; });
+
+let clearedProgressEntries = null;
+const clearedProgressValues = Object.assign({}, editorValues, {
+  "f-user-season": { value: "" }, "f-user-episode": { value: "" }
+});
+editorSave(id => clearedProgressValues[id], [legacyEditorRecord], "legacy-edit", async next => { clearedProgressEntries = next; return { ok: true }; }, () => {}, e => { throw e; })().then(() => {
+  assert.strictEqual(Object.prototype.hasOwnProperty.call(clearedProgressEntries[0], "userProgress"), false, "Clearing both progress inputs must clear personal progress explicitly");
+}).catch(error => { throw error; });
+
 let partialProgressSaved = false, partialProgressAlert = "";
 const partialProgressValues = Object.assign({}, editorValues, {
   "f-user-season": { value: "3" }, "f-user-episode": { value: "" }
