@@ -409,3 +409,44 @@ Relevant commits in this continuation:
 - `tests/TEST_PLAN.md` blob: `fa8da59e43a6a627bc94d5280cfc9161e3e0e60e`.
 - Backend/frontend JavaScript and both updated test files passed syntax compilation in the final read-back check. Targeted in-memory merge assertions also passed.
 - A final docs-only clarification records that `totalEpisodes` is in the legacy source merge allowlist but its semantic origin remains unverified; do not use it as a remaining-episode count without further evidence.
+
+## Continuation update — personal progress editor implemented
+
+### User-facing behavior
+- The edit/add modal now has a separate `Мій прогрес` pair: numeric season and watched episode.
+- The old top-level season/episode/total fields are labelled as source/catalogue data, not personal watch progress.
+- Both personal values must be entered together and must be positive integers. A partial pair is rejected without saving.
+- Clearing both inputs explicitly removes `userProgress`.
+- Saving writes `{ season, episode, updatedAt }`; `updatedAt` is an ISO timestamp.
+- Cards prefer explicit personal progress when present. Without it, HDRezka records show the source list position with an `HDRezka:` prefix.
+- New manual records can be created with personal progress; editing existing records can update or clear it.
+- Removed `sourceSite` control is no longer accessed by the modal open handler or save handler; legacy `sourceSite` values and unknown fields remain preserved.
+
+### Backend safeguards
+- `USER_FIELDS` contains `userProgress`; `SOURCE_FIELDS` and `METADATA_ENRICHMENT_FIELDS` do not.
+- `validateEntries_()` rejects malformed userProgress shapes, non-positive/non-integer season or episode, and missing/unparseable timestamps.
+- Source merge may refresh the catalogue position but preserves the user's `userProgress`, personal status and notes.
+- No auto-progress from selected HDRezka episode, title-level watched flag, source list position or release schedule.
+
+### Latest CI
+- CI #153, #154, #155 and #156: SUCCESS.
+- CI #157: intermediate test-label assertion failed (`Вручну` vs actual `Вручную`); corrected in the test.
+- CI #159: SUCCESS after correction; all four steps passed (fixture safety, metadata parser/merge contracts, merge contract, UI contract).
+- Latest verified workflow: https://github.com/BeautyNadolice/GoogleHdRezka/actions/runs/49031301044
+
+### Current source blob SHAs
+- `Code.gs`: `9bc27653f8302814e0498e5bc07e4426e8d41cc4`.
+- `Index.html`: `9de6134666986a27cd1358b05925a69c6f138d45`.
+- `tests/merge-contract.test.js`: `616f22f388f622a03b4943f1f01741ebe9385b70`.
+- `tests/ui-contract.test.js`: `be92efe7852e423eacac49bd4dfc799103122efe`.
+- `RICH_METADATA_DATA_CONTRACT.md`: `e9ad041acb415589ba668c4b658f7009beecfd65`.
+- `RICH_METADATA_IMPLEMENTATION_PLAN.md`: `4a1a80bc39f204e44bf507bf9c3d2c3cf9c949be`.
+- `tests/TEST_PLAN.md`: updated after CI #159; latest commit before this handoff append is `2a53f762345318e191e8498e3da8a68725b2205a`.
+
+### Still not implemented
+- Source adapter that reliably determines the latest available episode per season.
+- Verified meaning of `totalEpisodes` and safe remaining-episode calculation.
+- Progress-observation health, consecutive failure threshold and uncertainty warning.
+- Any automatic progress advancement. `userProgress` remains explicit user input only.
+
+Production boundaries unchanged: no Drive/library.json write, import/restore, Apps Script deployment, setupGoogleEdition(), or Vercel modification.
