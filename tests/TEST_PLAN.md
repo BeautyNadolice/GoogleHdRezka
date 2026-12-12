@@ -134,7 +134,7 @@ Fixture files are minimized selector-preserving extracts, not full raw captures.
 - [x] Add merge regression coverage: source episode advances while existing personal progress, status and note remain unchanged.
 - [x] Separate Details display labels: HDRezka list position is not labelled as personal progress; explicit `userProgress` has its own section.
 - [x] CI run #144 passed all four checks on the UI contract commit before the final suffix-formatting correction.
-- [ ] Confirm CI run #145 for the final source-position formatting change and its regression test.
+- [x] CI runs #145 and #146 passed; #146 includes the final UI source-position formatting regression test and all four workflow steps.
 - [ ] Add editor controls and validation for explicit `userProgress`; do not infer it from HDRezka's selected episode or list position.
 - [ ] Verify the source's latest available episode/count semantics before deriving remaining episodes.
 - [ ] Keep `totalEpisodes` unchanged until its meaning and origin are verified.
