@@ -297,3 +297,52 @@ Use a responsive modal/detail panel with a clear close/back action and this orde
 - Remove the visible Source/site editor input as previously agreed, while preserving legacy stored `sourceSite` values.
 - Keep poster URL as an internal technical field if needed; do not make the user manage it in the main detail view.
 - Do not add a trailer-play control to the detail card.
+
+
+## 14. Translator snapshot history and acknowledgement (2026-12-12)
+
+### Translator identity and snapshot completeness
+
+- Treat a translator option as an identity, not as a row position or currently selected option.
+- Identity priority: stable HDRezka `data-translator_id` first. If absent, use a conservative normalized composite of visible translator name plus explicitly verified language and any explicit age label (for example, 18+). Do not merge two options merely because their names look similar when their language/age differs or is unknown.
+- A translator snapshot records the complete observed option set and, per option, its stable ID when present, visible name, verified language, explicit Premium marker, explicit active marker, and any explicit age label. Record capture time and source page URL at snapshot level.
+- Active/selected is volatile presentation state. A change of active translator is not a newly added translation and must not trigger the waiting-for-voice-over system status.
+- Translator ordering, popularity percentage/rank changes, and display-name-only cosmetic changes are not new-option events. Popularity remains viewer preference, not quality.
+- Compare snapshots only when the translator list was parsed successfully and completely. Missing container, truncated/partial capture, parser error, or ambiguous duplicate identities is an unknown observation: preserve the last good snapshot and do not add/remove options or create events.
+
+### What qualifies as a new available voice-over
+
+- A first successful capture establishes the baseline and never generates a “new translation” event.
+- After baseline, a genuinely new translator identity qualifies for review only when its current Premium state is explicitly false.
+- An existing Premium option that is explicitly changed to non-Premium may qualify as a newly available ordinary option. An ordinary option changing to Premium does not qualify and must not be treated as acceptable.
+- A new Premium option alone never qualifies. Unknown/missing Premium state is not equivalent to non-Premium and must not trigger the event.
+- A renamed option with the same stable translator ID is the same option, not a new one. If there is no stable ID and identity cannot be resolved safely, mark the comparison ambiguous and require review rather than raising a confident event.
+- Do not infer language from a name, flag, or branding unless the source fixture provides an explicit, deterministic mapping. Preserve unknown language as absent.
+
+### User acknowledgement and event lifecycle
+
+- Run the new ordinary-translation check only while the personal status is «Ожидается хорошая озвучка» and the title is already released.
+- When the user manually confirms/re-applies «Ожидается хорошая озвучка» after inspecting the available options, store the latest complete successful translator snapshot as the reviewed baseline. This prevents the same already-seen option from triggering again on the next sync.
+- If the user changes to another personal status, pause this check. Do not clear the snapshot history; if the user later reselects the waiting status, take a fresh reviewed baseline at that confirmation point.
+- A detected new ordinary option creates one review event tied to its translator identity and first-seen snapshot. Repeated syncs with the same unchanged option must not recreate or re-show the same event.
+- The event is acknowledged when the user opens/reviews the translation options or explicitly confirms the waiting status again. Keep event acknowledgement separate from personal status and from the active translator selection.
+- Tracker never chooses a translator, changes the selected `dubbing` value automatically, grades quality, or changes the user's personal status.
+
+### Required isolated tests
+
+1. First snapshot with several ordinary and Premium options creates no event.
+2. A new explicitly non-Premium stable ID creates one event while waiting status is active.
+3. Repeated identical snapshot does not repeat the event.
+4. Active translator switch alone creates no event.
+5. Reordering or popularity percentage changes alone create no event.
+6. New Premium-only option creates no event.
+7. Premium-to-ordinary transition creates one review event; ordinary-to-Premium does not.
+8. Unknown Premium flag creates no event.
+9. Same stable ID with renamed label is not a new option.
+10. Missing/partial translator list preserves last complete snapshot and creates no event.
+11. No-ID fallback identity handles explicit language/age distinctions conservatively; ambiguous identity is flagged for review.
+12. Re-applying the waiting status records a new reviewed baseline; options already present at that point do not re-trigger.
+13. Changing away from waiting status pauses detection; reselecting it takes a fresh baseline.
+14. Translator checks never mutate personal status, selected dubbing, watch progress, or unknown record fields.
+
+No parser, UI, Drive data or deployment changes are included in this design update.
