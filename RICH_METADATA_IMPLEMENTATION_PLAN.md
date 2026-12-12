@@ -751,3 +751,14 @@ Behavioral tests cover stable-ID precedence, no ID-to-URL fallback, URL-only mat
 Verification: CI run #126, run ID `49010891838`, completed SUCCESS. All four checks passed: fixture safety, metadata parser/merge contracts, merge contract and UI contract.
 
 The failed intermediate runs #121–#125 exposed test harness/escaping issues while implementing this guard. They were corrected; the final tested code is commit `f5444cd0527be87a781014f7301bcc561c948897` with test harness commit `45291b7b3796df5f6b88574b186b89fa2c28b3fe`. No Apps Script deployment or live library write was performed.
+
+## 25. Editor source-field removal and preservation
+
+- The visible `sourceSite` input is removed from the add/edit dialog.
+- The editor save payload no longer reads or overwrites `sourceSite`.
+- Existing records retain any legacy `sourceSite` value because edit continues to merge only explicitly editable fields into the original record.
+- Unknown fields and rich source metadata remain preserved by the same object-merge behavior.
+- New manually created records no longer get a `sourceSite` value from this dialog.
+- UI contract regression checks the removed control and exercises the actual `saveEntry` handler against a legacy record, asserting preservation of `sourceSite`, unknown fields, and source metadata.
+- This is a branch-only UI change. It does not update the live Apps Script project or Google Drive library.
+
