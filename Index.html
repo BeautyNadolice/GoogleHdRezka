@@ -407,7 +407,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
           const part=franchiseParts[index];
           if(!part)return;
           const partUrl=safeWebUrl(part.url);
-          const idMatch=partUrl?new URL(partUrl).pathname.match(/\\/(\\d+)-[^/]+\\.html$/i):null;
+          const idMatch=partUrl?new URL(partUrl).pathname.match(/\/(\d+)-[^/]+\.html$/i):null;
           const candidateRezkaId=idMatch?idMatch[1]:"";
           const byId=candidateRezkaId?entries.find(entry=>entry.id!==x.id&&String(entry.rezkaId||"")===candidateRezkaId):null;
           const byUrl=partUrl?entries.find(entry=>entry.id!==x.id&&safeWebUrl(entry.url)===partUrl):null;
