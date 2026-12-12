@@ -188,3 +188,33 @@ Current validated fixture families: Doctor Stone TV4 (anime relations), Amzia Ki
 Rechecked the currently attached conversation archives. The main HTML archive is the By the Grace of the Gods TV1 page; the companion `_files.zip` contains downloaded page resources and an embedded `saved_resource.html`, plus resources for the Wistoria page, but it does not contain a standalone cartoon title-page HTML. No cartoon title-page fixture can be responsibly reconstructed from library export records or resource files alone.
 
 The personal library export contains suitable candidate cartoon titles/URLs, including «Кис Мяу» (`https://hdrezka-home.tv/cartoons/comedy/82111-kis-myau-2024.html`) and «Хортон» (`https://hdrezka-home.tv/cartoons/adventures/82657-horton-2025.html`). These URLs identify candidates only; they are not saved-page evidence. To proceed, obtain a normal browser-saved full HTML page for one cartoon title and its companion `_files` directory/ZIP if available. Do not fetch it by bypassing Anubis/CAPTCHA, and do not infer selectors from the library export.
+
+
+## Latest continuation — Horton cartoon fixture (2026-12-12)
+
+The user uploaded a ZIP containing a browser-saved «Хортон» cartoon page and a second «Кис-Мяу» page. The archive was inspected locally; no raw saved HTML or unrelated extension files were committed.
+
+Added on `feature/rich-hdrezka-metadata-draft`:
+- `tests/fixtures/horton-cartoon.html` — sanitized/minimized reconstructed fragment from the Horton page; no session/account fields, scripts, player payloads or unrelated page resources.
+- `tests/metadata-enrichment.test.js` — assertions for title, original title, IMDb score, release year, country, genres, quality, age label, duration and franchise URL; confirms translator/popularity/franchise-parts/season/episode/totalEpisodes/Kinopoisk fields are not emitted.
+- Commits:
+  - `bf79266e042ab41d036696ae8f5cde7583e22125` — add sanitized Horton cartoon fixture.
+  - `dcf9b68ad6ab14839e399369584d7c7e7f1b5e79` — add Horton parser assertions.
+
+Verified Horton source facts:
+- Title «Хортон», original title `Dr. Seuss's Horton!`, IMDb 6.6, release year 2025, country США/Ирландия, 8 genres, 720p, age label `0+` with family-viewing text, duration 21 мин.
+- Explicit franchise URL: `https://hdrezka-home.tv/franchises/4249-vse-chasti-multfilma-horton/`.
+- No translator list or popularity payload; these remain omitted.
+- Two seasons and selected-season episode controls are visible in source HTML, but current parser does not extract season/episode navigation or watch progress.
+- No franchise-parts table is present; `franchiseParts` remains omitted.
+- «Кис-Мяу» page is also in the ZIP and was inspected at high level, but not yet made into a fixture.
+
+CI status for commit `dcf9b68ad6ab14839e399369584d7c7e7f1b5e79`: no workflow run was returned by the GitHub workflow-run lookup at the time of this handoff. Do not claim this new fixture/test commit passed CI until a run for this commit or a later code/test commit is observed. Workflow path filters include `tests/**`, and the branch workflow listens for pushes to `feature/rich-hdrezka-metadata-draft`.
+
+Branch isolation check after the two fixture/test commits: compare against `main` reports diverged, 128 commits ahead and 1 behind. Do not merge/rebase/cherry-pick. No Drive/library.json, Apps Script deployment/Script Properties or Vercel Production operation was performed.
+
+Next:
+1. Check for the GitHub Actions run on `dcf9b68...`; inspect all four checks and fix any test failure.
+2. If green, update this handoff with the run ID and current branch head.
+3. Decide whether to add the second cartoon («Кис-Мяу») as another sanitized fixture; do not broaden template claims based on one page.
+4. Keep season/episode progress parsing separate and unimplemented until a dedicated source/contract review is approved.
