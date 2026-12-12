@@ -291,3 +291,24 @@ Commits:
 - `468e5772c167be07ccd2eaa33d8c210c7e479d6a` — assert the omission contract.
 
 The latest UI files were re-read from the feature branch after these commits. No workflow run was returned for the latest test commit at handoff update time, so CI must be checked before declaring this follow-up verified. No production/Drive/Apps Script/Vercel operations were performed.
+
+
+## Architecture decision and audit continuation — 2026-12-12
+
+The user explicitly confirmed: **Google Edition is the primary/canonical site; Vercel is a read-only reference version.** All feature implementation targets Google Edition `Index.html` and `Code.gs`, backed by the existing Google Drive `library.json`. Do not modify Vercel source, data or Production deployment.
+
+Active boundaries remain strict:
+- Work only on `feature/rich-hdrezka-metadata-draft`; do not merge/rebase/cherry-pick into `main` without approval.
+- Do not update the live Apps Script deployment, write to Drive, import/restore the library, or run `setupGoogleEdition()`.
+- Preserve the existing 425 records and every user-owned/unknown field.
+
+Audit reconciliation from current source:
+- A read-only Details modal and fixture-backed tests already exist; earlier handoff wording saying Details was absent is superseded.
+- Library output is still a single table, not the approved two-column desktop / one-column mobile card grid.
+- The editor still displays the Source/site field; hide it from the UI but preserve legacy `sourceSite` values.
+- The two distinct personal statuses `Не вышел` and `Ожидается хорошая озвучка` are not yet implemented in the editor/status model.
+- Details is partial relative to the approved layout and interactions.
+- System events/snapshots/acknowledgement remain design contracts, not completed runtime behavior.
+- Metadata-only enrichment preview is in-memory; no dedicated Drive commit operation exists. Do not reuse `commitHtmlImport` for it.
+
+Next step: complete exact field/editor/rendering contract audit, then implement the responsive card UI on the feature branch with updated tests. Keep all work small and testable; no production action.
