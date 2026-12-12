@@ -21,6 +21,8 @@ assert.match(html, /seasonNavigation/, "Details view must render season navigati
 assert.match(html, /episodeSchedule/, "Details view must render episode schedule metadata");
 assert.match(html, /selectedEpisode/, "Details view must render selected episode metadata");
 assert.match(html, /Доступність у каталозі/, "Details view must distinguish catalogue availability from personal watch state");
+assert.match(html, /typeof ep\.available==="boolean"\?/, "Episode schedule must omit availability when the source did not expose a boolean value");
+assert.doesNotMatch(html, /Доступність: .*ep\.available\?"Є":"Не позначено"/, "Missing episode availability must not be rendered as unavailable");
 
 assert.match(html, /if\(Array\.isArray\(x\.seasonNavigation\)&&x\.seasonNavigation\.length\)/, "Missing season navigation must be safely omitted");
 assert.match(html, /if\(Array\.isArray\(x\.episodeSchedule\)&&x\.episodeSchedule\.length\)/, "Missing episode schedule must be safely omitted");
