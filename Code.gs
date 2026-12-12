@@ -120,8 +120,9 @@ function parseHdrezkaMetadataHtml_(html, options) {
   const post = extractFirstHtmlBlock_(html, "main", "b-post") ||
     extractFirstHtmlBlock_(html, "div", "b-post") || html;
   const result = {};
-  const canonical = extractMetaContent_(post, "itemprop", "url") ||
-    extractMetaContent_(post, "property", "og:url");
+  // Canonical URL lives in the document head, outside the b-post content block.
+  const canonical = extractMetaContent_(html, "itemprop", "url") ||
+    extractMetaContent_(html, "property", "og:url");
   if (canonical && isApprovedHdrezkaPageUrl_(canonical)) result.url = canonical;
 
   // Prefer the visible full synopsis. Schema/Open Graph copies may be truncated.
