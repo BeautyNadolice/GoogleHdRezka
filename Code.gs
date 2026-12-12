@@ -210,9 +210,9 @@ function parseHdrezkaMetadataHtml_(html, options) {
     let items = extractHtmlBlocksByClass_(translatorsBlock, "b-translator__item");
     // HDRezka's UL template uses sibling LI controls. Keep every item even
     // when a malformed or partial fragment confuses balanced-block extraction.
-    const listItems = translatorsBlock.match(/<li\\b[^>]*>[\\s\\S]*?<\\/li>/gi) || [];
+    const listItems = translatorsBlock.match(/<li\b[^>]*>[\s\S]*?<\/li>/gi) || [];
     const filteredListItems = listItems.filter(function (item) {
-      const opening = item.match(/^<li\\b[^>]*>/i);
+      const opening = item.match(/^<li\b[^>]*>/i);
       return opening && hasHtmlClass_(opening[0], "b-translator__item");
     });
     if (filteredListItems.length > items.length) items = filteredListItems;
