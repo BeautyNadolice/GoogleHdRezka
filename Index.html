@@ -98,6 +98,9 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
 .franchise-preview-head span{font-size:10px;color:#c5b1e5}
 .preview-new-mark{display:inline-block;margin:7px 0;color:#ffd98a}
 .franchise-preview p{margin:8px 0 0;font-size:10px;line-height:1.5}
+
+.franchise-preview .metadata-row small{display:block;overflow-wrap:anywhere;margin-top:4px}
+.franchise-preview .preview-new-mark{line-height:1.45}
 </style>
 </head>
 <body>
@@ -404,15 +407,23 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
           const part=franchiseParts[index];
           if(!part)return;
           const partUrl=safeWebUrl(part.url);
-          const alreadyInLibrary=partUrl?entries.some(entry=>entry.id!==x.id&&safeWebUrl(entry.url)===partUrl):false;
-          const presence=alreadyInLibrary
-            ?'<strong class="local-part-mark">Ця частина вже є у бібліотеці.</strong>'
-            :partUrl?'<strong class="preview-new-mark">У бібліотеці не знайдена.</strong>':'<strong class="metadata-muted">Наявність неможливо перевірити: джерело не надало посилання.</strong>';
-          previewHost.innerHTML='<div class="franchise-preview-head"><strong>Попередній перегляд частини</strong><span>Лише перегляд · без запису</span></div>'+
-            '<div class="metadata-row"><strong>'+esc(part.title||"Частина без назви")+'</strong>'+(part.year?'<small>'+esc(part.year)+'</small>':"")+
-            (part.current?'<small>Поточна частина відкритого тайтлу</small>':"")+'</div>'+presence+
+          const idMatch=partUrl?new URL(partUrl).pathname.match(/\\/(\\d+)-[^/]+\\.html$/i):null;
+          const candidateRezkaId=idMatch?idMatch[1]:"";
+          const byId=candidateRezkaId?entries.find(entry=>entry.id!==x.id&&String(entry.rezkaId||"")===candidateRezkaId):null;
+          const byUrl=partUrl?entries.find(entry=>entry.id!==x.id&&safeWebUrl(entry.url)===partUrl):null;
+          const existing=byId||byUrl;
+          const presence=existing
+            ?'<strong class="local-part-mark">Ця частина вже є у бібліотеці'+(byId?' (збіг за HDRezka ID).':' (збіг за URL).')+'</strong>'
+            :partUrl?'<strong class="preview-new-mark">У бібліотеці не знайдена за HDRezka ID та точним URL.</strong>':'<strong class="metadata-muted">Наявність неможливо перевірити: джерело не надало посилання.</strong>';
+          previewHost.innerHTML='<div class="franchise-preview-head"><strong>Попередній перегляд частини</strong><span>Кандидат · без запису</span></div>'+
+            '<div class="metadata-row"><strong>'+esc(part.title||"Частина без назви")+'</strong>'+(part.year?'<small>Рік: '+esc(part.year)+'</small>':"")+
+            '<small>Тип: не надано у списку франшизи</small>'+
+            (candidateRezkaId?'<small>HDRezka ID: '+esc(candidateRezkaId)+'</small>':'<small>HDRezka ID: не визначено</small>')+
+            (part.current?'<small>Поточна частина відкритого тайтлу</small>':"")+
+            (partUrl?'<small>URL: '+esc(partUrl)+'</small>':'<small>URL: відсутній</small>')+'</div>'+presence+
             (partUrl?'<div><a class="detail-link" target="_blank" rel="noopener" href="'+esc(partUrl)+'">Відкрити сторінку джерела ↗</a></div>':"")+
-            '<p class="metadata-muted">Додавання до бібліотеки на цьому етапі вимкнене. Особистий статус і записи Google Drive не змінюються.</p>';
+            '<p class="metadata-muted">Повні метадані (тип, постер, опис та інші поля) ще не отримані. Їх потрібно отримати через звичайний процес збереження HTML-сторінки та перевірки імпорту. Автоматичного додавання немає; особистий статус і Google Drive не змінюються.</p>'+
+            (existing?'<p class="metadata-muted">Для наявного запису можна буде використати зв’язок із франшизою без створення дубліката.</p>':'<p class="preview-new-mark">Наступний крок — завантажити HTML сторінки та сформувати повний preview без запису.</p>');
           previewHost.classList.remove("hidden");
           $("details-content").querySelectorAll("[data-franchise-select]").forEach(item=>item.classList.toggle("selected",item===button));
         });
