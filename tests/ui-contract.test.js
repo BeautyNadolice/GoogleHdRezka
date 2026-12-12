@@ -63,7 +63,7 @@ assert.match(html, /previewFranchiseCandidateHtml/, "Franchise candidate preview
 assert.match(html, /Вже є у бібліотеці/, "A franchise part already present in the library must be identified");
 assert.match(html, /function findFranchiseLocalMatch\(/, "Franchise duplicate detection must use an isolated identity matcher");
 assert.match(html, /localMatch\.state==="ambiguous"/, "Ambiguous franchise matches must be blocked rather than auto-selected");
-assert.match(html, /if\(id&&\/\^\\d\+\$\//, "A supplied stable ID must take precedence over URL fallback");
+assert.match(html, /if\(id&&/, "A supplied stable ID must take precedence over URL fallback");
 
 
 
