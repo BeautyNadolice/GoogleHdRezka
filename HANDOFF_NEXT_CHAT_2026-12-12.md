@@ -450,3 +450,24 @@ Relevant commits in this continuation:
 - Any automatic progress advancement. `userProgress` remains explicit user input only.
 
 Production boundaries unchanged: no Drive/library.json write, import/restore, Apps Script deployment, setupGoogleEdition(), or Vercel modification.
+
+## Continuation update — same-season selector count and tri-state availability
+
+### Findings and implementation
+- Current branch HEAD before this update was `2df13340ca6e90c543d32299b46cb1bfe192cae9` (confirmed identical to `feature/rich-hdrezka-metadata-draft`).
+- `seasonNavigation` exposes episode selector entries. Fixture parser output: Horton S1 1–7 and S2 1–6; Kis-Meow S1 1–31; Returner's Magic S2 1–10.
+- Returner's Magic schedule lists S2E11 and S2E12 with future release dates and no `.exists-episode`, while S2E10 is explicitly marked. This is why a missing marker must not be converted into `available:false`.
+- `Code.gs`: selected/schedule availability now emits only `available:true` for explicit `.exists-episode`; absent markers remain unknown.
+- `Index.html`: cards can show `У списку HDRezka ще N серій` only for explicit personal progress and a complete contiguous episode selector in the same season. No use of `totalEpisodes`, selected player episode or future schedule rows. This is a selector count, not watch state or a status badge.
+- The helper suppresses output for invalid/gapped/duplicate sequences, season mismatch, and a schedule-confirmed available episode beyond the selector maximum.
+
+### CI
+- CI #162: SUCCESS for parser tri-state tests.
+- CI #163: SUCCESS for parser, merge and UI contracts on the card implementation commit.
+- CI #164 is the follow-up run for the newly added UI helper behavior; check its final conclusion before declaring the latest UI test commit verified.
+
+### Still open
+- Confirm whether the episode selector has identical semantics across all HDRezka templates and mirrors; current evidence covers series/anime and cartoons in sanitized page-derived fixtures.
+- Confirm an explicit negative availability marker if the source has one; none is currently evidenced.
+- Do not auto-advance userProgress, infer watched state from the selected episode, or use legacy `totalEpisodes`.
+- No Drive writes, library migration, Apps Script deployment, setupGoogleEdition(), or Vercel modifications.
