@@ -199,7 +199,8 @@ function parseHdrezkaMetadataHtml_(html, options) {
     });
   }
 
-  const durationBlock = extractFirstHtmlBlock_(post, "time", null, "itemprop", "duration");
+  const durationBlock = extractFirstHtmlBlock_(post, "time", null, "itemprop", "duration") ||
+    extractFirstHtmlBlock_(post, "td", null, "itemprop", "duration");
   const duration = durationBlock ? htmlText_(durationBlock) : "";
   if (duration) result.duration = duration;
 
