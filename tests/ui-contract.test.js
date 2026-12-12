@@ -309,7 +309,7 @@ editorSave(editorGet, [legacyEditorRecord], "legacy-edit", saveEditor, () => { e
 let addedProgressEntries = null;
 editorSave(editorGet, [], null, async next => { addedProgressEntries = next; return { ok: true }; }, () => {}, e => { throw e; })().then(() => {
   assert.strictEqual(addedProgressEntries.length, 1);
-  assert.strictEqual(addedProgressEntries[0].source, "Вручну");
+  assert.strictEqual(addedProgressEntries[0].source, "Вручную");
   assert.deepStrictEqual({ season: addedProgressEntries[0].userProgress.season, episode: addedProgressEntries[0].userProgress.episode }, { season: 3, episode: 7 }, "A new manual entry must retain the explicitly entered personal progress");
 }).catch(error => { throw error; });
 
