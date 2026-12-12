@@ -355,7 +355,7 @@ function scanHtmlTagTokens_(html) {
     }
     if (end >= html.length) break;
     const raw = html.slice(open, end + 1);
-    const match = raw.match(/^<\\s*(\\/)?\\s*([a-z][a-z0-9]*)\\b/i);
+    const match = raw.match(/^<\s*(\/)?\s*([a-z][a-z0-9]*)\b/i);
     if (match) {
       tokens.push({
         start: open,
@@ -363,7 +363,7 @@ function scanHtmlTagTokens_(html) {
         raw: raw,
         closing: !!match[1],
         tagName: match[2].toLowerCase(),
-        selfClosing: !match[1] && /\\/\\s*>$/.test(raw)
+        selfClosing: !match[1] && /\/\s*>$/.test(raw)
       });
     }
     cursor = end + 1;
