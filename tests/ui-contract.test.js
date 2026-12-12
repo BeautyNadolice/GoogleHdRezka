@@ -109,7 +109,7 @@ function renderRecord(record, libraryEntries, clickFranchiseIndex) {
         return this.buttons;
       }
     },
-    "franchise-preview": { innerHTML: "", classList: { hidden: true, remove() { this.hidden = false; } } },
+    "franchise-preview": { innerHTML: "", querySelector() { return null; }, classList: { hidden: true, remove() { this.hidden = false; } } },
     "details-modal": { classList: { removed: false, remove() { this.removed = true; } } }
   };
   const before = JSON.stringify(record);
