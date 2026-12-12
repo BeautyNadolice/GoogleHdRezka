@@ -615,3 +615,15 @@ Remaining next steps:
 3. Run and inspect the complete GitHub Actions workflow for the latest branch commit.
 4. Review the parser against additional representative series/cartoon pages before expanding template claims.
 5. Keep the parser isolated; no Drive writes, deployment, import or Vercel Production changes.
+
+
+## 16. Corrected saved-capture findings (2026-12-12)
+
+A reinspection of the actual saved Project HTML files corrected earlier inventory assumptions:
+- Amzia King has seven translator controls, including `Оригинал (+субтитры)` ID `238`; the sanitized fixture now matches the title-attribute-based source markup.
+- Doctor Stone TV4 has six translator controls and five franchise parts. The current franchise row is unlinked; prior rows have source URLs. Displayed franchise year strings include `год`; the parser now extracts the numeric year token.
+- The Doctor Stone popularity element is only a tooltip trigger/configuration (`data-attrs`). The saved HTML has no tooltip title, no `.b-rgstats__list_item` rows and no percentages. The earlier percentage observations are not verified by the currently available saved files. Popularity extraction remains synthetic-only and must be omitted in real metadata until an actual tooltip payload is captured.
+
+A new minimized/reconstructed sanitized relations fixture is at `tests/fixtures/doctor-stone-relations.html`. It preserves only observed translator/franchise values and selector structure; it is not a byte-for-byte raw capture. No account/session values, scripts, comments, player payloads or Kinopoisk rating cells are retained.
+
+CI run `48926832497` for commit `e79ccb2` passed all four checks. The parser remains isolated from Drive writes and deployment.
