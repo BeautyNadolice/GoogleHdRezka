@@ -143,3 +143,8 @@ CI run `48926832497` for commit `e79ccb2` — SUCCESS; all four steps passed. Th
 ## Branch isolation check
 
 GitHub compare `main...feature/rich-hdrezka-metadata-draft` reports the feature branch as diverged: 115 commits ahead and 1 commit behind `main`. No merge, rebase or cherry-pick was performed. Keep the work isolated and do not merge to `main` without separate user approval. The latest parser/test code state was CI-verified in run `48926832497` (`e79ccb2`); later commits only updated project documentation/handoff and are outside the workflow's code/test path filters.
+
+
+## Remaining template coverage gap
+
+A Project-file search did not surface representative saved HDRezka series or cartoon title-page HTML captures. Parser coverage for those templates remains unverified. Next step: obtain one representative saved series page and one cartoon page, sanitize only relevant blocks, and add fixture-based tests before changing selectors or claiming support. Do not bypass Anubis/CAPTCHA or use cookie scraping.
