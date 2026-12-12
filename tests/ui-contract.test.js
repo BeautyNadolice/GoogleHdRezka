@@ -61,6 +61,10 @@ assert.match(html, /запису до бібліотеки не буде/, "Fran
 assert.match(html, /data-franchise-html/, "Franchise candidate preview must accept a saved HTML page");
 assert.match(html, /previewFranchiseCandidateHtml/, "Franchise candidate preview must call the read-only HTML validator");
 assert.match(html, /Вже є у бібліотеці/, "A franchise part already present in the library must be identified");
+assert.match(html, /function findFranchiseLocalMatch\(/, "Franchise duplicate detection must use an isolated identity matcher");
+assert.match(html, /localMatch\.state==="ambiguous"/, "Ambiguous franchise matches must be blocked rather than auto-selected");
+assert.match(html, /if\(id&&\/\^\\d\+\$\//, "A supplied stable ID must take precedence over URL fallback");
+
 
 
 assert.match(html, /Очікую нові серії/, "The approved unified waiting label must be present");
@@ -84,6 +88,32 @@ const backend = fs.readFileSync(path.join(__dirname, "..", "Code.gs"), "utf8") +
 const backendContext = { Map, Set, Date, JSON, Object, String, Number, Array, Math, URL };
 vm.createContext(backendContext);
 vm.runInContext(backend, backendContext);
+
+const matcherStart = script.indexOf("function findFranchiseLocalMatch(");
+const matcherEnd = script.indexOf("function openDetails(id){", matcherStart);
+assert.ok(matcherStart >= 0 && matcherEnd > matcherStart, "Franchise identity matcher must be extractable");
+const matcherSource = script.slice(matcherStart, matcherEnd).trim();
+const safeUrlForMatch = value => {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try { const u = new URL(value.trim()); return /^https?:$/.test(u.protocol) ? u.href : ""; }
+  catch (_) { return ""; }
+};
+const findFranchiseLocalMatch = new Function("safeWebUrl", "return (" + matcherSource + ");")(safeUrlForMatch);
+const matchLibrary = [
+  { id: "current", rezkaId: "10", url: "https://rezka.ag/film/current.html" },
+  { id: "same-url-other-id", rezkaId: "999", url: "https://rezka.ag/film/part.html" },
+  { id: "same-id", rezkaId: "56426", url: "https://mirror.example/other.html" }
+];
+assert.strictEqual(findFranchiseLocalMatch("56426", "https://rezka.ag/film/part.html", "current", matchLibrary).state, "existing");
+assert.strictEqual(findFranchiseLocalMatch("56426", "https://rezka.ag/film/part.html", "current", matchLibrary).matchBy, "rezkaId");
+assert.strictEqual(findFranchiseLocalMatch("56426", "https://rezka.ag/film/part.html", "current", matchLibrary).matches[0].id, "same-id");
+assert.strictEqual(findFranchiseLocalMatch("77777", "https://rezka.ag/film/part.html", "current", matchLibrary).state, "not_found", "An unmatched supplied ID must not fall back to a URL collision");
+assert.strictEqual(findFranchiseLocalMatch("", "https://rezka.ag/film/part.html?player=1#watch", "current", matchLibrary).state, "existing", "URL fallback is allowed only when no stable ID is supplied");
+assert.strictEqual(findFranchiseLocalMatch("", "javascript:alert(1)", "current", matchLibrary).state, "unverifiable");
+const ambiguousLibrary = matchLibrary.concat([{ id: "same-id-2", rezkaId: "56426", url: "https://other.example/duplicate.html" }]);
+assert.strictEqual(findFranchiseLocalMatch("56426", "https://rezka.ag/film/part.html", "current", ambiguousLibrary).state, "ambiguous");
+assert.strictEqual(findFranchiseLocalMatch("10", "https://rezka.ag/film/current.html", "current", matchLibrary).state, "not_found", "The currently opened record must not count as a duplicate");
+
 const parseMetadata = backendContext.__detailsTest.parseHdrezkaMetadataHtml_;
 const fixtureDir = path.join(__dirname, "fixtures");
 const horton = parseMetadata(fs.readFileSync(path.join(fixtureDir, "horton-cartoon.html"), "utf8"));
