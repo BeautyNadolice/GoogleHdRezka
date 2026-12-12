@@ -567,3 +567,11 @@ The prototype implements:
 - [ ] Add and test the separately approved live commit path only after preview tests pass and the user explicitly authorizes a Drive write workflow.
 
 No Google Drive library, Apps Script deployment, Vercel Production resource or live record has been changed.
+
+### 2026-12-12 isolated prototype verification
+
+- [x] Compile the exact current `Code.gs` fetched from the feature branch with a JavaScript V8 function compiler — PASS.
+- [x] Execute 11 isolated behavior groups against the exact fetched `Code.gs` source in an in-memory V8 harness — PASS. Covered ID matching, URL fallback, no append, user/progress preservation, unknown-field preservation, manual-record exclusion, ambiguous ID/URL, no ID-to-URL fallback, empty-value preservation, duplicate patch-target rejection and unsafe URL rejection.
+- [ ] Run the committed Node test file with `node tests/metadata-enrichment.test.js` in a local repository checkout. The repository test file itself has not been run by the Node CLI in this environment.
+- [ ] Run existing merge and UI Node test files.
+- [ ] No Apps Script runtime test has been performed; no Drive writes are implemented or authorized.
