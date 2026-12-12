@@ -484,3 +484,12 @@ The feature branch parser now has an implementation draft for these source-confi
 - The franchise .td.rating field is intentionally never read because the inspected fixture identifies it as Kinopoisk. IMDb remains the only rating provider.
 
 The parser draft uses balanced same-tag extraction helpers and includes synthetic contract coverage for these structures. This is not yet a claim of full template coverage: actual saved franchise/tooltip markup still needs a sanitized fixture-level regression test, and series/cartoon templates remain unverified. Missing or partial blocks must not be interpreted as empty/deleted lists by the metadata merge path.
+
+
+## 17. Corrected evidence status — 2026-12-12
+
+The actual saved Amzia King film page has seven translator controls, including source ID `238` (`Оригинал (+субтитры)`). Premium and active flags are based only on explicit classes; language is retained only where an image title/alt label exists.
+
+The actual saved Doctor Stone TV4 page has six translator controls and five franchise parts. The current franchise row has no link; prior rows have links. Franchise year labels include a localized suffix such as `2025 год`; parsing may extract the four-digit year token. `.td.rating` remains excluded as Kinopoisk.
+
+**Popularity is currently unverified in saved source HTML.** The Doctor Stone capture contains a `.b-rgstats__help` trigger/configuration but no tooltip title or list rows; Amzia has no popularity block. Do not populate `translationPopularity` from these captures. A parser test with a synthetic encoded tooltip is only a contract test, not evidence that the saved page provides those percentages. Keep the field absent until a real tooltip payload is available.
