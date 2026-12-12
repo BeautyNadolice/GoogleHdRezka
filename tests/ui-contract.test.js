@@ -126,7 +126,7 @@ const openDetailsStart = script.indexOf("function openDetails(id){");
 const openDetailsEnd = script.indexOf("function closeEntry()", openDetailsStart);
 assert.ok(openDetailsStart >= 0 && openDetailsEnd > openDetailsStart, "Details handler must be extractable for isolated rendering tests");
 const openDetailsSource = script.slice(openDetailsStart, openDetailsEnd).trim();
-const renderDetails = new Function("entries", "$", "esc", "kindLabel", "safeWebUrl", "return (" + openDetailsSource + ");");
+const renderDetails = new Function("entries", "$", "esc", "kindLabel", "safeWebUrl", "findFranchiseLocalMatch", "return (" + openDetailsSource + ");");
 
 let lastRenderedDetailsTitle = "";
 let lastRenderedFranchisePreview = "";
@@ -154,7 +154,8 @@ function renderRecord(record, libraryEntries, clickFranchiseIndex) {
     String(value == null ? "" : value).replace(/[&<>"']/g, c =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
     value => value || "Інше",
-    value => { if (typeof value !== "string" || !value.trim()) return ""; try { const u = new URL(value.trim(), "https://rezka.ag/"); return /^https?:$/.test(u.protocol) ? u.href : ""; } catch (_) { return ""; } }
+    value => { if (typeof value !== "string" || !value.trim()) return ""; try { const u = new URL(value.trim(), "https://rezka.ag/"); return /^https?:$/.test(u.protocol) ? u.href : ""; } catch (_) { return ""; } },
+    findFranchiseLocalMatch
   );
   handler(record.id || "test");
   if(clickFranchiseIndex!=null&&nodes["details-content"].buttons[clickFranchiseIndex])nodes["details-content"].buttons[clickFranchiseIndex].listeners.click();
