@@ -440,3 +440,29 @@ The user ran `previewLibrarySchemaInventory()` in the existing main Apps Script 
 - Initial rich-metadata enrichment remains an in-place enrichment of the existing 425 records, never a new import. No record may be appended, reordered, recreated, or have its personal status reset.
 
 The report confirms that all 425 current `status` values are "Смотрю"; it does not authorize changing them. The live inventory was read-only and made no Drive/library writes.
+
+## 20. Metadata-only enrichment preview helper (working-branch prototype)
+
+A pure helper `previewMetadataEnrichment_(currentEntries, patches)` has been added to the isolated working-branch `Code.gs`. It is a preview/merge calculation only; it has no Drive, backup, lock, property, deployment or write calls and is not exposed through the Web App.
+
+### Matching rules implemented
+
+- A supplied non-empty `rezkaId` is authoritative and is matched first. If supplied but not found, the patch is `unmatched`; it does not fall back to URL.
+- URL matching is attempted only when the patch has no usable `rezkaId`.
+- URL matching uses conservative normalization: lowercase host, remove default HTTP/HTTPS port, remove fragment, trim one trailing slash; retain path and query; do not equate mirror hosts.
+- URL-only matching is restricted to HDRezka records (source marker or existing `rezkaId`).
+- Zero matches → `unmatched`; multiple matches → `ambiguous_match`; a second patch targeting an already-targeted record → `duplicate_patch_target`.
+- The helper never appends. Its report always returns `appendCount: 0`.
+
+### Field boundary
+
+The dedicated allowlist includes title-page metadata only. It excludes `id`, `rezkaId`, `url`, `status`, `season`, `episode`, `totalEpisodes`, `dubbing`, `date`, notes, ratings/user fields, favorites, ordering and unknown fields. Missing, null, blank-string and empty-array values are omitted rather than interpreted as deletion.
+
+The helper returns a copied entries array, per-patch match outcomes, changed/omitted fields and aggregate counters. Existing personal fields, progress, IDs, order and unknown fields are retained because only allowlisted keys are copied onto a shallow clone of a matched record.
+
+### Important limitations
+
+- This is not yet a production write path. No metadata patch has been applied to Google Drive.
+- It does not create backups, acquire a lock, re-read the live library, check a library hash/version, write, or perform read-back verification. A separate explicitly approved commit operation is still required.
+- The prototype has not yet been executed against the repository's Node test runner or the Apps Script runtime. Do not mark its tests passed until exact execution output is captured.
+- The helper is intentionally not called by `commitHtmlImport` and does not change the existing HTML import behavior.
