@@ -88,8 +88,11 @@ Confirmed evidence and selectors are recorded in `RICH_METADATA_FIXTURE_FINDINGS
 - franchise row ratings in the inspected fixture are Kinopoisk, not IMDb;
 - translator controls are in `#translators-list`; `.b-translator__item.active` marks selected translation; `.b-prem_translator` marks Premium in the inspected film fixture;
 - Doctor Stone popularity is stored in the `title` attribute of `span.b-rgstats__help`; `.b-rgstats__list_item` contains translator label and percentage. No view count or minimum threshold was found.
+- Re-opened the exact saved Doctor Stone title-page fixture and confirmed IMDb extraction: scope to `span.b-post__info_rates.imdb`; score is its nested `.bold`, vote count is its nested `i`. The same ratings row also contains Kinopoisk and World Art, both explicitly ignored. The IMDb redirect is a `/help/<base64>/` URL; validate any decoded destination host before retaining an IMDb identity.
+- The Doctor Stone fixture confirms release date/country/quality/age rows, genres via `span[itemprop="genre"]`, duration via `[itemprop="duration"]`, and full synopsis via `.b-post__description_text`. In this capture, `meta[itemprop="description"]` is truncated, so prefer the visible full synopsis and use schema description only as fallback.
+- This is still one anime/series-style page fixture, not proof of identical selectors on all series/cartoon templates.
 
-Remaining fixture gaps: verify IMDb's exact source element, direct trailer URL extraction, and template differences for additional series/cartoon pages. Do not ship guessed selectors based only on screenshots or third-party parser libraries.
+Remaining fixture gaps: direct trailer URL extraction and template differences for additional series/cartoon pages. IMDb's exact rating element is verified for the saved Doctor Stone fixture only; verify coverage on film and other page templates before treating it as universal. Do not ship guessed selectors based only on screenshots or third-party parser libraries.
 
 ## 7. Retrieval strategy and safety
 
@@ -127,7 +130,7 @@ These are personal library statuses (`status`), not substitutes for source metad
 
 ## 11. Current decision
 
-No production implementation is committed yet. Fixture evidence is now sufficient to begin an isolated parser prototype, but IMDb extraction, direct trailer URL extraction and additional page-template coverage remain open. The working branch is isolated from `main`; no Google Drive data, Apps Script deployment or Vercel production resource has been changed.
+No production implementation is committed yet. Fixture evidence is now sufficient to begin an isolated parser prototype, but direct trailer URL extraction and additional page-template coverage remain open. IMDb extraction is verified for the Doctor Stone fixture only. The working branch is isolated from `main`; no Google Drive data, Apps Script deployment or Vercel production resource has been changed.
 
 
 ## 12. Confirmed synchronization and system-status behavior (2026-12-12)
