@@ -144,3 +144,12 @@ Two minimized selector-preserving HTML fragments were added under `tests/fixture
 The fragments intentionally omit scripts, navigation, player payloads, account controls, cookies, session identifiers and unrelated page content. They are not byte-for-byte copies of the saved HTML. A safety test scans all HTML fixtures for session/account material and script tags. The test has been added but has not yet been executed in a local Node checkout.
 
 Do not infer missing values from these fragments. In particular, the film's locally saved thumbnail path is retained only as the captured relative source path; it is not a stable public URL. Full page HTML remains outside the repository.
+
+
+## First parser implementation — 2026-12-12
+
+A pure helper `parseHdrezkaMetadataHtml_(html, options)` has been added to the isolated feature branch. It uses conservative HTML-fragment matching compatible with Apps Script V8 and does not make network or Drive calls. It returns only fields supported by the sanitized fixtures: title, original title, approved canonical page URL, poster URL, IMDb score, labeled release date/year, country, genres, quality, age, duration and translator metadata.
+
+The parser accepts an optional already-known `expectedRezkaId`; it does not guess record identity from a title. Canonical page URLs are accepted only on the inspected HDRezka domains. It deliberately omits IMDb vote count (no destination field is approved yet), Kinopoisk/World Art, direct trailer URL, synopsis (the current sanitized Doctor Stone fixture has no full visible description), franchise, popularity, and episode progress.
+
+Fixture assertions were added, but no Node or GitHub Actions run has yet been observed. The parser is not connected to any sync/import/Drive write path and is not production-ready. Additional page templates and executable test results remain mandatory gates.
