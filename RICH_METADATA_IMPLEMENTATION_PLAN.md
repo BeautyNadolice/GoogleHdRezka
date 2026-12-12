@@ -792,3 +792,13 @@ Implemented on the Google Edition feature branch:
 - The removed `sourceSite` control is no longer accessed by either the editor open or save handler; legacy `sourceSite` remains preserved on the record.
 
 Remaining: determine the latest available episode from verified source data, classify `totalEpisodes`, calculate remaining episodes only with complete same-season data, and define the repeated-failure threshold for progress-health warnings. No source-derived value may advance `userProgress`.
+
+## 28. Same-season episode selector comparison — 2026-12-12
+
+Implemented a conservative card-level remaining-episode indicator. It reads only explicit `userProgress` plus the matching season's `seasonNavigation` episode list. The list must be a unique, positive, contiguous sequence from episode 1; the helper refuses cross-season comparisons, gaps, duplicates, invalid progress, and a conflict where the schedule explicitly confirms a higher episode than the selector.
+
+The card shows `У списку HDRezka ще N серій` only when N is positive. It does not use `totalEpisodes`, `selectedEpisode`, player quality, release dates, or the schedule's unmarked rows as a count. It does not change personal status, system status, or user progress.
+
+Parser availability was corrected at the same time: `available: true` is emitted only for an explicit `.exists-episode` marker. Empty/unmarked schedule cells (including future schedule rows) now omit the field rather than being incorrectly stored as `false`.
+
+Fixture evidence: Horton selector 1–7 and 2 seasons 1–6; Kis-Meow selector 1–31; Returner's Magic S2 selector 1–10 while schedule rows 11/12 are future/unmarked and row 10 is explicitly available. This supports a selector-listed count but does not establish a general explicit negative-availability marker.
