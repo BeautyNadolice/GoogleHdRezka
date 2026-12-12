@@ -63,6 +63,18 @@ assert.doesNotThrow(() => validateNoSourceEntryLoss_(
 ));
 assert.throws(() => validateImportRecords_([{ title: 'A', rezkaId: '1' }, { title: 'B', rezkaId: '1' }]), /Повторяющийся ID/);
 assert.throws(() => validateEntries_([{ id: 1, title: 'A' }, { id: 1, title: 'B' }]), /Повторяется ID/);
+assert.doesNotThrow(() => validateEntries_([{
+  id: 'progress-valid', title: 'Progress valid',
+  userProgress: { season: 1, episode: 3, updatedAt: '2026-12-01T10:00:00.000Z' }
+}]));
+assert.throws(() => validateEntries_([{
+  id: 'progress-invalid', title: 'Progress invalid',
+  userProgress: { season: 0, episode: 3, updatedAt: '2026-12-01T10:00:00.000Z' }
+}]), /Некорректный личный прогресс/);
+assert.throws(() => validateEntries_([{
+  id: 'progress-invalid-shape', title: 'Progress invalid shape',
+  userProgress: '1 сезон 3 серия'
+}]), /Некорректный личный прогресс/);
 const parsed = parseLibraryText_(JSON.stringify({ version: 1, updatedAt: '2026-01-01', customMeta: 'preserve', entries: [] }));
 assert.strictEqual(parsed.version, 1);
 assert.strictEqual(parsed.customMeta, 'preserve');
