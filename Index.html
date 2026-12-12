@@ -90,6 +90,14 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
 .franchise-current .current-part-mark{background:#562d76;color:#f0caff}
 .local-part-mark{color:#74e6bd!important}
 @media(max-width:650px){.details-hero{grid-template-columns:104px minmax(0,1fr);gap:11px}.details-poster{max-height:156px}.details-hero .metadata-grid{grid-template-columns:1fr}.details-core .metadata-item{padding:7px 8px}.details-core .metadata-item small{font-size:9px}.details-core .metadata-item strong{font-size:11px}}
+
+.franchise-select{display:block;margin-top:7px;padding:6px 9px;font-size:10px}
+.franchise-select.selected{border-color:#b56bea;background:#39204f;color:#f1d8ff}
+.franchise-preview{margin-top:12px;padding:12px;border:1px solid #6b4a91;border-radius:12px;background:linear-gradient(145deg,#211b3c,#101b35)}
+.franchise-preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.franchise-preview-head span{font-size:10px;color:#c5b1e5}
+.preview-new-mark{display:inline-block;margin:7px 0;color:#ffd98a}
+.franchise-preview p{margin:8px 0 0;font-size:10px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -370,8 +378,9 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
         return '<div class="metadata-row popularity-row"><strong>'+esc(item.name||"Переклад")+'</strong><span>'+esc(pct)+'%</span>'+(item.rank?'<small>Місце: '+esc(item.rank)+'</small>':"")+'</div>';
       }).join("")+'</div>');
     }
-    if(Array.isArray(x.franchiseParts)&&x.franchiseParts.length){
-      out+=section("Частини франшизи",'<div class="metadata-list">'+x.franchiseParts.map(p=>{
+    const franchiseParts=Array.isArray(x.franchiseParts)?x.franchiseParts:[];
+    if(franchiseParts.length){
+      out+=section("Частини франшизи",'<div class="metadata-list">'+franchiseParts.map((p,index)=>{
         const url=safeWebUrl(p.url);
         const local=url?entries.find(entry=>entry.id!==x.id&&safeWebUrl(entry.url)===url):null;
         const current=!!p.current;
@@ -379,13 +388,36 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
           (url?'<a class="detail-link" target="_blank" rel="noopener" href="'+esc(url)+'">'+esc(p.title||"Частина")+'</a>':'<strong>'+esc(p.title||"Частина")+'</strong>')+
           (p.year?'<small>'+esc(p.year)+'</small>':"")+
           (current?'<span class="current-part-mark">ПОТОЧНА ЧАСТИНА</span>':"")+
-          (local?'<small class="local-part-mark">Вже є у бібліотеці</small>':"")+'</div>';
-      }).join("")+'</div>');
+          (local?'<small class="local-part-mark">Вже є у бібліотеці</small>':"")+
+          '<button type="button" class="secondary franchise-select" data-franchise-select="'+index+'">Переглянути частину</button></div>';
+      }).join("")+'</div><div id="franchise-preview" class="franchise-preview hidden" aria-live="polite"></div>');
     }
     const franchiseUrl=safeWebUrl(x.franchiseUrl);
     if(franchiseUrl)out+=section("Франшиза",'<a class="detail-link" target="_blank" rel="noopener" href="'+esc(franchiseUrl)+'">Відкрити сторінку франшизи ↗</a>');
     if(!out.replace(/<[^>]*>/g,"").trim())out='<p class="metadata-muted">Додаткових метаданих для цього запису поки немає.</p>';
     $("details-content").innerHTML=out;
+    const previewHost=$("franchise-preview");
+    if(previewHost){
+      $("details-content").querySelectorAll("[data-franchise-select]").forEach(button=>{
+        button.addEventListener("click",()=>{
+          const index=Number(button.dataset.franchiseSelect);
+          const part=franchiseParts[index];
+          if(!part)return;
+          const partUrl=safeWebUrl(part.url);
+          const alreadyInLibrary=partUrl?entries.some(entry=>entry.id!==x.id&&safeWebUrl(entry.url)===partUrl):false;
+          const presence=alreadyInLibrary
+            ?'<strong class="local-part-mark">Ця частина вже є у бібліотеці.</strong>'
+            :partUrl?'<strong class="preview-new-mark">У бібліотеці не знайдена.</strong>':'<strong class="metadata-muted">Наявність неможливо перевірити: джерело не надало посилання.</strong>';
+          previewHost.innerHTML='<div class="franchise-preview-head"><strong>Попередній перегляд частини</strong><span>Лише перегляд · без запису</span></div>'+
+            '<div class="metadata-row"><strong>'+esc(part.title||"Частина без назви")+'</strong>'+(part.year?'<small>'+esc(part.year)+'</small>':"")+
+            (part.current?'<small>Поточна частина відкритого тайтлу</small>':"")+'</div>'+presence+
+            (partUrl?'<div><a class="detail-link" target="_blank" rel="noopener" href="'+esc(partUrl)+'">Відкрити сторінку джерела ↗</a></div>':"")+
+            '<p class="metadata-muted">Додавання до бібліотеки на цьому етапі вимкнене. Особистий статус і записи Google Drive не змінюються.</p>';
+          previewHost.classList.remove("hidden");
+          $("details-content").querySelectorAll("[data-franchise-select]").forEach(item=>item.classList.toggle("selected",item===button));
+        });
+      });
+    }
     $("details-modal").classList.remove("hidden");
   }
   function closeEntry(){$("entry-modal").classList.add("hidden");editingId=null;}
