@@ -226,3 +226,22 @@ The saved Doctor Stone capture contains `span.b-rgstats__help` with tooltip conf
 ### CI
 
 Run `48926832497` for commit `e79ccb2` completed SUCCESS. All four checks passed: fixture safety, metadata parser/merge contracts, merge contract and UI contract. This run validates the updated seven-item Amzia fixture, the reconstructed Doctor Stone translator/franchise fragment and localized franchise-year parsing. It does not validate popularity extraction from a real capture, because no real tooltip payload is available.
+
+
+## Additional real-page-derived series fixture — By the Grace of the Gods TV1 (2026-12-12)
+
+A second user-supplied ZIP contained the main saved HTML for «Избранный богами / Милостью богов [ТВ-1]». The original page was inspected locally and only a minimized allowlisted fragment was added as tests/fixtures/by-the-grace-of-the-gods-tv1-relations.html. No raw page, scripts, player data, cookies, account/session values or unrelated resources were committed.
+
+Verified from the saved page:
+- Translator controls are three sibling li.b-translator__item elements inside ul.b-translators__list#translators-list.
+- Exact source order and IDs: StudioBand (105), AniLibria (19), Оригинал (+субтитры) (238).
+- StudioBand (105) is the active selection.
+- None of these three items carries the .b-prem_translator marker; parser output therefore records premium: false for each.
+- Franchise link: https://hdrezka-home.tv/franchises/2815-vse-chasti-anime-izbrannyy-bogami/.
+- The saved title page contains a popularity-help trigger with tooltip configuration only; it has no title payload and no .b-rgstats__list_item rows. Popularity remains omitted.
+- The title page includes season/episode navigation markup (Season 1 and 12 episodes, with episode 12 selected), but parseHdrezkaMetadataHtml_ currently does not extract that navigation. This fixture intentionally tests only the current parser contract (translators and franchise URL); do not claim season/episode parser support based on the page DOM.
+- The title page contains the franchise link but no franchise-parts list. franchiseParts is correctly omitted; the linked franchise page itself has not been captured.
+
+The same franchise URL is present on the saved TV2 page «Избранный богами». This confirms a cross-season franchise relation, not the contents or ordering of the franchise page.
+
+Regression assertions added for translator IDs/order/names, active state, absence of Premium, franchise URL, and omission of popularity/franchise parts/Kinopoisk. This is a sanitized reconstructed fragment, not a byte-for-byte original HTML extract.
