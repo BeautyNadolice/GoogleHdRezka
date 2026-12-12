@@ -632,3 +632,14 @@ CI run `48926832497` for commit `e79ccb2` passed all four checks. The parser rem
 ## 17. Additional page-template inventory
 
 A Project-file search for saved HDRezka series and cartoon title-page captures did not surface representative HTML fixtures. Do not extend template-coverage claims or change selectors for those page types yet. The next safe step is to obtain one saved series page and one saved cartoon page, sanitize the relevant metadata blocks, and run the same parser/merge contracts. Do not use direct fetch or anti-bot workarounds to fill this gap.
+
+
+## Additional series-template validation — By the Grace of the Gods TV1 (2026-12-12)
+
+A real saved TV1 page has now been inspected and represented by the sanitized fixture tests/fixtures/by-the-grace-of-the-gods-tv1-relations.html. It verifies the UL translator template with three controls (StudioBand 105, AniLibria 19, Original/subtitles 238), active StudioBand, no Premium markers, and the franchise link shared with TV2.
+
+Scope limits:
+- The page visibly contains Season 1 and 12 episode controls, but the current rich-metadata parser does not extract season/episode navigation. This is evidence from the source page, not parser capability.
+- The title page has no franchise-parts table; only franchiseUrl is supported by this fixture.
+- The popularity trigger has no tooltip payload; translationPopularity stays omitted.
+- This is one additional anime-series page template, not proof of all series or cartoon templates.
