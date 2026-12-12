@@ -5,7 +5,7 @@ const assert = require('assert');
 const toPlain = value => JSON.parse(JSON.stringify(value));
 
 let source = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8');
-source += '\n;globalThis.__test={APP,previewMetadataEnrichment_,normalizeCanonicalMetadataUrl_,parseHdrezkaMetadataHtml_,extractFirstHtmlBlockByAttribute_,extractHtmlBlocksByClass_,extractFirstTag_};';
+source += '\n;globalThis.__test={APP,previewMetadataEnrichment_,normalizeCanonicalMetadataUrl_,parseHdrezkaMetadataHtml_,extractFirstHtmlBlockByAttribute_,extractHtmlBlocksByClass_,extractFirstTag_,htmlText_};';
 const context = { Map, Set, Date, JSON, Object, String, Number, Array, Math, URL };
 vm.createContext(context);
 vm.runInContext(source, context);
@@ -151,6 +151,7 @@ assert.strictEqual(
 );
 assert.strictEqual(context.__test.extractHtmlBlocksByClass_(quotedTagHtml, 'entry', 'article').length, 2);
 assert.ok(context.__test.extractFirstTag_(quotedTagHtml, 'img').includes('src="x > y"'));
+assert.strictEqual(context.__test.htmlText_('<span title="x > y">Visible &amp; text</span><!-- hidden -->'), 'Visible & text');
 
 assert.strictEqual(scannerEdge.description, 'Full visible synopsis');
 
