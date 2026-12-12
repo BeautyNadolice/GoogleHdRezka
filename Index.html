@@ -247,6 +247,22 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
   function rezkaDateTimestamp(value){if(!value)return null;const normalized=String(value).trim().toLowerCase();const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Warsaw",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const current=Object.fromEntries(parts.map(p=>[p.type,p.value]));const base=new Date(Number(current.year),Number(current.month)-1,Number(current.day));if(/^(сегодня|сьогодні|today)$/.test(normalized))return base.getTime();if(/^(вчера|вчора|yesterday)$/.test(normalized))return base.getTime()-86400000;const m=normalized.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);if(m)return new Date(Number(m[3]),Number(m[2])-1,Number(m[1])).getTime();const parsed=Date.parse(value);return Number.isNaN(parsed)?null:parsed;}
   // Catalogue availability is independent from the user's personal watch status.
   function hasSystemUpdate(x){return !!(x&&x.availableUpdate)||!!(x&&x.status==="Новые серии");}
+  // Compare only the user's explicit progress with the same season's complete,
+  // contiguous episode selector. This is a selector count, not player/watch state.
+  function episodeSelectorProgressSummary(record){
+    if(!record||record.source!=="HDRezka"||!record.userProgress||!Array.isArray(record.seasonNavigation))return null;
+    const progress=record.userProgress,seasonNumber=Number(progress.season),episodeNumber=Number(progress.episode);
+    if(!Number.isInteger(seasonNumber)||seasonNumber<1||!Number.isInteger(episodeNumber)||episodeNumber<1)return null;
+    const season=record.seasonNavigation.find(item=>Number(item&&item.seasonNumber)===seasonNumber);
+    if(!season||!Array.isArray(season.episodes)||!season.episodes.length)return null;
+    const numbers=season.episodes.map(item=>Number(item&&item.episodeNumber)).sort((a,b)=>a-b);
+    if(numbers.some((number,index)=>!Number.isInteger(number)||number!==index+1))return null;
+    const latestListedEpisode=numbers[numbers.length-1];
+    const schedule=Array.isArray(record.episodeSchedule)?record.episodeSchedule:[];
+    if(schedule.some(item=>Number(item&&item.seasonNumber)===seasonNumber&&item.available===true&&Number(item.episodeNumber)>latestListedEpisode))return null;
+    return {seasonNumber:seasonNumber,latestListedEpisode:latestListedEpisode,remainingCount:numbers.filter(number=>number>episodeNumber).length};
+  }
+  function episodeCountLabel(count){const n=Math.abs(Number(count))%100,last=n%10;return last===1&&n!==11?"серія":last>=2&&last<=4&&(n<12||n>14)?"серії":"серій";}
   function statusClass(s){return s==="Смотрю"?"watching":s==="Новые серии"?"update":s==="Просмотрено"?"done":s==="На потом"?"later":s==="Не зацікавило"?"nointerest":s==="Не вышел"?"not-released":s==="Ожидается хорошая озвучка"?"awaiting-dub":String(s||"").startsWith("Жду")?"waiting":""}
   function statusLabel(s){const labels={"Смотрю":"Дивлюся","Новые серии":"Нові серії","Просмотрено":"Переглянуто","На потом":"На потім","Жду перевод":"Очікую нові серії","Жду следующий сезон":"Очікую нові серії","Не зацікавило":"Не зацікавило","Не вышел":"Не вийшов","Ожидается хорошая озвучка":"Очікується хороша озвучка","Брошено":"Припинив перегляд (старий статус)","Без статуса":"Без статусу"};return labels[s]||s||"Без статусу";}
   function kindLabel(k){const labels={"Аниме":"Аніме","Дунхуа":"Дунхуа","Фильм":"Фільм","Фильмы":"Фільми","Сериал":"Серіал","Сериалы":"Серіали","Мультфильм":"Мультфільм","Мультфильмы":"Мультфільми","Мультсериал":"Мультсеріал","Другое":"Інше"};return labels[k]||k||"Інше";}
@@ -325,7 +341,9 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
     const personalPosition=userProgress?[userProgress.season?userProgress.season+" сезон":"",userProgress.episode?userProgress.episode+" серія":""].filter(Boolean).join(" · "):"";
     const progress=personalPosition||sourcePosition;
     const progressPrefix=personalPosition?"Мій прогрес: ":(x.source==="HDRezka"&&sourcePosition?"HDRezka: ":"");
-    const progressText=progress?'<div class="card-progress">'+progressPrefix+esc(progress)+'</div>':"";
+    const progressSummary=episodeSelectorProgressSummary(x);
+    const remainingText=progressSummary&&progressSummary.remainingCount>0?'<div class="card-progress">У списку HDRezka ще '+progressSummary.remainingCount+' '+episodeCountLabel(progressSummary.remainingCount)+'</div>':"";
+    const progressText=(progress?'<div class="card-progress">'+progressPrefix+esc(progress)+'</div>':"")+remainingText;
 
     const deleteButton=x.source==="Вручну"?'<button class="danger" data-delete="'+esc(x.id)+'" title="Видалити" aria-label="Видалити '+esc(x.title)+'">×</button>':"";
     return '<article class="library-card"><button class="card-open" type="button" data-detail="'+esc(x.id)+'" aria-label="Відкрити деталі: '+esc(x.title)+'">'+poster+'<span class="card-content"><span class="card-heading"><strong>'+esc(x.title)+'</strong><span class="tag '+(["Фильм","Сериал","Мультфильм"].includes(x.kind)?"film":"")+'">'+esc(kindLabel(x.kind))+'</span></span><span class="card-source">'+esc(source)+(x.date?" · "+esc(x.date):"")+'</span>'+(hasSystemUpdate(x)?'<span class="pill update">Нові серії</span>':(x.status!=="Новые серии"?'<span class="pill '+statusClass(x.status)+'">'+esc(statusLabel(x.status))+'</span>':""))+progressText+'</span></button><div class="card-actions"><button class="secondary" type="button" data-edit="'+esc(x.id)+'" title="Редагувати" aria-label="Редагувати '+esc(x.title)+'">✎</button>'+deleteButton+'</div></article>';
