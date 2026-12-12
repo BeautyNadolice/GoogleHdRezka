@@ -124,8 +124,10 @@ function parseHdrezkaMetadataHtml_(html, options) {
     extractMetaContent_(post, "property", "og:url");
   if (canonical && isApprovedHdrezkaPageUrl_(canonical)) result.url = canonical;
 
-  // Prefer the full schema synopsis; Open Graph may contain a shortened copy.
-  const description = extractMetaContent_(post, "itemprop", "description") ||
+  // Prefer the visible full synopsis. Schema/Open Graph copies may be truncated.
+  const visibleDescriptionBlock = extractFirstHtmlBlock_(post, "div", "b-post__description_text");
+  const description = (visibleDescriptionBlock ? htmlText_(visibleDescriptionBlock) : "") ||
+    extractMetaContent_(post, "itemprop", "description") ||
     extractMetaContent_(post, "property", "og:description");
   if (description) result.description = description;
 
@@ -299,29 +301,75 @@ function parseHdrezkaMetadataHtml_(html, options) {
 }
 
 function extractFirstHtmlBlock_(html, tagName, className, attrName, attrValue) {
-  if (!/^[a-z][a-z0-9]*$/i.test(tagName)) return "";
-  const re = new RegExp("<" + tagName + "\\b[^>]*>|</" + tagName + "\\s*>", "gi");
-  let match;
-  while ((match = re.exec(html)) !== null) {
-    const openingTag = match[0];
-    if (openingTag.charAt(1) === "/") continue;
+  if (typeof html !== "string" || !/^[a-z][a-z0-9]*$/i.test(tagName)) return "";
+  const wantedTag = tagName.toLowerCase();
+  const tokens = scanHtmlTagTokens_(html);
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token.closing || token.tagName !== wantedTag) continue;
     if (className) {
-      const classes = getHtmlAttribute_(openingTag, "class").split(/\s+/);
-      const required = className.split(/\s+/);
+      const classes = getHtmlAttribute_(token.raw, "class").split(/\\s+/);
+      const required = className.split(/\\s+/);
       if (!required.every(function (name) { return classes.indexOf(name) !== -1; })) continue;
     }
-    if (attrName && getHtmlAttribute_(openingTag, attrName) !== attrValue) continue;
+    if (attrName && getHtmlAttribute_(token.raw, attrName) !== attrValue) continue;
+    if (token.selfClosing) return html.slice(token.start, token.end);
     let depth = 1;
-    let inner;
-    while ((inner = re.exec(html)) !== null) {
-      if (inner[0].charAt(1) === "/") depth--;
-      else depth++;
-      if (depth === 0) return html.slice(match.index, re.lastIndex);
+    for (let j = i + 1; j < tokens.length; j++) {
+      const nested = tokens[j];
+      if (nested.tagName !== wantedTag) continue;
+      if (nested.closing) depth--;
+      else if (!nested.selfClosing) depth++;
+      if (depth === 0) return html.slice(token.start, nested.end);
     }
   }
   return "";
 }
 
+/**
+ * Tokenize HTML tags while respecting quoted '>' characters and skipping comments.
+ * This is still a small fragment scanner, not a standards-compliant HTML parser.
+ */
+function scanHtmlTagTokens_(html) {
+  const tokens = [];
+  let cursor = 0;
+  while (cursor < html.length) {
+    const open = html.indexOf("<", cursor);
+    if (open < 0) break;
+    if (html.slice(open, open + 4) === "<!--") {
+      const commentEnd = html.indexOf("-->", open + 4);
+      cursor = commentEnd < 0 ? html.length : commentEnd + 3;
+      continue;
+    }
+    let quote = "";
+    let end = open + 1;
+    for (; end < html.length; end++) {
+      const ch = html.charAt(end);
+      if (quote) {
+        if (ch === quote) quote = "";
+      } else if (ch === '"' || ch === "'") {
+        quote = ch;
+      } else if (ch === ">") {
+        break;
+      }
+    }
+    if (end >= html.length) break;
+    const raw = html.slice(open, end + 1);
+    const match = raw.match(/^<\\s*(\\/)?\\s*([a-z][a-z0-9]*)\\b/i);
+    if (match) {
+      tokens.push({
+        start: open,
+        end: end + 1,
+        raw: raw,
+        closing: !!match[1],
+        tagName: match[2].toLowerCase(),
+        selfClosing: !match[1] && /\\/\\s*>$/.test(raw)
+      });
+    }
+    cursor = end + 1;
+  }
+  return tokens;
+}
 function extractFirstHtmlBlockByAttribute_(html, attributeName, attributeValue) {
   const openingRe = /<([a-z][a-z0-9]*)\b[^>]*>/gi;
   let match;
