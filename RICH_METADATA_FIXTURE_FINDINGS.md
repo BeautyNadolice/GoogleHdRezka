@@ -2,7 +2,7 @@
 
 Branch: `feature/rich-hdrezka-metadata-draft`
 
-This note records observations from the two user-supplied saved HTML fixtures. It is a fixture analysis only: no production library, Google Drive file, Apps Script deployment, or Vercel deployment was changed.
+This note records observations from user-supplied saved HTML fixtures (two unreleased films, a Doctor Stone anime title page, and a film page used to inspect translator Premium markers). It is a fixture analysis only: no production library, Google Drive file, Apps Script deployment, or Vercel deployment was changed.
 
 ## Fixtures
 
@@ -56,18 +56,41 @@ This note records observations from the two user-supplied saved HTML fixtures. I
 - Part URL: row `data-url` or nested title anchor `href`; current row may have no link.
 - Example: «Дом у дороги 2» fixture links to franchise «Придорожная закусочная» and marks the current title as item 4 (2027); prior items include «Дом у дороги» (2024). Do not assume every franchise item has a URL.
 
+## Doctor Stone franchise and popularity fixture (additional saved HTML)
+
+The saved Doctor Stone TV4 page capture confirms the following source markup:
+
+- Franchise URL: https://hdrezka-home.tv/franchises/1454-vse-chasti-anime-doktor-stoun/
+- Franchise link selector: a.b-post__franchise_link_title
+- Franchise rows: .b-post__partcontent_item; current item has .current.
+- Per row: .td.num = source order, .td.title = title (current row may be plain text; prior rows may have a link), .td.year = year, .td.rating = rating.
+- The franchise rating tooltip identifies the rating as Kinopoisk. It must not be stored or displayed as IMDb.
+- The page shows five Doctor Stone parts: TV4 (2025), New World TV3 (2023), Ryusui (2022), TV2 (2021), TV1 (2019).
+
+The same page exposes a translation popularity tooltip:
+
+- Wrapper: span.b-rgstats__help[title]; tooltip HTML is encoded in the title attribute.
+- List rows: .b-rgstats__list_item; translator name .title; percentage .count; bar width in .bar CSS width.
+- Tooltip heading: «Популярность озвучек для данного аниме».
+- Footer explains that popularity is formed from current HDRezka viewers' preferences for this anime.
+- Captured percentages: AniLibria 50.91%, HDrezka Studio 25.42%, JAM 9.15%, Дубляж 5.59%, Оригинал (+субтитры) 5.57%, AniBaza 3.37%.
+- These are percentages, not view counts. The fixture does not disclose a minimum-view threshold.
+- Available translator buttons are separately listed in #translators-list; .b-translator__item.active marks the currently selected translation. The data-translator_id attribute provides the source translator ID.
+- Premium remains a separate marker: .b-prem_translator on translator item (observed in the film fixture). Popularity must not be interpreted as objective quality or Premium availability.
+
 ## Data-model implications
 
-- Keep `releaseState` (source state) separate from the user's personal watch status.
-- The explicit waiting text in both fixtures supports a source state such as `upcoming` / `awaiting_quality`; do not infer it merely from a missing player.
-- On first import of a confirmed upcoming title, the UI may offer to set the user's personal status to «Ожидается», but only after explicit user confirmation.
-- Keep `releaseDate` separate from `releaseYear`; the former is a full date where available.
-- Keep `trailerUrl` unset unless a real direct URL can be extracted from a verified page/player source. The `.show-trailer` action and `data-id` are not a trailer URL.
-- Franchise ratings observed in this block must not be confused with IMDb ratings.
+- Keep releaseState (source state) separate from the user's personal watch status.
+- The two unreleased film fixtures explicitly show «Ожидаем фильм в хорошем качестве...» and have future release dates. This supports a source-side upcoming / awaiting-release state; do not infer it merely from a missing player.
+- The user confirmed two separate personal statuses: «Не вышел» for a title whose premiere is still in the future, and «Ожидается хорошая озвучка» for an already released title while waiting for a preferred dub. These must never be conflated.
+- On first import, suggest a personal status only in preview and apply it only after user confirmation. Metadata refresh must not silently change a pre-existing personal status.
+- Keep releaseDate separate from releaseYear; the former is a full date where available.
 
 ## Validation limitations / next checks
 
-- These are two film fixtures from the same site template, not proof that every anime/cartoon/series page uses identical markup.
-- The full synopsis, trailer target URL, and all metadata row variations should be tested against additional saved fixtures before implementing a production parser.
+- These fixtures confirm several film and anime-page selectors, but do not prove that every cartoon/series template uses identical markup.
+- The direct trailer URL remains unverified. The .show-trailer action and data-id are not a direct YouTube URL.
+- IMDb extraction and exact source element remain to be verified against fixtures; never map Kinopoisk franchise ratings to IMDb.
+- No minimum-view threshold was found in the captured popularity tooltip; do not invent one.
 - Do not commit raw saved HTML fixtures into the repository: saved pages may contain account/session identifiers and other private page state. Keep them local to the audit.
 - This document contains no cookies, session tokens, account identifiers, or raw page source.
