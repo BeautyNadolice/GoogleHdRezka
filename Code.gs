@@ -245,7 +245,7 @@ function extractFirstTag_(html, tagName) {
 
 function getHtmlAttribute_(tagHtml, attributeName) {
   const escaped = attributeName;
-  const re = new RegExp("(?:^|\s)" + escaped + "\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))", "i");
+  const re = new RegExp("(?:^|\\s)" + escaped + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", "i");
   const match = tagHtml.match(re);
   return match ? htmlEntityDecode_(match[1] || match[2] || match[3] || "") : "";
 }
