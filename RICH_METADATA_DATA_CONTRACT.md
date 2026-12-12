@@ -540,3 +540,50 @@ Google Edition `Index.html` now exposes a read-only **Details** action for each 
 The details view is read-only. It does not call `saveEntries`, does not change the user's personal `status`, `season`, `episode`, `watchedAt`, notes, ratings, or selected dubbing, and does not infer personal watch progress from HDRezka catalogue availability. All displayed text is HTML-escaped; external links are passed through the existing HTTP(S)-only URL validator and use `rel="noopener"`.
 
 The UI contract test checks the modal, row action, handler, and rendering paths for `seasonNavigation`, `selectedEpisode`, and `episodeSchedule`. CI run #63 (`48933292416`) passed all four checks on commit `e16ef37a670adf144fd5ef73a3da95cade618af9`. CI #62 also passed for the UI implementation commit `0ec95edabe3dd3b0624dd7aac012d12b2e740105`.
+
+
+## 2026-12-12 — audited ownership of episode position vs. personal watch progress
+
+### Source evidence from the read-only Vercel reference
+
+The Vercel reference repository `BeautyNadolice/hdrezka-tracker`, Production commit `94b32abff2ee15c1e0efbe05bc58a3569e741043`, was inspected without changing it:
+
+- `app/api/cron/hdrezka-sync/route.ts` parses `season` and `episode` from `.td.info` in the user's saved HDRezka library list. It parses `availableUpdate` from the `a.new-episode` link text.
+- The same route derives the title-level `watched` boolean from `.watched-row` or `.view.watched`. This is a title-level flag; it is not an episode-by-episode watch history.
+- `lib/library-integrity.ts` explicitly treats `season`, `episode`, `availableUpdate` and `date` as parser-owned fields refreshed from HDRezka. It does not treat them as personal episode progress.
+- `app/page.tsx` displays `season` + `episode` + optional `totalEpisodes` in the library table. The code does not establish that these values mean the last episode personally watched.
+
+### Google Edition source evidence
+
+- `Index.html` `parseSavedHtml()` likewise extracts `season` and `episode` from the saved-list `.td.info` text and `availableUpdate` from the `a.new-episode` text. It no longer assigns an incoming personal `status` from that parser.
+- `Code.gs` `SOURCE_FIELDS` includes `season`, `episode` and `totalEpisodes`; `USER_FIELDS` did not previously include a distinct episode-progress object. The source merge can therefore refresh the legacy season/episode values.
+- The current Details UI previously labelled these imported fields `Мій прогрес`, which conflated HDRezka catalogue/list position with the user's own watch position. The UI now labels them `Дані зі списку HDRezka` for HDRezka records and renders a separate `Мій прогрес` section only from `userProgress`.
+- The read-only inventory recorded in the handoff found 425 existing records, all with status `Смотрю`; the tracked `season`/`episode`/`totalEpisodes` fields were blank on the only record where present and absent on the other 424. There is no usable personal episode progress in those legacy fields to migrate.
+
+### Canonical ownership contract going forward
+
+| Field | Ownership | Meaning |
+|---|---|---|
+| `season` / `episode` | HDRezka source (legacy top-level fields) | Season and episode text parsed from the saved-library list; catalogue/list position, not personal watch progress. |
+| `availableUpdate` | HDRezka source | The source's new-episode/update link text. |
+| `seasonNavigation` | HDRezka source | Catalogue season/episode navigation structure. |
+| `selectedEpisode` | HDRezka source | Episode selected on the captured title page; not proof it was watched. |
+| `episodeSchedule` | HDRezka source | Source schedule/list of episode releases and availability. |
+| `userProgress` | User | Explicit personal watch position, represented as `{ season: number, episode: number, updatedAt: ISO-8601 string }`. |
+| `totalEpisodes` | Legacy / not yet fully classified | Preserve as-is. The current saved-list parser does not populate it; do not migrate or reinterpret it until its source semantics are verified. |
+
+Rules:
+
+1. Only an explicit user action may create or advance `userProgress`. Source refresh, metadata enrichment, selected page episode, schedule rows and list position must never advance it.
+2. `userProgress` is explicitly included in `USER_FIELDS`, excluded from `SOURCE_FIELDS` and excluded from `METADATA_ENRICHMENT_FIELDS`. Existing progress survives imports and metadata refresh even if an incoming source object contains a conflicting `userProgress` property.
+3. Do not migrate legacy `season` / `episode` into `userProgress`; they are source-owned catalogue/list values and the current 425-record inventory has no meaningful progress values there.
+4. Until a verified latest-available episode is available for a title, do not calculate remaining episodes or infer a new-episodes event from a guessed number. Keep the existing source update signal separate.
+5. The current UI displays source list position and explicit `userProgress` in separate Details sections. Editing controls for `userProgress`, progress-health tracking, failure thresholds and remaining-episode calculation remain future work.
+6. The current legacy `totalEpisodes` value is preserved but not treated as a verified source count or user progress.
+
+Verification performed in the feature branch:
+
+- Targeted V8 merge test: source `season` / `episode` update from 5 to 8 while existing `userProgress` remains at episode 3; existing personal status and note remain unchanged.
+- Static contract checks: `userProgress` is present in `USER_FIELDS` and absent from both source-owned and metadata-enrichment allowlists.
+- UI contract added: an HDRezka record labels the list position as `Дані зі списку HDRezka` and shows `userProgress` separately as `Мій прогрес`.
+- No library migration, Drive write, Apps Script deployment or Vercel modification was performed.
