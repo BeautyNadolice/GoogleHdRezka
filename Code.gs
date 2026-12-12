@@ -66,19 +66,38 @@ const METADATA_ENRICHMENT_FIELDS = Object.freeze([
  */
 function normalizeCanonicalMetadataUrl_(value) {
   if (typeof value !== "string" || !value.trim()) return null;
-  try {
-    const parsed = new URL(value.trim());
-    if (!/^https?:$/.test(parsed.protocol) || parsed.username || parsed.password) return null;
-    parsed.hostname = parsed.hostname.toLowerCase();
-    if ((parsed.protocol === "https:" && parsed.port === "443") ||
-        (parsed.protocol === "http:" && parsed.port === "80")) parsed.port = "";
-    parsed.hash = "";
-    let normalized = parsed.toString();
-    normalized = normalized.replace(/\/$/, "");
-    return normalized;
-  } catch (err) {
-    return null;
+  const input = value.trim();
+  const match = input.match(/^(https?):\\/\\/([^/?#]+)([^?#]*)(\\?[^#]*)?(?:#.*)?$/i);
+  if (!match) return null;
+
+  const protocol = match[1].toLowerCase();
+  const authority = match[2];
+  // Reject credentials and malformed authorities instead of guessing.
+  if (authority.indexOf("@") !== -1 || /\\s/.test(authority)) return null;
+
+  let host = authority.toLowerCase();
+  let port = "";
+  if (host.charAt(0) === "[") {
+    const close = host.indexOf("]");
+    if (close < 0) return null;
+    const suffix = host.slice(close + 1);
+    if (suffix && !/^:\\d+$/.test(suffix)) return null;
+    port = suffix ? suffix.slice(1) : "";
+    host = host.slice(0, close + 1);
+  } else {
+    const colon = host.lastIndexOf(":");
+    if (colon >= 0) {
+      port = host.slice(colon + 1);
+      if (!/^\\d+$/.test(port)) return null;
+      host = host.slice(0, colon);
+    }
+    if (!host || !/^[a-z0-9.-]+$/.test(host)) return null;
   }
+  if ((protocol === "https" && port === "443") ||
+      (protocol === "http" && port === "80")) port = "";
+  const path = (match[3] || "").replace(/\\/$/, "");
+  const query = match[4] || "";
+  return protocol + "://" + host + (port ? ":" + port : "") + path + query;
 }
 
 /**
