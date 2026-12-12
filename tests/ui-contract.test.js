@@ -216,6 +216,14 @@ assert.match(renderRecord(partialDetailsCases[4]), /Сезон 1/);
 
 
 const richRecord = { id: "rich", title: "Тест", url: "https://rezka.ag/film/test.html", poster: "https://rezka.ag/poster.jpg", original: "Original title", releaseState: "Очікується прем'єра", imdbRating: 8.4, translationPopularity: [{ name: "AniLibria", percentage: 72, rank: 1 }], translators: [{ name: "AniLibria", language: "Українська", premium: true, active: true }], franchiseParts: [{ title: "Поточний тайтл", year: 2026, url: "https://rezka.ag/film/test.html", current: true }, { title: "Інша частина", year: 2025, url: "https://rezka.ag/animation/adventures/56426-other.html", current: false }] };
+const progressSemanticsDetails = renderRecord({
+  id: "progress-semantics", title: "Progress semantics", source: "HDRezka",
+  season: "1 сезон", episode: "5 серия",
+  userProgress: { season: 1, episode: 3, updatedAt: "2026-12-01T10:00:00.000Z" }
+});
+assert.match(progressSemanticsDetails, /Дані зі списку HDRezka/, "Imported season/episode values must be labelled as source catalogue data");
+assert.match(progressSemanticsDetails, /Мій прогрес/, "Explicit userProgress must have its own personal-progress section");
+assert.match(progressSemanticsDetails, /3 серія/, "Personal progress must display the user's episode, not the source's latest episode");
 const richDetails = renderRecord(richRecord, [richRecord, { id: "other", rezkaId: "56426", url: "https://rezka.ag/animation/adventures/56426-other.html" }], 1);
 assert.match(richDetails, /Original title/);
 assert.match(richDetails, /Очікується прем&#39;єра/);
