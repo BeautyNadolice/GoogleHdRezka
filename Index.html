@@ -37,6 +37,20 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
 .sidebar:after{height:100%;background-image:linear-gradient(180deg,rgba(6,11,28,.32) 0%,rgba(6,11,28,.12) 38%,rgba(6,11,28,.2) 100%),url("https://hdrezka-tracker.vercel.app/images/hdrezka-sidebar-nightscape-4x.webp");background-size:cover;background-position:center center;opacity:.86}
 .hero{background-image:linear-gradient(90deg,rgba(7,13,31,.96) 0%,rgba(7,13,31,.74) 42%,rgba(7,13,31,.16) 100%),url("https://hdrezka-tracker.vercel.app/images/hdrezka-main-nightscape-4x.webp");background-size:cover;background-position:center 42%}
 @media(max-width:650px){body:before{opacity:.34;background-position:center top}.sidebar:after{display:none}.hero{background-position:center 44%}}
+
+.metadata-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.metadata-item{padding:10px 12px;border:1px solid #2e3e68;border-radius:11px;background:#0d172e;min-width:0}
+.metadata-item small{display:block;color:#9eafd1;font-size:10px;margin-bottom:3px}
+.metadata-item strong{display:block;font-size:12px;overflow-wrap:anywhere}
+.metadata-section{margin-top:16px;padding-top:13px;border-top:1px solid #2b3b64}
+.metadata-section h3{margin:0 0 9px;font-size:14px}
+.metadata-list{display:grid;gap:7px}
+.metadata-row{padding:9px 11px;background:#0d172e;border:1px solid #2e3e68;border-radius:10px;font-size:11px}
+.metadata-row small{display:block;color:#9eafd1;margin-top:3px}
+.metadata-muted{color:#9eafd1;font-size:11px}
+.detail-link{color:#d99bff;text-decoration:none}
+@media(max-width:650px){.metadata-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -144,6 +158,14 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
   </section>
 </div>
 
+<div id="details-modal" class="modal-bg hidden">
+  <section class="modal">
+    <div class="modal-head"><div><div class="eyebrow">ДАНІ ДЖЕРЕЛА</div><h2 id="details-title">Деталі тайтлу</h2></div><button class="close" id="details-close">×</button></div>
+    <div id="details-content"></div>
+    <div class="modal-actions"><button class="secondary" id="details-done">Закрити</button></div>
+  </section>
+</div>
+
 <div id="import-modal" class="modal-bg hidden">
   <section class="modal">
     <div class="modal-head"><div><div class="eyebrow">БЕЗПЕЧНИЙ ІМПОРТ</div><h2>Імпорт збереженої сторінки HDRezka</h2></div><button class="close" id="import-close">×</button></div>
@@ -228,6 +250,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
     $("list-title").textContent=active==="Все"?"Бібліотека":statusLabel(active);
     $("list-count").textContent=list.length+" тайтлів";
     $("cards").innerHTML=list.length?'<table class="library-table"><thead><tr><th>Назва</th><th>Тип</th><th>Статус</th><th>Сезон / Серія</th><th>Оновлення</th><th></th></tr></thead><tbody>'+list.map(cardHtml).join("")+'</tbody></table>':'<div class="empty">Записів немає. Зміни фільтр або додай перший тайтл.</div>';
+    $("cards").querySelectorAll("[data-detail]").forEach(b=>b.addEventListener("click",()=>openDetails(b.dataset.detail)));
     $("cards").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openEdit(b.dataset.edit)));
     $("cards").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>removeEntry(b.dataset.delete)));
   }
@@ -238,7 +261,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
     const season=[x.season,x.episode].filter(Boolean).join(" · ")||"—";
     const update=x.availableUpdate?'<span class="update-text">'+esc(x.availableUpdate)+'</span>':"—";
     const deleteButton=x.source==="Вручну"?'<button class="danger" data-delete="'+esc(x.id)+'" title="Видалити">×</button>':"";
-    return '<tr><td><div class="title-cell">'+poster+'<div><strong>'+esc(x.title)+'</strong><small>'+esc(source)+(x.date?" · "+esc(x.date):"")+'</small></div></div></td><td><span class="tag '+(["Фильм","Сериал","Мультфильм"].includes(x.kind)?"film":"")+'">'+esc(kindLabel(x.kind))+'</span></td><td><span class="pill '+statusClass(x.status)+'">'+esc(statusLabel(x.status))+'</span></td><td>'+esc(season)+'</td><td>'+update+'</td><td><div class="row-actions"><button class="secondary" data-edit="'+esc(x.id)+'" title="Редагувати">✎</button>'+deleteButton+'</div></td></tr>';
+    return '<tr><td><div class="title-cell">'+poster+'<div><strong>'+esc(x.title)+'</strong><small>'+esc(source)+(x.date?" · "+esc(x.date):"")+'</small></div></div></td><td><span class="tag '+(["Фильм","Сериал","Мультфильм"].includes(x.kind)?"film":"")+'">'+esc(kindLabel(x.kind))+'</span></td><td><span class="pill '+statusClass(x.status)+'">'+esc(statusLabel(x.status))+'</span></td><td>'+esc(season)+'</td><td>'+update+'</td><td><div class="row-actions"><button class="secondary" data-detail="'+esc(x.id)+'" title="Деталі" aria-label="Деталі">ⓘ</button><button class="secondary" data-edit="'+esc(x.id)+'" title="Редагувати">✎</button>'+deleteButton+'</div></td></tr>';
   }
   function openModal(id){$("entry-modal").classList.remove("hidden");editingId=id||null;const x=id?entries.find(e=>String(e.id)===String(id)):null;
     $("modal-title").textContent=x?"Редагувати тайтл":"Додати тайтл";$("modal-eyebrow").textContent=x?"РЕДАГУВАННЯ":"НОВИЙ ЗАПИС";
@@ -246,6 +269,63 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
     Object.keys(map).forEach(k=>$( "f-"+k).value=x?(x[map[k]]||""):(k==="kind"?"Аниме":k==="status"?"Смотрю":""));
   }
   function openEdit(id){openModal(id);}
+  function openDetails(id){
+    const x=entries.find(e=>String(e.id)===String(id));if(!x)return;
+    $("details-title").textContent=x.title||"Деталі тайтлу";
+    const line=(label,value)=>value==null||value===""?"":'<div class="metadata-item"><small>'+esc(label)+'</small><strong>'+esc(Array.isArray(value)?value.join(", "):value)+'</strong></div>';
+    const section=(title,body)=>body?'<section class="metadata-section"><h3>'+esc(title)+'</h3>'+body+'</section>':"";
+    let out='<div class="metadata-grid">'+[
+      line("Оригінальна назва",x.original),line("Тип",kindLabel(x.kind)),
+      line("Рік",x.releaseYear),line("Дата виходу",x.releaseDate),
+      line("Країна",x.country),line("Жанри",x.genres),
+      line("IMDb",x.imdbRating),line("Тривалість",x.duration),
+      line("Якість",x.quality),line("Вікове обмеження",x.ageRating),
+      line("Стан релізу",x.releaseState)
+    ].join("")+'</div>';
+    const description=x.description?'<p class="metadata-row">'+esc(x.description)+'</p>':"";
+    out+=section("Опис",description);
+    if(x.selectedEpisode){
+      const e=x.selectedEpisode;
+      const body='<div class="metadata-row"><strong>'+esc([e.seasonNumber?e.seasonNumber+" сезон":"",e.episodeNumber?e.episodeNumber+" серія":""].filter(Boolean).join(" · ")||"Вибрана серія")+'</strong>'+
+        (e.title?'<div>'+esc(e.title)+'</div>':"")+(e.originalTitle?'<small>'+esc(e.originalTitle)+'</small>':"")+
+        (e.releaseDate?'<small>Дата: '+esc(e.releaseDate)+'</small>':"")+
+        (typeof e.available==="boolean"?'<small>Доступність у каталозі: '+(e.available?"Є":"Не позначено")+'</small>':"")+'</div>';
+      out+=section("Вибрана на сторінці серія",body);
+    }
+    if(Array.isArray(x.seasonNavigation)&&x.seasonNavigation.length){
+      const body='<div class="metadata-list">'+x.seasonNavigation.map(season=>{
+        const eps=Array.isArray(season.episodes)?season.episodes:[];
+        return '<div class="metadata-row"><strong>Сезон '+esc(season.seasonNumber)+(season.selected?' · вибраний':"")+'</strong><small>'+esc(season.episodeCount||eps.length)+' серій</small>'+
+          (eps.length?'<small>'+eps.map(ep=>'Серія '+esc(ep.episodeNumber)+(ep.selected?' ✓':"")+(ep.quality?' · '+esc(ep.quality):"")).join(" · ")+'</small>':"")+'</div>';
+      }).join("")+'</div>';
+      out+=section("Сезони та навігація",body);
+    }
+    if(Array.isArray(x.episodeSchedule)&&x.episodeSchedule.length){
+      const body='<div class="metadata-list">'+x.episodeSchedule.map(ep=>{
+        const label=ep.positionLabel||([ep.seasonNumber?ep.seasonNumber+" сезон":"",ep.releaseYear||"",ep.episodeNumber?ep.episodeNumber+" серія":""].filter(Boolean).join(" · "));
+        return '<div class="metadata-row"><strong>'+esc(label)+'</strong>'+(ep.title?'<div>'+esc(ep.title)+'</div>':"")+
+          (ep.originalTitle?'<small>'+esc(ep.originalTitle)+'</small>':"")+
+          (ep.releaseDate?'<small>Дата: '+esc(ep.releaseDate)+'</small>':"")+
+          '<small>'+(ep.selected?"Вибрана на сторінці · ":"")+'Доступність: '+(ep.available?"Є":"Не позначено")+'</small></div>';
+      }).join("")+'</div>';
+      out+=section("Розклад серій",body);
+    }
+    if(Array.isArray(x.translators)&&x.translators.length){
+      out+=section("Переклади та озвучення",'<div class="metadata-list">'+x.translators.map(t=>'<div class="metadata-row"><strong>'+esc(t.name||"Переклад")+'</strong><small>'+[t.language,t.active?"Активний":null,t.premium?"Premium":null].filter(Boolean).map(esc).join(" · ")+'</small></div>').join("")+'</div>');
+    }
+    if(Array.isArray(x.franchiseParts)&&x.franchiseParts.length){
+      out+=section("Частини франшизи",'<div class="metadata-list">'+x.franchiseParts.map(p=>{
+        const url=safeWebUrl(p.url);
+        return '<div class="metadata-row">'+(url?'<a class="detail-link" target="_blank" rel="noopener" href="'+esc(url)+'">'+esc(p.title||"Частина")+'</a>':'<strong>'+esc(p.title||"Частина")+'</strong>')+
+          (p.year?'<small>'+esc(p.year)+'</small>':"")+'</div>';
+      }).join("")+'</div>');
+    }
+    const franchiseUrl=safeWebUrl(x.franchiseUrl);
+    if(franchiseUrl)out+=section("Франшиза",'<a class="detail-link" target="_blank" rel="noopener" href="'+esc(franchiseUrl)+'">Відкрити сторінку франшизи ↗</a>');
+    if(!out.replace(/<[^>]*>/g,"").trim())out='<p class="metadata-muted">Додаткових метаданих для цього запису поки немає.</p>';
+    $("details-content").innerHTML=out;
+    $("details-modal").classList.remove("hidden");
+  }
   function closeEntry(){$("entry-modal").classList.add("hidden");editingId=null;}
   async function saveEntry(){
     const title=$("f-title").value.trim();if(!title){alert("Введи назву.");return;}
@@ -373,6 +453,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
   $("history-open").onclick=()=>{$("history-panel").classList.toggle("hidden");if(!$("history-panel").classList.contains("hidden"))loadHistory();};
   $("history-refresh").onclick=$("backup-refresh").onclick=loadHistory;
   $("entry-close").onclick=$("entry-cancel").onclick=closeEntry;$("entry-save").onclick=saveEntry;
+  $("details-close").onclick=$("details-done").onclick=()=> $("details-modal").classList.add("hidden");
   $("import-open").onclick=()=>{$("import-modal").classList.remove("hidden");$("html-file").value="";$("import-message").textContent="Вибери HTML-файл.";pendingImport=null;$("import-commit").disabled=true;$("preview").classList.add("hidden");};
   $("import-close").onclick=$("import-cancel").onclick=()=>$("import-modal").classList.add("hidden");
   $("html-file").addEventListener("change",e=>analyzeImport(e.target.files[0]));$("import-commit").onclick=commitImport;$("reload").onclick=load;
