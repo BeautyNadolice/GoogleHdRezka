@@ -599,3 +599,19 @@ Next required gates:
 5. Verify the parser does not emit empty arrays when a block is missing or incomplete.
 6. Only after these checks, consider extending parser coverage to series/cartoon page templates.
 7. Do not connect this parser to live Drive writes or deploy it. A production metadata-only write path requires separate explicit authorization and its own preview/backup/lock/concurrency/read-back safeguards.
+
+
+## 15. Parser hardening follow-up (2026-12-12)
+
+The parser now prefers the visible `.b-post__description_text` synopsis over schema/Open Graph copies, because the saved Doctor Stone capture demonstrates that the schema description may be truncated. Schema description and Open Graph remain fallbacks only.
+
+The balanced-block scanner now respects quoted `>` characters, skips HTML comments and does not count self-closing tags as nested openings. This improves the fragment parser but does not make it a general-purpose HTML parser; script/style contents, malformed markup and unusual template structures still require fixture-led review.
+
+New regression assertions cover these scanner boundaries and a franchise current row that has no anchor/data-url. The previous row's approved anchor URL is still retained. The source branch contains these changes, but a new CI run covering them has not yet been confirmed. Earlier successful CI does not validate these follow-up commits.
+
+Remaining next steps:
+1. Add a clearly labeled sanitized Doctor Stone regression fragment covering actual translator list, encoded popularity tooltip and franchise rows. Current tests for popularity/franchise relations are synthetic, not byte-extracted from the saved capture.
+2. Obtain actual sanitized bytes or a user-supplied trimmed fragment; the current Project file retrieval path exposed search snippets but did not authorize raw-byte materialization.
+3. Run and inspect the complete GitHub Actions workflow for the latest branch commit.
+4. Review the parser against additional representative series/cartoon pages before expanding template claims.
+5. Keep the parser isolated; no Drive writes, deployment, import or Vercel Production changes.
