@@ -49,7 +49,7 @@ assert.match(html, /premium-mark/, "Premium translators must be visibly distingu
 assert.match(html, /franchise-current/, "The current franchise part must be highlighted");
 assert.match(html, /data-franchise-select=/, "Franchise parts must offer a safe preview selection");
 assert.match(html, /franchise-preview/, "Details must provide a franchise preview panel");
-assert.match(html, /Додавання до бібліотеки на цьому етапі вимкнене/, "Franchise preview must not write to the library");
+assert.match(html, /Автоматичного додавання немає/, "Franchise candidate preview must not write to the library");
 assert.match(html, /Вже є у бібліотеці/, "A franchise part already present in the library must be identified");
 
 
