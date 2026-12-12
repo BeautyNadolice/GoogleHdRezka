@@ -398,3 +398,14 @@ Relevant commits in this continuation:
 - Work only on `feature/rich-hdrezka-metadata-draft`; no main merge/rebase/cherry-pick.
 - No Drive/library.json writes, imports/restores, Apps Script deployment changes, `setupGoogleEdition()`, or Vercel modifications.
 - Preserve all existing 425 records and every unknown/personal field.
+
+### Final source snapshot at handoff
+- `Code.gs` blob: `0760707c401019fe1268072d94de5572ab0c16a1`.
+- `Index.html` blob: `0376cb51b03d5daee62470dc235026ea3dfcda3c`.
+- `tests/merge-contract.test.js` blob: `0977031d54affc8ebfa932b6e7ea42b539093ff2`.
+- `tests/ui-contract.test.js` blob: `4ca286ffea62703e1d10bafd651904524ac3374f`.
+- `RICH_METADATA_DATA_CONTRACT.md` blob: `4f1ab620cf48d7749fb5b40abf328ad053846747`.
+- `RICH_METADATA_IMPLEMENTATION_PLAN.md` blob: `92258a87970c6aaa14c3a8fd783d224b5a223fa2`.
+- `tests/TEST_PLAN.md` blob: `fa8da59e43a6a627bc94d5280cfc9161e3e0e60e`.
+- Backend/frontend JavaScript and both updated test files passed syntax compilation in the final read-back check. Targeted in-memory merge assertions also passed.
+- A final docs-only clarification records that `totalEpisodes` is in the legacy source merge allowlist but its semantic origin remains unverified; do not use it as a remaining-episode count without further evidence.
