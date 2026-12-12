@@ -302,7 +302,13 @@ function parseHdrezkaMetadataHtml_(html, options) {
       };
       const yearMatch = yearText.match(/\b((?:19|20|21)\d{2})\b/);
       if (yearMatch) part.year = Number(yearMatch[1]);
-      if (href && isApprovedHdrezkaPageUrl_(href)) part.url = href;
+      if (href && isApprovedHdrezkaPageUrl_(href)) {
+        part.url = href;
+      } else if (part.current && canonical && isApprovedHdrezkaPageUrl_(canonical)) {
+        // The current franchise row often omits href/data-url because it
+        // represents the page already open. Reuse this page's canonical URL.
+        part.url = canonical;
+      }
       parts.push(part);
     });
     if (parts.length) result.franchiseParts = parts;
