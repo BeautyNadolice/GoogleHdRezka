@@ -404,3 +404,74 @@ The first two are tied to mutually exclusive personal-status contexts in normal 
 8. Changing personal status hides ineligible states without deleting history or silently changing the personal status.
 
 No parser, UI, Drive data or deployment changes are included in this design update.
+
+## 16. Watch-progress synchronization contract (design, 2026-12-12)
+
+### Separate what the user watched from what the source offers
+
+- Do not use one season/episode pair to represent both user progress and source availability. These are different facts.
+- User progress is the last position the user confirmed/recorded. Source availability is the latest position/count HDRezka explicitly reports as available.
+- Keep existing legacy `season`, `episode`, and `totalEpisodes` readable during migration. Before changing their meaning or writing new fields, inspect the current Code.gs and library schema and produce a migration map. Never silently reinterpret existing values.
+- Proposed logical model: user progress (season + episode, with optional episode identity); source availability (season(s), latest available episode/total where explicitly known); observation health (last successful check, last attempted check, consecutive unknown/failure count and reason).
+- Source refresh may update source availability only. It must not advance, reset or overwrite user progress.
+
+### Source observation rules
+
+- A progress value is usable only when the captured page clearly identifies the title and the relevant season/episode/count. Store source URL and capture time with the observation.
+- Distinguish a successful observation with a known value, a successful observation that explicitly establishes no available episode, an unknown/omitted value, an inaccessible page, and a parse failure. Unknown is never zero.
+- Missing season/episode/count, a changed page layout, an empty parsed field, or a failed request is not evidence that episodes were removed.
+- Keep the last successful source-availability snapshot when a later check is unknown or fails. Do not clear the user's last confirmed progress.
+- Compare only successful, sufficiently complete observations. A partial response may update an independently verified field, but cannot be treated as a complete snapshot or used to infer deletions.
+
+### New-episode calculation
+
+- Compare source-verified available episode positions with the user's last confirmed progress within the same season/episode sequence.
+- Show «Нові серії» only when at least one source-verified episode is beyond the user's progress. Do not infer this from a changed total alone if season identity or numbering is ambiguous.
+- Keep the user's progress unchanged. Display progress and availability separately, e.g. «4 сезон · переглянуто 2» plus «доступно ще 13 серій» only when the counts support that calculation.
+- If the user progress is unknown, do not claim a precise remaining count. Show only verified availability or no count.
+- If the source reports a new season, compare it as a season transition, not as episode 1 being greater than an earlier season's episode number. Preserve the last confirmed progress until the user updates it.
+- A title marked «Переглянуто» does not receive «Нові серії» for ordinary episode additions. A genuinely new season or franchise part may be surfaced through the corresponding separate event, without changing the personal status.
+
+### Seasons, specials, OVAs and nonstandard numbering
+
+- Treat season identity as part of the episode key. Episode 1 in season 2 is not episode 1 in season 1.
+- Do not merge specials, OVA/ONA, films, recap episodes or franchise parts into a numbered TV season solely because the title is similar.
+- Prefer a stable source episode ID or canonical episode URL when the captured source exposes one. Otherwise use a conservative composite of title-page ID, season identifier, episode number and explicit special/type label.
+- Preserve source labels such as «Special», «OVA», «ONA», «Фильм» and source numbering when present. Do not normalize unusual numbering into a guessed sequential count.
+- If HDRezka numbering is missing, duplicated, reordered or ambiguous, retain the raw observed label and mark availability comparison as uncertain; do not generate a false new-episode event.
+- A special or OVA that is an explicit franchise part is handled by the franchise relationship workflow. It is not automatically counted as a new episode in the main season.
+
+### User edits and reconciliation
+
+- Explicit user progress edits are authoritative and update the user's progress baseline.
+- After an explicit progress edit, recalculate pending «Нові серії» against the latest known source availability. Do not delete the source snapshot.
+- If a user marks a title watched, keep that personal status even when new ordinary episodes appear. The progress can remain as recorded.
+- If a user corrects progress downward or changes season, accept the edit; do not automatically “correct” it back from HDRezka.
+- A source-side reduction in episode count is not a request to reduce user progress. Retain the last-known availability snapshot and mark the new observation for review if the contradiction is material.
+
+### Failure handling
+
+- Track last attempt separately from last successful observation.
+- One failed/unknown check does not show a persistent warning.
+- Repeated failures may show «Статус перегляду неясний» as a secondary warning, while keeping last-known progress and availability visible. The failure threshold must be a named configurable constant and settled during implementation/tests.
+- A successful, sufficiently complete observation clears the uncertainty counter. A partial observation must not clear uncertainty for fields it did not verify.
+- Never interpret a temporary site challenge, login state, missing player, empty page or parser mismatch as zero episodes or as a completed title.
+
+### Required isolated tests
+
+1. User progress stays at episode 2 when source availability grows from 2 to 6.
+2. Missing episode/count preserves last-known values and creates no deletion.
+3. Explicit zero/no episodes is distinct from missing/unknown.
+4. New season is not compared numerically with the previous season's episode number.
+5. Specials/OVA/ONA/films are not silently folded into a numbered season.
+6. Ambiguous or duplicate episode numbering creates no confident «Нові серії» event.
+7. A watched title does not receive «Нові серії» for ordinary episode additions.
+8. Explicit user progress edits remain authoritative after sync.
+9. A source-side count reduction never lowers user progress.
+10. One failure does not create a persistent uncertainty warning; repeated failures follow the configured threshold.
+11. Partial observations do not erase other fields or falsely clear their uncertainty.
+12. Parser failure and source unavailability preserve cached progress and availability.
+
+### Evidence boundary
+
+The currently inspected saved fixtures establish title-page metadata, translator and franchise structures, but do not yet establish a complete, stable set of selectors for episode progress across series/anime/cartoon templates. Before implementing the progress parser, inspect actual saved `/continue/` and episode/player HTML fixtures and record selectors per page template. Until then, the above is the behavioral contract, not a claim that the source parser is ready.
