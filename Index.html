@@ -334,7 +334,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
       try{const u=new URL(safe);return (u.origin+u.pathname).replace(/\/$/,"").toLowerCase();}catch(_){return "";}
     };
     let matches=[],matchBy="";
-    if(id&&/^\\d+$/.test(id)){
+    if(id&&/^\d+$/.test(id)){
       matchBy="rezkaId";
       matches=records.filter(entry=>entry&&String(entry.id)!==String(currentEntryId)&&String(entry.rezkaId||"").trim()===id);
     }else{
