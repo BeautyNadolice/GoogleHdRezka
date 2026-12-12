@@ -390,9 +390,10 @@ function extractFirstHtmlBlockByAttribute_(html, attributeName, attributeValue) 
 
 
 function hasHtmlClass_(html, className) {
-  const tags = html.match(/<[a-z][a-z0-9]*\b[^>]*>/gi) || [];
-  return tags.some(function (tag) {
-    return getHtmlAttribute_(tag, "class").split(/\s+/).indexOf(className) !== -1;
+  const tokens = scanHtmlTagTokens_(html);
+  return tokens.some(function (token) {
+    return !token.closing &&
+      getHtmlAttribute_(token.raw, "class").split(/\s+/).indexOf(className) !== -1;
   });
 }
 
@@ -442,14 +443,17 @@ function getHtmlAttribute_(tagHtml, attributeName) {
 }
 
 function extractMetaContent_(html, attrName, attrValue) {
-  const tags = html.match(/<meta\b[^>]*>/gi) || [];
-  for (let i = 0; i < tags.length; i++) {
-    if (getHtmlAttribute_(tags[i], attrName) === attrValue) {
-      return getHtmlAttribute_(tags[i], "content");
+  const tokens = scanHtmlTagTokens_(html);
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (!token.closing && token.tagName === "meta" &&
+        getHtmlAttribute_(token.raw, attrName) === attrValue) {
+      return getHtmlAttribute_(token.raw, "content");
     }
   }
   return "";
 }
+
 
 function htmlText_(html) {
   // Remove raw-text blocks and comments before token-based tag stripping.
