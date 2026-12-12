@@ -188,3 +188,17 @@ The personal library already contains 425 imported records (Anime 229, Multfilm 
 The first successful metadata capture is the baseline for future change detection. A translator, franchise part or release state discovered during this first capture is not automatically a “new” event. Subsequent successful snapshots are compared with this baseline to detect actual changes.
 
 Initial metadata enrichment must not reset watch progress or personal status and must not repeat the original continue-list import. Routine progress sync is a separate job. Every existing record must have an explicit enrichment outcome before the initial scan is considered complete; unavailable metadata may remain blank rather than being guessed.
+
+
+## Franchise relationships and adding newly discovered parts (confirmed design, 2026-12-12)
+
+- HDRezka's explicit franchise link and ordered parts list are the source of truth for franchise membership. Similar title text alone is not enough to establish a relationship.
+- The detail card may display related parts that are not yet in the user's library. Franchise membership and library membership are separate concepts.
+- Keep the HDRezka source order and highlight the row marked `current`. The current flag is not watch progress and does not change personal status.
+- Clicking a part selects/opens that title within the detail experience. If its metadata is not yet in the library, show the source title/year/link and allow the user to inspect it.
+- A newly discovered part is not automatically added to the library. Show a short system state such as «Нова частина» and require an explicit user action to add the selected title. Do not add every part in the franchise automatically.
+- Before adding, preview title, year, type and canonical URL, then use the normal metadata validation/import flow. Personal status is chosen by the user or explicitly confirmed in the preview; never silently assign one.
+- Prevent duplicates by stable HDRezka `rezkaId` first and exact canonical URL second. If either matches an existing record, link the existing record to the franchise rather than creating a duplicate.
+- One actual title page has one library record even if it appears in several franchise lists. Store franchise relationships separately from the title record.
+- Ambiguous title-only matches must be reviewed, not merged or added automatically.
+- Update franchise membership only from a successfully parsed complete snapshot. Missing data or a failed/partial parse must not erase previously known parts. Reordering/renaming an existing part updates its relationship metadata, not create another record.
