@@ -104,7 +104,7 @@ The user explicitly requires IMDb only. Kinopoisk must not be fetched, parsed in
 
 - These fixtures confirm several film and anime-page selectors, but do not prove that every cartoon/series template uses identical markup.
 - The direct trailer URL remains unverified. The .show-trailer action and data-id are not a direct YouTube URL.
-- IMDb extraction and exact source element remain to be verified against fixtures; never map Kinopoisk franchise ratings to IMDb.
+- IMDb extraction is confirmed on the inspected Doctor Stone and film fixtures via `span.b-post__info_rates.imdb`; this does not prove every page template. Never map Kinopoisk or World Art values to IMDb.
 - No minimum-view threshold was found in the captured popularity tooltip; do not invent one.
 - Do not commit raw saved HTML fixtures into the repository: saved pages may contain account/session identifiers and other private page state. Keep them local to the audit.
 - This document contains no cookies, session tokens, account identifiers, or raw page source.
@@ -132,3 +132,15 @@ The original saved HTML file `Wklejony tekst(8).txt` was re-opened and inspected
 - Info-table values must be associated with their row label; positional assumptions are unsafe.
 - Keep the raw displayed release-date string when a deterministic date parser cannot normalize it.
 - This fixture does not prove that the same selectors exist on every series/cartoon template; those templates still require separate captures.
+
+
+## Sanitized repository fixtures — 2026-12-12
+
+Two minimized selector-preserving HTML fragments were added under `tests/fixtures/`:
+
+- `doctor-stone.html`: title/original title, canonical page URL, synopsis meta, poster link/image, IMDb-only rating and votes, labeled information rows, genre spans, duration, and trailer action.
+- `amziah-king-film.html`: title/original title, poster link/image, IMDb-only rating and votes, and translator list with source IDs, active marker and Premium marker.
+
+The fragments intentionally omit scripts, navigation, player payloads, account controls, cookies, session identifiers and unrelated page content. They are not byte-for-byte copies of the saved HTML. A safety test scans all HTML fixtures for session/account material and script tags. The test has been added but has not yet been executed in a local Node checkout.
+
+Do not infer missing values from these fragments. In particular, the film's locally saved thumbnail path is retained only as the captured relative source path; it is not a stable public URL. Full page HTML remains outside the repository.
