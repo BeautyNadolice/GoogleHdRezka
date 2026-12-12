@@ -192,3 +192,12 @@ Commits:
 - daa967b0c92afdb616f8d1c5e8b8dc8b23b57611 — corrected scanner regex escaping discovered during source review.
 
 **Validation status:** source and tests are committed to the isolated feature branch. A new GitHub Actions run for these commits has not yet been confirmed. Do not treat the latest changes as CI-verified until the workflow run is observed. No raw saved HTML, account/session material, cookies or tokens were added.
+
+
+## Regression caught and corrected — 2026-12-12
+
+The tokenizer refactor initially caused the parser to return only one translator from the six-item Amzia King UL. CI caught this immediately (`48926227708`, then repeated in `48926237177`). The issue was in the class-block collection path; the parser now retains all matching sibling LI controls from the HDRezka UL template, while still using the balanced scanner for other containers.
+
+A subsequent CI run (`48926424761`, commit `b2e88af`) passed all four workflow checks: fixture safety, metadata parser/merge contracts, merge contract and UI contract. The next refactor (`5208096`, run `48926448930`) also passed all four checks. This includes the six-translator fixture assertion, the quoted-`>`/comment/self-closing scanner tests, and current franchise part without URL.
+
+Additional hardening after run 26: class checks and meta extraction now use the quote-aware tokenizer; script/style raw-text blocks are skipped by the scanner so tag-like strings inside scripts cannot prematurely close an outer fragment. A regression test was added for a fake `</main>` string inside a script. CI for this final raw-text change has not yet been confirmed.
