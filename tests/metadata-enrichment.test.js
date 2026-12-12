@@ -153,6 +153,13 @@ assert.strictEqual(context.__test.extractHtmlBlocksByClass_(quotedTagHtml, 'entr
 assert.ok(context.__test.extractFirstTag_(quotedTagHtml, 'img').includes('src="x > y"'));
 assert.strictEqual(context.__test.htmlText_('<span title="x > y">Visible &amp; text</span><!-- hidden -->'), 'Visible & text');
 
+const scriptEdge = parseHdrezkaMetadataHtml_(
+  '<main class="b-post"><script>const fake = "</main><div>";</script>' +
+  '<div class="b-post__title"><h1 itemprop="name">Script-safe title</h1></div></main>'
+);
+assert.strictEqual(scriptEdge.title, 'Script-safe title');
+
+
 assert.strictEqual(scannerEdge.description, 'Full visible synopsis');
 
 const filmHtml = fs.readFileSync(path.join(fixtureDir, 'amziah-king-film.html'), 'utf8');
