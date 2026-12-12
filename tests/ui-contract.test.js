@@ -63,7 +63,7 @@ const horton = parseMetadata(fs.readFileSync(path.join(fixtureDir, "horton-carto
 const kisMeow = parseMetadata(fs.readFileSync(path.join(fixtureDir, "kis-meow-cartoon.html"), "utf8"));
 const doctor = parseMetadata(fs.readFileSync(path.join(fixtureDir, "doctor-stone-relations.html"), "utf8"));
 const film = parseMetadata(fs.readFileSync(path.join(fixtureDir, "amziah-king-film.html"), "utf8"));
-const legacy = { id: "legacy", title: "Старий запис", kind: "Аниме", status: "Смотрю", season: "", episode: "", note: "keep" };
+const legacy = { id: "legacy", title: "Старий запис", status: "Смотрю", season: "", episode: "", note: "keep" };
 
 const openDetailsStart = script.indexOf("function openDetails(id){");
 const openDetailsEnd = script.indexOf("function closeEntry()", openDetailsStart);
@@ -82,7 +82,7 @@ function renderRecord(record) {
     String(value == null ? "" : value).replace(/[&<>"']/g, c =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
     value => value || "Інше",
-    value => { try { const u = new URL(String(value || ""), "https://rezka.ag/"); return /^https?:$/.test(u.protocol) ? u.href : ""; } catch (_) { return ""; } }
+    value => { if (typeof value !== "string" || !value.trim()) return ""; try { const u = new URL(value.trim(), "https://rezka.ag/"); return /^https?:$/.test(u.protocol) ? u.href : ""; } catch (_) { return ""; } }
   );
   handler(record.id || "test");
   assert.strictEqual(nodes["details-modal"].classList.removed, true, "Details modal should open");
@@ -118,6 +118,7 @@ assert.doesNotMatch(filmDetails, /Розклад серій|Сезони та н
 const legacyDetails = renderRecord(legacy);
 assert.match(legacyDetails, /Додаткових метаданих для цього запису поки немає/);
 assert.doesNotMatch(legacyDetails, /undefined|null/);
+assert.doesNotMatch(legacyDetails, /href="https:\/\/rezka\.ag\//, "Missing franchise URL must not become a link to the site root");
 
 const hostileDetails = renderRecord({
   id: "hostile", title: '<img src=x onerror="alert(1)">',
