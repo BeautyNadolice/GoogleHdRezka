@@ -128,3 +128,53 @@ These are personal library statuses (`status`), not substitutes for source metad
 ## 11. Current decision
 
 No production implementation is committed yet. Fixture evidence is now sufficient to begin an isolated parser prototype, but IMDb extraction, direct trailer URL extraction and additional page-template coverage remain open. The working branch is isolated from `main`; no Google Drive data, Apps Script deployment or Vercel production resource has been changed.
+
+
+## 12. Confirmed synchronization and system-status behavior (2026-12-12)
+
+The user clarified that the library should use compact **system statuses on the title row/card**, not separate notification messages. The Vercel screenshot supplied on 2026-12-12 is the visual/behavioral reference for this row layout; Vercel itself remains read-only and must not be changed.
+
+### User-owned and system-owned state
+
+- User-owned personal status is selected by the user (examples confirmed: watching, watched, postponed, not released, waiting for a good voice-over).
+- System-owned status is calculated by Tracker and is not manually selectable. Examples: `Нові серії`, `Статус перегляду неясний`, `Реліз вийшов — перевір озвучку`, and a short new-franchise-part state where appropriate.
+- A system status is displayed in place of the ordinary personal-status badge on the compact row, but it must not overwrite the stored personal status.
+- Keep progress and availability text as separate fields/visual elements, following the supplied Vercel example: season/current episode plus a compact phrase such as «дивитись ще 13 серій у 4 сезоні».
+- UI strings should be Ukrainian and short. For new episodes use exactly the concise label «Нові серії»; do not enumerate episode numbers in the status badge. Availability/progress text alongside it can show the remaining count and season.
+
+### New episode detection
+
+- Compare the latest source-verified available episode/season data with the last user-confirmed watch progress.
+- If additional episodes exist beyond the user's progress, calculate the system status «Нові серії».
+- Do not advance user progress merely because new episodes appeared. If the user remains on episode 2 while episodes 3–6 are released, progress remains episode 2 and availability reflects the new total.
+- Multiple new episodes still produce one compact status, not multiple notifications.
+- If the user marks a title as watched, ordinary newly added episodes must not automatically replace that personal status with «Нові серії». A genuinely new season or franchise continuation may still be surfaced as a separate system event/state.
+
+### Missing progress must never erase known progress
+
+- A missing progress field in a sync response is **unknown**, not zero, not episode 1, and not a deletion instruction.
+- Preserve the last successfully captured season, episode, and known episode total when the source response omits them or parsing fails.
+- Track the result of progress retrieval separately from the progress value itself (e.g. last successful observation, consecutive failed/unknown checks, last check time and diagnostic reason).
+- After repeated checks fail to establish current progress, show a small red secondary message «Статус перегляду неясний». Do not replace the last known progress text.
+- A single transient failure should not immediately produce a persistent warning; the threshold for repeated failures must be configurable/explicitly settled during implementation.
+- A later successful observation clears the uncertainty state and updates progress only from verified data.
+- Explicit user action (e.g. marking as watched or editing progress) remains authoritative; source refresh must not silently undo it.
+
+### Release and translation checks
+
+- For a title previously marked «Не вийшов», when the source explicitly indicates that the release has occurred, show a short system status such as «Реліз вийшов — перевір озвучку». Do not decide whether a translation is acceptable.
+- For a released title with personal status «Очікується хороша озвучка», detect newly appearing **non-Premium** translator options. Show a short system status «Вийшла нова озвучка» / «Перевір озвучку» for user review.
+- Premium-only additions do not trigger this status and do not clear or change the personal waiting status. Premium is treated as paid and not suitable for satisfying this user's waiting criterion.
+- The user manually inspects the new translator and decides whether to retain the waiting status or change it. Tracker never grades translation quality or changes personal status automatically.
+- The same short system-state approach applies to new franchise parts/seasons; do not send repeated standalone notifications for unchanged events.
+
+### Four synchronization jobs
+
+1. Initial full library population: collect all available verified metadata for each imported title, with preview and explicit confirmation.
+2. Routine library sync: update watch-list progress, newly available episodes, and newly added items from the user's continue/watch-later list.
+3. Continuation/franchise scan: detect new seasons, films, OVAs, specials and related parts using HDRezka franchise relationships, not title-name similarity alone.
+4. Release/translation scan: detect release-state changes and new non-Premium translation options for titles the user is waiting on.
+
+### Two acquisition adapters, one processing pipeline
+
+Prepare the design for both browser-assisted Brave capture and a future Google Apps Script direct-fetch adapter. Both must feed the same validation, parsing, normalization, matching, diff, preview, merge and audit pipeline. The direct Google adapter is an unproven future option; a one-time cookie transfer does not guarantee durable authenticated access. Never log or store credentials/cookies in the library, GitHub or sync logs. Do not implement cookie extraction or anti-bot circumvention. If direct retrieval fails or expires, the browser-assisted route remains the fallback.
