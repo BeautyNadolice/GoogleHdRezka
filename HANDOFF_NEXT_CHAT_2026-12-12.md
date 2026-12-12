@@ -181,3 +181,10 @@ GitHub Actions run #38 (`48928479175`) for test commit `208bd944dc9643fba46433d4
 Latest branch head at handoff update: `2480242711aa1afce35bd7af87e3706b309f0cb3`. Compare against main: diverged, 124 commits ahead and 1 behind. No merge, rebase or cherry-pick was performed. No Drive/library.json, Apps Script deployment, Script Properties or Vercel Production operation was performed.
 
 Current validated fixture families: Doctor Stone TV4 (anime relations), Amzia King (film translators), By the Grace of the Gods TV1 (series translators/franchise URL), plus the earlier general title-page fixtures. A representative cartoon page and franchise landing-page capture are still missing. Do not infer universal support from these examples.
+
+
+## Archive inventory check — cartoon fixture still unavailable (2026-12-12)
+
+Rechecked the currently attached conversation archives. The main HTML archive is the By the Grace of the Gods TV1 page; the companion `_files.zip` contains downloaded page resources and an embedded `saved_resource.html`, plus resources for the Wistoria page, but it does not contain a standalone cartoon title-page HTML. No cartoon title-page fixture can be responsibly reconstructed from library export records or resource files alone.
+
+The personal library export contains suitable candidate cartoon titles/URLs, including «Кис Мяу» (`https://hdrezka-home.tv/cartoons/comedy/82111-kis-myau-2024.html`) and «Хортон» (`https://hdrezka-home.tv/cartoons/adventures/82657-horton-2025.html`). These URLs identify candidates only; they are not saved-page evidence. To proceed, obtain a normal browser-saved full HTML page for one cartoon title and its companion `_files` directory/ZIP if available. Do not fetch it by bypassing Anubis/CAPTCHA, and do not infer selectors from the library export.
