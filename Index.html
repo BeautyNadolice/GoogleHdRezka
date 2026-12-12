@@ -94,6 +94,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
 .franchise-select{display:block;margin-top:7px;padding:6px 9px;font-size:10px}
 .franchise-select.selected{border-color:#b56bea;background:#39204f;color:#f1d8ff}
 .franchise-preview{margin-top:12px;padding:12px;border:1px solid #6b4a91;border-radius:12px;background:linear-gradient(145deg,#211b3c,#101b35)}
+.franchise-preview-poster{display:block;width:112px;max-height:168px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;border:1px solid #35466e;margin:8px 0;background:#1a294d}
 .franchise-preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .franchise-preview-head span{font-size:10px;color:#c5b1e5}
 .preview-new-mark{display:inline-block;margin:7px 0;color:#ffd98a}
@@ -446,6 +447,7 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
                 const complete=response.completeness||{present:[],missing:[]};
                 const fieldNames={title:"Назва",original:"Оригінальна назва",poster:"Постер",description:"Опис",releaseYear:"Рік",genres:"Жанри",country:"Країна",imdbRating:"IMDb",kind:"Тип",translators:"Переклади"};
                 resultHost.innerHTML='<div class="franchise-preview-head"><strong>Метадані зі збереженої сторінки</strong><span>Перевірка пройдена · без запису</span></div>'+
+                  (safeWebUrl(candidate.poster)?'<img class="franchise-preview-poster" src="'+esc(safeWebUrl(candidate.poster))+'" alt="Постер '+esc(candidate.title||"")+'" loading="lazy">':"")+
                   '<div class="metadata-row"><strong>'+esc(candidate.title||"Назва не знайдена")+'</strong>'+
                   (candidate.original?'<small>'+esc(candidate.original)+'</small>':"")+
                   (candidate.releaseYear?'<small>Рік: '+esc(candidate.releaseYear)+'</small>':"")+
