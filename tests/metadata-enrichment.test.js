@@ -5,11 +5,11 @@ const assert = require('assert');
 const toPlain = value => JSON.parse(JSON.stringify(value));
 
 let source = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8');
-source += '\n;globalThis.__test={APP,previewMetadataEnrichment_,normalizeCanonicalMetadataUrl_,parseHdrezkaMetadataHtml_,extractFirstHtmlBlockByAttribute_,extractHtmlBlocksByClass_,extractFirstTag_,htmlText_,scanHtmlTagTokens_,extractFirstHtmlBlock_};';
+source += '\n;globalThis.__test={APP,previewMetadataEnrichment_,previewFranchiseCandidateHtml,normalizeCanonicalMetadataUrl_,parseHdrezkaMetadataHtml_,extractFirstHtmlBlockByAttribute_,extractHtmlBlocksByClass_,extractFirstTag_,htmlText_,scanHtmlTagTokens_,extractFirstHtmlBlock_};';
 const context = { Map, Set, Date, JSON, Object, String, Number, Array, Math, URL };
 vm.createContext(context);
 vm.runInContext(source, context);
-const { APP, previewMetadataEnrichment_, normalizeCanonicalMetadataUrl_, parseHdrezkaMetadataHtml_ } = context.__test;
+const { APP, previewMetadataEnrichment_, previewFranchiseCandidateHtml, normalizeCanonicalMetadataUrl_, parseHdrezkaMetadataHtml_ } = context.__test;
 
 const base = [
   {
@@ -408,3 +408,45 @@ assert.deepStrictEqual(toPlain(kisMeow.episodeSchedule.map(item => [
 assert.ok(kisMeow.episodeSchedule.every(item => !Object.prototype.hasOwnProperty.call(item, 'id')));
 assert.ok(kisMeow.episodeSchedule.every(item => !Object.prototype.hasOwnProperty.call(item, 'watched')));
 
+
+
+const franchiseCandidateHtml = `
+<!doctype html><html><head><meta property="og:url" content="https://rezka.ag/animation/adventures/56426-doctor-stone.html"></head>
+<body><main class="b-post">
+<div class="b-post__title">Doctor Stone: New World</div>
+<div class="b-post__origtitle">Dr. Stone</div>
+<div class="b-sidecover"><a href="https://img.example/poster.jpg"><img src="https://img.example/poster-small.jpg"></a></div>
+<div class="b-post__description_text">A verified synopsis.</div>
+<table class="b-post__info"><tr><td class="l">Дата выхода:</td><td>2025</td></tr><tr><td class="l">Страна:</td><td>Япония</td></tr></table>
+</main></body></html>`;
+const candidatePreview = previewFranchiseCandidateHtml(
+  franchiseCandidateHtml,
+  "https://hdrezka-home.tv/animation/adventures/56426-doctor-stone.html",
+  "56426"
+);
+assert.strictEqual(candidatePreview.ok, true);
+assert.strictEqual(candidatePreview.readOnly, true);
+assert.strictEqual(candidatePreview.candidate.rezkaId, "56426");
+assert.strictEqual(candidatePreview.candidate.title, "Doctor Stone: New World");
+assert.strictEqual(candidatePreview.candidate.original, "Dr. Stone");
+assert.strictEqual(candidatePreview.candidate.description, "A verified synopsis.");
+assert.strictEqual(candidatePreview.identity.rezkaId, "56426");
+assert.ok(candidatePreview.completeness.present.includes("title"));
+assert.ok(candidatePreview.completeness.missing.includes("kind"));
+assert.throws(() => previewFranchiseCandidateHtml(
+  franchiseCandidateHtml,
+  "https://hdrezka-home.tv/animation/adventures/99999-other.html",
+  "99999"
+), /FRANCHISE_ID_MISMATCH/);
+assert.throws(() => previewFranchiseCandidateHtml(
+  franchiseCandidateHtml,
+  "https://evil.example/animation/adventures/56426-doctor-stone.html",
+  "56426"
+), /FRANCHISE_EXPECTED_URL_INVALID/);
+assert.throws(() => previewFranchiseCandidateHtml(
+  "<html><body><main class='b-post'><div class='b-post__title'>No canonical</div></main></body></html>",
+  "https://rezka.ag/animation/adventures/56426-doctor-stone.html",
+  "56426"
+), /FRANCHISE_CANONICAL_MISSING/);
+
+console.log('Franchise candidate HTML preview checks passed.');
