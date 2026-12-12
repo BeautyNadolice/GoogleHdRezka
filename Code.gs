@@ -205,17 +205,21 @@ function parseHdrezkaMetadataHtml_(html, options) {
     extractFirstHtmlBlock_(post, "div", "b-translators__list") ||
     extractFirstHtmlBlockByAttribute_(post, "id", "translators-list");
   if (translatorsBlock) {
-    const items = translatorsBlock.match(/<li\b[^>]*>[\s\S]*?<\/li>/gi) || [];
+    let items = extractHtmlBlocksByClass_(translatorsBlock, "b-translator__item");
+    if (!items.length) items = translatorsBlock.match(/<li\b[^>]*>[\s\S]*?<\/li>/gi) || [];
     const translators = [];
     items.forEach(function (item) {
-      const className = getHtmlAttribute_(item, "class");
-      const id = getHtmlAttribute_(item, "data-translator_id");
-      const titleAttr = getHtmlAttribute_(item, "title");
+      const open = item.match(/^<([a-z][a-z0-9]*)\b[^>]*>/i);
+      const openingTag = open ? open[0] : "";
+      const className = getHtmlAttribute_(openingTag, "class") || getHtmlAttribute_(item, "class");
+      const id = getHtmlAttribute_(openingTag, "data-translator_id") || getHtmlAttribute_(item, "data-translator_id");
+      const titleAttr = getHtmlAttribute_(openingTag, "title");
       const name = (titleAttr || htmlText_(item)).trim();
       if (!name) return;
       const translator = { name: name };
       if (id && /^\d+$/.test(id)) translator.translatorId = id;
-      translator.premium = /(?:^|\s)b-prem_translator(?:\s|$)/.test(className);
+      translator.premium = /(?:^|\s)b-prem_translator(?:\s|$)/.test(className) ||
+        hasHtmlClass_(item, "b-prem_translator");
       translator.active = /(?:^|\s)active(?:\s|$)/.test(className);
       const languageImage = extractFirstTag_(item, "img");
       const language = languageImage ?
@@ -224,6 +228,71 @@ function parseHdrezkaMetadataHtml_(html, options) {
       translators.push(translator);
     });
     if (translators.length) result.translators = translators;
+  }
+
+  // Popularity is a separate viewer-preference tooltip; it is not translator availability.
+  const popularityHelp = extractFirstTagByClass_(post, "span", "b-rgstats__help");
+  const popularityTitle = popularityHelp ? getHtmlAttribute_(popularityHelp, "title") : "";
+  if (popularityTitle) {
+    const tooltip = htmlEntityDecode_(popularityTitle);
+    const rows = extractHtmlBlocksByClass_(tooltip, "b-rgstats__list_item");
+    const popularity = [];
+    rows.forEach(function (row, index) {
+      const nameBlock = extractFirstTagByClass_(row, "span", "title") ||
+        extractFirstTagByClass_(row, "div", "title");
+      const percentBlock = extractFirstTagByClass_(row, "span", "count") ||
+        extractFirstTagByClass_(row, "div", "count");
+      if (!nameBlock || !percentBlock) return;
+      const nameTag = nameBlock.match(/^<([a-z]+)/i)[1];
+      const percentTag = percentBlock.match(/^<([a-z]+)/i)[1];
+      const name = htmlText_(extractFirstHtmlBlock_(row, nameTag, "title"));
+      const rawPercent = htmlText_(extractFirstHtmlBlock_(row, percentTag, "count"))
+        .replace("%", "").replace(",", ".").trim();
+      const percentage = rawPercent ? Number(rawPercent) : NaN;
+      if (!name || !isFinite(percentage) || percentage < 0 || percentage > 100) return;
+      popularity.push({ name: name, percentage: percentage, rank: index + 1 });
+    });
+    if (popularity.length) result.translationPopularity = popularity;
+  }
+
+  // Explicit HDRezka franchise relation only. The .td.rating field is ignored.
+  const franchiseLink = extractFirstTagByClass_(post, "a", "b-post__franchise_link_title");
+  const franchiseHref = franchiseLink ? getHtmlAttribute_(franchiseLink, "href") : "";
+  if (franchiseHref && isApprovedHdrezkaPageUrl_(franchiseHref)) result.franchiseUrl = franchiseHref;
+  const franchiseRows = extractHtmlBlocksByClass_(post, "b-post__partcontent_item");
+  if (franchiseRows.length) {
+    const parts = [];
+    franchiseRows.forEach(function (row) {
+      const titleBlock = extractFirstTagByClass_(row, "div", "title") ||
+        extractFirstTagByClass_(row, "span", "title");
+      const orderBlock = extractFirstTagByClass_(row, "div", "num") ||
+        extractFirstTagByClass_(row, "span", "num");
+      const yearBlock = extractFirstTagByClass_(row, "div", "year") ||
+        extractFirstTagByClass_(row, "span", "year");
+      if (!titleBlock) return;
+      const titleTag = titleBlock.match(/^<([a-z]+)/i)[1];
+      const title = htmlText_(extractFirstHtmlBlock_(row, titleTag, "title"));
+      if (!title) return;
+      const orderTag = orderBlock ? orderBlock.match(/^<([a-z]+)/i)[1] : "";
+      const yearBlockTag = yearBlock ? yearBlock.match(/^<([a-z]+)/i)[1] : "";
+      const orderText = orderBlock ? htmlText_(extractFirstHtmlBlock_(row, orderTag, "num")) : "";
+      const yearText = yearBlock ? htmlText_(extractFirstHtmlBlock_(row, yearBlockTag, "year")) : "";
+      const rowOpen = row.match(/^<([a-z][a-z0-9]*)\b[^>]*>/i);
+      const rowClass = rowOpen ? getHtmlAttribute_(rowOpen[0], "class") : "";
+      const titleHtml = extractFirstHtmlBlock_(row, titleTag, "title");
+      const anchor = extractFirstTag_(titleHtml, "a");
+      const href = (anchor && getHtmlAttribute_(anchor, "href")) ||
+        (rowOpen ? getHtmlAttribute_(rowOpen[0], "data-url") : "");
+      const part = {
+        title: title,
+        sourceOrder: /^\d+$/.test(orderText) ? Number(orderText) : parts.length + 1,
+        current: /(?:^|\s)current(?:\s|$)/.test(rowClass)
+      };
+      if (/^(19|20|21)\d{2}$/.test(yearText)) part.year = Number(yearText);
+      if (href && isApprovedHdrezkaPageUrl_(href)) part.url = href;
+      parts.push(part);
+    });
+    if (parts.length) result.franchiseParts = parts;
   }
 
   return result;
