@@ -238,3 +238,14 @@ GitHub Actions run #42 (`48931895711`) for code commit `66846a03bba73402b632aff4
 The only code adjustment for this cartoon template was to let duration extraction fall back to `td[itemprop="duration"]` after the existing `time[itemprop="duration"]` selector. The Horton test now passes for the source-observed `21 мин.` value. No season/episode progress parsing was added.
 
 Branch comparison measured after parser/test work and before the final handoff-only refresh: `main...feature/rich-hdrezka-metadata-draft` was diverged, 138 commits ahead / 1 behind. No merge/rebase/cherry-pick. The latest parser/test code commit remains `66846a03bba73402b632aff4ce8b48d95e0ca406`; subsequent changes in this section are documentation-only. Keep all existing production boundaries unchanged.
+
+
+## Season and episode navigation (2026-12-12)
+
+The metadata parser now extracts `seasonNavigation` as catalogue structure, separate from personal watch progress. Each season entry contains `seasonNumber`, `selected`, `episodeCount`, and `episodes`; each episode contains `episodeNumber`, `selected`, and `quality` (null when the saved page has no quality value). The field is included in source metadata and metadata-enrichment allowlists. It does not write `season`, `episode`, watched status, or user progress.
+
+Verified against sanitized saved-page fixtures:
+- Horton (Rezka ID 82657): season 1 has 7 episodes; season 2 has 6; selected season 2 / episode 6; only that selected episode carries `480p` in the capture.
+- Kis-Meow (Rezka ID 88323): season 1 has 31 episodes; selected season 1 / episode 1; only that selected episode carries `480p` in the capture.
+
+The `data-cdn_url` player value is deliberately not retained. `null` quality on non-selected entries means the saved HTML did not expose a quality value; it is not proof that an episode is unavailable. CI run #49 passed all four checks on commit `9c58dda234025a596972086992c45141de578993`.
