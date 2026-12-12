@@ -402,3 +402,41 @@ A dedicated operation must:
 The current code treats `season`, `episode` and `totalEpisodes` as source-owned merge fields. This conflicts with the newly defined separation of user progress and source availability. Do not write those legacy fields from metadata enrichment or a new progress parser until representative existing records have been inspected and a backward-compatible migration map is approved.
 
 This finding is a design/write boundary only. It does not authorize or perform any Drive write, deployment, or code modification.
+
+## 19. Live legacy schema inventory results (2026-12-12)
+
+The user ran `previewLibrarySchemaInventory()` in the existing main Apps Script project. The execution completed successfully at **2026-12-12T03:03:51.209Z**. The report is read-only and records the library timestamp **2026-12-12T00:06:10.655Z**.
+
+### Confirmed library baseline
+
+- Total records: **425**.
+- Kinds: Anime 229, Film 119, Series 49, Cartoon 28.
+- All 425 records have `source = "HDRezka"`.
+- All 425 records have populated string fields `id`, `rezkaId`, `url`, `source`, `sourceSite`, `kind`, and `status`.
+- All 425 records have personal status string `status = "Смотрю"`.
+
+### Legacy progress fields
+
+- `season`: present on 1 record, and that value is an empty string; absent on 424.
+- `episode`: present on 1 record, and that value is an empty string; absent on 424.
+- `totalEpisodes`: present on 1 record, and that value is an empty string; absent on 424.
+- The one sample is record array index 0, kind Film, source HDRezka, status "Смотрю". It contains no numeric or otherwise usable progress value.
+- Therefore the current library contains **no usable stored watch-progress value in these three legacy fields**. This does not mean users have watched zero episodes; it means progress is not represented in those fields in the current data.
+- The report does not establish whether progress might exist in any other uninspected/unknown property, or in the external Vercel library. Do not make claims beyond the tracked field inventory.
+
+### Other inspected fields
+
+- `dubbing`: present once as an empty string; absent on 424 records.
+- `note`: present once as an empty string; absent on 424 records.
+- `notes`, `rating`, `userRating`, `watchedAt`, `lastViewedAt`, `userStatus`, and `favorite`: absent on all 425 records.
+- No value is to be synthesized merely because these optional fields are absent.
+
+### Migration decision
+
+- Do not migrate or reinterpret the three empty legacy progress fields.
+- Keep the legacy properties backward-compatible; metadata-only enrichment must never write them.
+- Model user-confirmed progress and HDRezka source availability as distinct new concepts. An absent value means unknown/not captured, not zero.
+- Before a later progress sync is implemented, inspect the saved continue-list and episode/player fixtures to establish the actual progress capture semantics and selectors. The current report does not prove a reliable progress parser exists.
+- Initial rich-metadata enrichment remains an in-place enrichment of the existing 425 records, never a new import. No record may be appended, reordered, recreated, or have its personal status reset.
+
+The report confirms that all 425 current `status` values are "Смотрю"; it does not authorize changing them. The live inventory was read-only and made no Drive/library writes.
