@@ -134,6 +134,15 @@ console.log('Metadata enrichment preview contract checks passed.');
 
 const fixtureDir = path.join(__dirname, 'fixtures');
 const doctorHtml = fs.readFileSync(path.join(fixtureDir, 'doctor-stone.html'), 'utf8');
+const scannerEdgeHtml = '<main class="b-post" data-note="quoted > character">' +
+  '<!-- fake closing tag </main> must be ignored -->' +
+  '<div class="void-like" />' +
+  '<div class="b-post__description_text">Full <b>visible</b> synopsis</div>' +
+  '<meta itemprop="description" content="Short fallback">' +
+  '</main>';
+const scannerEdge = parseHdrezkaMetadataHtml_(scannerEdgeHtml);
+assert.strictEqual(scannerEdge.description, 'Full visible synopsis');
+
 const filmHtml = fs.readFileSync(path.join(fixtureDir, 'amziah-king-film.html'), 'utf8');
 const divWrappedDoctorHtml = doctorHtml
   .replace('<main class="b-post"', '<div class="b-post"')
@@ -198,7 +207,7 @@ const richRelationsHtml = '<main class="b-post">' +
   '<a class="b-post__franchise_link_title" href="https://hdrezka-home.tv/franchises/1454-doctor-stone/"></a>' +
   '<div class="b-post__partcontent">' +
     '<div class="b-post__partcontent_item"><div class="td num">1</div><div class="td title"><a href="https://hdrezka-home.tv/anime/one.html">Doctor Stone TV4</a></div><div class="td year">2025</div><div class="td rating">9.1</div></div>' +
-    '<div class="b-post__partcontent_item current" data-url="https://hdrezka-home.tv/anime/two.html"><div class="td num">2</div><div class="td title">Doctor Stone TV5</div><div class="td year">2027</div><div class="td rating">9.8</div></div>' +
+    '<div class="b-post__partcontent_item current"><div class="td num">2</div><div class="td title">Doctor Stone TV5</div><div class="td year">2027</div><div class="td rating">9.8</div></div>' +
   '</div>' +
 '</main>';
 const richRelations = parseHdrezkaMetadataHtml_(richRelationsHtml);
@@ -219,7 +228,7 @@ assert.strictEqual(richRelations.franchiseParts[0].year, 2025);
 assert.strictEqual(richRelations.franchiseParts[0].url, 'https://hdrezka-home.tv/anime/one.html');
 assert.strictEqual(richRelations.franchiseParts[0].current, false);
 assert.strictEqual(richRelations.franchiseParts[1].current, true);
-assert.strictEqual(richRelations.franchiseParts[1].url, 'https://hdrezka-home.tv/anime/two.html');
+assert.strictEqual(Object.prototype.hasOwnProperty.call(richRelations.franchiseParts[1], 'url'), false);
 assert.strictEqual(Object.prototype.hasOwnProperty.call(richRelations.franchiseParts[0], 'rating'), false);
 
 console.log('HDRezka sanitized fixture parser checks passed.');
