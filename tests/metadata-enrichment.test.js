@@ -499,3 +499,66 @@ assert.strictEqual(Object.prototype.hasOwnProperty.call(returners, 'kind'), fals
 console.log('Real-page metadata fixture checks passed.');
 
 console.log('Franchise candidate HTML preview checks passed.');
+
+// End-to-end in-memory pipeline: parse a sanitized real-page fixture, preview
+// metadata enrichment against an existing library record, and verify that
+// source metadata is added without changing any personal fields or identity.
+// This deliberately stops before every persistence/write function.
+const integratedSource = parseHdrezkaMetadataHtml_(returnersHtml, { expectedRezkaId: '93021' });
+const integratedOriginal = {
+  id: 'existing-returners',
+  rezkaId: '93021',
+  source: APP.SOURCE,
+  url: 'https://hdrezka-home.tv/animation/fantasy/93021-magiya-vernuvshegosya-dolzhna-byt-osobennoy-tv-2-2026.html',
+  title: 'Старое название',
+  status: 'Смотрю',
+  season: '1',
+  episode: '9',
+  totalEpisodes: '10',
+  dubbing: 'Моя выбранная озвучка',
+  note: 'Личная заметка — сохранить',
+  rating: 9,
+  favorite: true,
+  watchedAt: '2026-11-30T10:00:00.000Z',
+  lastViewedAt: '2026-12-01T10:00:00.000Z',
+  customUserData: { pinned: true, source: 'manual' }
+};
+const integratedBefore = JSON.stringify(integratedOriginal);
+const integratedPreview = previewMetadataEnrichment_(
+  [integratedOriginal],
+  [integratedSource]
+);
+assert.strictEqual(integratedPreview.appendCount, 0, 'Metadata enrichment must not add a new library record');
+assert.strictEqual(integratedPreview.entries.length, 1, 'The library record count must remain unchanged');
+assert.strictEqual(integratedPreview.stats.matched, 1, 'The parsed page must match the existing record by HDRezka ID');
+assert.strictEqual(integratedPreview.stats.changed, 1, 'The parsed page should produce a metadata-only update');
+const integratedRecord = integratedPreview.entries[0];
+assert.strictEqual(integratedRecord.id, 'existing-returners');
+assert.strictEqual(integratedRecord.rezkaId, '93021');
+assert.strictEqual(integratedRecord.url, integratedOriginal.url, 'The canonical library URL must not be replaced by metadata preview');
+assert.strictEqual(integratedRecord.title, 'Магия вернувшегося должна быть особенной [ТВ-2]');
+assert.strictEqual(integratedRecord.original, "Kikansha no Mahou wa Tokubetsu desu 2 / A Returner's Magic Should Be Special 2");
+assert.strictEqual(integratedRecord.imdbRating, 6.8);
+assert.strictEqual(integratedRecord.translators.length, 5);
+assert.strictEqual(integratedRecord.franchiseParts.length, 2);
+assert.strictEqual(integratedRecord.seasonNavigation[0].episodeCount, 10);
+assert.strictEqual(integratedRecord.selectedEpisode.episodeNumber, 10);
+assert.strictEqual(integratedRecord.episodeSchedule.length, 3);
+assert.strictEqual(integratedRecord.status, 'Смотрю');
+assert.strictEqual(integratedRecord.season, '1');
+assert.strictEqual(integratedRecord.episode, '9');
+assert.strictEqual(integratedRecord.totalEpisodes, '10');
+assert.strictEqual(integratedRecord.dubbing, 'Моя выбранная озвучка');
+assert.strictEqual(integratedRecord.note, 'Личная заметка — сохранить');
+assert.strictEqual(integratedRecord.rating, 9);
+assert.strictEqual(integratedRecord.favorite, true);
+assert.strictEqual(integratedRecord.watchedAt, '2026-11-30T10:00:00.000Z');
+assert.strictEqual(integratedRecord.lastViewedAt, '2026-12-01T10:00:00.000Z');
+assert.deepStrictEqual(toPlain(integratedRecord.customUserData), { pinned: true, source: 'manual' });
+assert.strictEqual(JSON.stringify(integratedOriginal), integratedBefore, 'Preview must not mutate the input library object');
+assert.deepStrictEqual(
+  toPlain(integratedPreview.outcomes[0].changedFields).sort(),
+  ['description', 'duration', 'franchiseParts', 'franchiseUrl', 'genres', 'imdbRating', 'kind', 'original', 'poster', 'releaseDate', 'releaseYear', 'seasonNavigation', 'selectedEpisode', 'title', 'translators', 'url'].filter(field => field !== 'url').sort(),
+  'Only source-owned fields observed in the parser fixture should be listed as changed'
+);
+console.log('Integrated parser → metadata preview → personal-data preservation checks passed.');

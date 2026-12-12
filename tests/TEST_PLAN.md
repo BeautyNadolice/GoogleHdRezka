@@ -114,3 +114,13 @@ Fixture files are minimized selector-preserving extracts, not full raw captures.
 - [ ] Execute parser and repository Node tests in GitHub Actions or a local checkout; no successful run has been observed yet.
 - [ ] Review parser behavior on additional series/cartoon templates and real browser-captured sanitized fixtures.
 - [ ] Do not connect this parser to import/sync or any production write path until the parser tests pass and a separate preview-only integration is reviewed.
+
+## 10. Integrated parser-to-preview regression — 2026-12-12
+
+- [x] Add one in-memory end-to-end contract: sanitized HDRezka series fixture → metadata parser → metadata-only enrichment preview.
+- [x] Assert stable record identity and library count; no new record may be appended.
+- [x] Assert rich source metadata (IMDb, translators, franchise, season navigation, selected episode and schedule) reaches the existing record.
+- [x] Assert personal status, progress, selected dubbing, note, rating, favorite, timestamps and unknown custom data remain unchanged.
+- [x] Assert the input library object is not mutated.
+- [ ] Execute the expanded workflow and review all four CI steps.
+- [ ] This remains a pure in-memory preview test; it does not exercise Drive persistence or live Apps Script runtime.
