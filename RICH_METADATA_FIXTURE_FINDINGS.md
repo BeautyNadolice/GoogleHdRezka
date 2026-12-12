@@ -171,3 +171,24 @@ Current branch commits:
 - Test coverage: 77465227ef7b9d53a32631914c99fd93b2cc65f5
 
 CI history: the synthetic test commit 7746522 initially failed because the parser still selected only LI elements. The parser was corrected in commit 0383c6c992b679443920cf177960b9f5f0410066. GitHub Actions run 48925609660 for that fix completed SUCCESS, including fixture safety, parser/merge contracts, merge contract and UI contract. This is synthetic contract coverage only; actual sanitized saved-page regression is still required.
+
+
+## Parser hardening follow-up — 2026-12-12
+
+The next review found two implementation gaps and addressed them on the feature branch:
+
+1. **Synopsis priority:** the parser previously preferred meta[itemprop="description"], although the saved Doctor Stone capture shows that value can be truncated while .b-post__description_text contains the full visible synopsis. The parser now prefers non-empty visible .b-post__description_text, then schema description, then Open Graph as a fallback.
+2. **HTML fragment scanning:** the balanced-block helper previously used a simple tag regex. It now tokenizes tags while respecting quoted > characters, skips HTML comments (so fake closing tags inside comments do not terminate a block), and does not increase nesting depth for self-closing tags. This remains a conservative fragment scanner, not a standards-compliant HTML parser.
+
+Regression checks added:
+- A synthetic scanner edge fixture with a quoted > attribute, a comment containing a fake closing tag, and a self-closing element.
+- Franchise current-row case without an anchor or data-url; parser must retain current/title/year/order fields and omit the part URL.
+- Existing previous-row case retains its verified anchor URL.
+- Existing .td.rating exclusion remains asserted.
+
+Commits:
+- 0712816658fa55d7285a27fc745a1c4be814929f — visible synopsis priority and first scanner implementation.
+- 7159950f1d0684e6b5d62847d38530151b155789 — scanner edge and unlinked current franchise regression checks.
+- daa967b0c92afdb616f8d1c5e8b8dc8b23b57611 — corrected scanner regex escaping discovered during source review.
+
+**Validation status:** source and tests are committed to the isolated feature branch. A new GitHub Actions run for these commits has not yet been confirmed. Do not treat the latest changes as CI-verified until the workflow run is observed. No raw saved HTML, account/session material, cookies or tokens were added.
