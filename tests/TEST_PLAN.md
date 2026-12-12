@@ -142,3 +142,13 @@ Fixture files are minimized selector-preserving extracts, not full raw captures.
 - [ ] Verify the source's latest available episode/count semantics before deriving remaining episodes.
 - [ ] Keep `totalEpisodes` unchanged until its meaning and origin are verified.
 - [ ] Do not migrate existing records; read-only inventory found no usable episode progress in legacy fields.
+
+## 12. Episode selector and tri-state availability — 2026-12-12
+
+- [x] Parse complete selector episode lists separately from selected player episode and schedule rows.
+- [x] Correct parser: only explicit `.exists-episode` sets `available: true`; missing marker is omitted/unknown, not `false`.
+- [x] Test future/unmarked schedule rows on Horton and Returner's Magic remain without an `available` property.
+- [x] Add same-season card summary from explicit userProgress and a contiguous selector list only.
+- [x] Suppress estimates for season mismatch, gaps, invalid sequences, and a higher schedule episode explicitly marked available.
+- [x] Keep `totalEpisodes`, selected player episode, and unmarked schedule rows out of remaining-count calculation.
+- [ ] Verify CI run #164 for the UI selector-summary regression; CI #162 and #163 passed.
