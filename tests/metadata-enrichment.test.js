@@ -142,6 +142,17 @@ const divWrappedDoctor = parseHdrezkaMetadataHtml_(divWrappedDoctorHtml);
 assert.strictEqual(divWrappedDoctor.title, 'Доктор Стоун: Научное будущее [ТВ-4]');
 assert.strictEqual(divWrappedDoctor.imdbRating, 8.1);
 
+// Confirmed source fields on the unreleased-film fixtures: prefer schema
+// description and preserve the explicit release-status wording verbatim.
+const futureReleaseHtml = '<main class="b-post">' +
+  '<meta itemprop="description" content="Full synopsis &amp; details">' +
+  '<meta property="og:description" content="Short synopsis">' +
+  '<div class="b-post__status_wrapper"><div class="b-post__go_status">Ожидаем фильм в хорошем качестве...</div></div>' +
+  '</main>';
+const futureRelease = parseHdrezkaMetadataHtml_(futureReleaseHtml);
+assert.strictEqual(futureRelease.description, 'Full synopsis & details');
+assert.strictEqual(futureRelease.releaseState, 'Ожидаем фильм в хорошем качестве...');
+
 const doctor = parseHdrezkaMetadataHtml_(doctorHtml, { expectedRezkaId: '76759' });
 assert.strictEqual(doctor.rezkaId, '76759');
 assert.strictEqual(doctor.title, 'Доктор Стоун: Научное будущее [ТВ-4]');
