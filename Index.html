@@ -101,6 +101,11 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
 
 .franchise-preview .metadata-row small{display:block;overflow-wrap:anywhere;margin-top:4px}
 .franchise-preview .preview-new-mark{line-height:1.45}
+
+.franchise-html-label{display:block;margin:10px 0;font-size:11px;color:#d7c8ee}
+.franchise-html-label input{display:block;max-width:100%;margin-top:6px;font-size:11px}
+.franchise-html-result{margin-top:10px;padding-top:10px;border-top:1px solid #55436f}
+.franchise-html-result .metadata-row p{font-size:11px;line-height:1.5;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -422,9 +427,39 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
             (part.current?'<small>Поточна частина відкритого тайтлу</small>':"")+
             (partUrl?'<small>URL: '+esc(partUrl)+'</small>':'<small>URL: відсутній</small>')+'</div>'+presence+
             (partUrl?'<div><a class="detail-link" target="_blank" rel="noopener" href="'+esc(partUrl)+'">Відкрити сторінку джерела ↗</a></div>':"")+
-            '<p class="metadata-muted">Повні метадані (тип, постер, опис та інші поля) ще не отримані. Їх потрібно отримати через звичайний процес збереження HTML-сторінки та перевірки імпорту. Автоматичного додавання немає; особистий статус і Google Drive не змінюються.</p>'+
-            (existing?'<p class="metadata-muted">Для наявного запису можна буде використати зв’язок із франшизою без створення дубліката.</p>':'<p class="preview-new-mark">Наступний крок — завантажити HTML сторінки та сформувати повний preview без запису.</p>');
+            '<p class="metadata-muted">Завантаж збережену HTML-сторінку вибраної частини. Сторінка перевіряється за HDRezka ID; запису до бібліотеки не буде.</p>'+
+            '<label class="franchise-html-label">HTML сторінка <input type="file" accept=".html,.htm,text/html" data-franchise-html></label>'+
+            '<div class="franchise-html-result" aria-live="polite"></div>'+
+            (existing?'<p class="metadata-muted">Для наявного запису можна буде використати зв’язок із франшизою без створення дубліката.</p>':'<p class="preview-new-mark">Повний preview з’явиться після перевірки HTML.</p>');
           previewHost.classList.remove("hidden");
+          const htmlInput=previewHost.querySelector("[data-franchise-html]");
+          if(htmlInput){
+            htmlInput.addEventListener("change",async()=>{
+              const file=htmlInput.files&&htmlInput.files[0];
+              const resultHost=previewHost.querySelector(".franchise-html-result");
+              if(!file||!resultHost)return;
+              resultHost.textContent="Перевіряю HTML-сторінку…";
+              try{
+                if(file.size>2000000)throw new Error("HTML-файл завеликий (максимум 2 MB).");
+                const response=await call("previewFranchiseCandidateHtml",await file.text(),partUrl,candidateRezkaId);
+                const candidate=response.candidate||{};
+                const complete=response.completeness||{present:[],missing:[]};
+                const fieldNames={title:"Назва",original:"Оригінальна назва",poster:"Постер",description:"Опис",releaseYear:"Рік",genres:"Жанри",country:"Країна",imdbRating:"IMDb",kind:"Тип",translators:"Переклади"};
+                resultHost.innerHTML='<div class="franchise-preview-head"><strong>Метадані зі збереженої сторінки</strong><span>Перевірка пройдена · без запису</span></div>'+
+                  '<div class="metadata-row"><strong>'+esc(candidate.title||"Назва не знайдена")+'</strong>'+
+                  (candidate.original?'<small>'+esc(candidate.original)+'</small>':"")+
+                  (candidate.releaseYear?'<small>Рік: '+esc(candidate.releaseYear)+'</small>':"")+
+                  (candidate.kind?'<small>Тип: '+esc(candidate.kind)+'</small>':"")+
+                  (candidate.poster?'<small>Постер: знайдений</small>':"")+
+                  (candidate.description?'<p>'+esc(candidate.description)+'</p>':"")+
+                  (candidate.genres?'<small>Жанри: '+esc(candidate.genres.join(", "))+'</small>':"")+
+                  (candidate.imdbRating!=null?'<small>IMDb: '+esc(candidate.imdbRating)+'</small>':"")+'</div>'+
+                  '<p class="metadata-muted">Знайдено: '+complete.present.map(k=>esc(fieldNames[k]||k)).join(", ")+'</p>'+
+                  '<p class="metadata-muted">Не знайдено: '+complete.missing.map(k=>esc(fieldNames[k]||k)).join(", ")+'</p>'+
+                  '<p class="preview-new-mark">Це лише попередній перегляд. Додавання та зміни Google Drive вимкнені.</p>';
+              }catch(error){resultHost.textContent="Перевірку не пройдено: "+(error.message||String(error));}
+            });
+          }
           $("details-content").querySelectorAll("[data-franchise-select]").forEach(item=>item.classList.toggle("selected",item===button));
         });
       });
