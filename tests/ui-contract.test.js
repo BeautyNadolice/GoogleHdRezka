@@ -141,7 +141,7 @@ assert.doesNotMatch(legacyDetails, /href="https:\/\/rezka\.ag\//, "Missing franc
 const richRecord = { id: "rich", title: "Тест", url: "https://rezka.ag/film/test.html", poster: "https://rezka.ag/poster.jpg", original: "Original title", releaseState: "Очікується прем'єра", imdbRating: 8.4, translationPopularity: [{ name: "AniLibria", percentage: 72, rank: 1 }], translators: [{ name: "AniLibria", language: "Українська", premium: true, active: true }], franchiseParts: [{ title: "Поточний тайтл", year: 2026, url: "https://rezka.ag/film/test.html", current: true }, { title: "Інша частина", year: 2025, url: "https://rezka.ag/film/other.html", current: false }] };
 const richDetails = renderRecord(richRecord, [richRecord, { id: "other", url: "https://rezka.ag/film/other.html" }]);
 assert.match(richDetails, /Original title/);
-assert.match(richDetails, /Очікується прем'єра/);
+assert.match(richDetails, /Очікується прем&#39;єра/);
 assert.match(richDetails, /IMDb/);
 assert.match(richDetails, /8\\.4/);
 assert.match(richDetails, /72%/);
