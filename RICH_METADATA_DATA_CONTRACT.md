@@ -742,3 +742,11 @@ No parser, UI, merge, Drive, Apps Script or deployment behavior is changed by th
 - Consequently, current code has no automatic per-title observation cadence, HTTP response classification, retry history, or acquisition-level completeness signal. A complete-looking saved HTML document is evidence about that file only, not a guarantee about how it was acquired.
 - Do not implement scheduled system-update detection or automatic clearing of prior update signals on top of the current manual import flow. First design and validate a permitted acquisition workflow with explicit outcomes (`complete`, `partial`, `failed`) and provenance; keep Drive/library writes and production deployment separately gated.
 - This is a documentation-only architecture finding. No parser, UI, Drive, Sheets, Apps Script deployment, or Vercel behavior changed.
+
+## 35. Offline public-progress comparison helper (2026-12-13)
+
+- Added pure `derivePublicProgressUpdate_(record, observation)` in `Code.gs`; it compares only explicit `userProgress` against exact schedule rows with `available:true` in a supplied normalized observation.
+- It distinguishes same-season later episodes from strictly newer seasons, preserves the `Просмотрено` same-season exception, and treats missing progress, failed/partial no-hit observations and conflicting duplicate availability rows as unknown.
+- This helper does not acquire pages, infer availability from selectors, mutate personal fields, update `availableUpdate`, persist observations or run from the UI. No caller is wired yet.
+- CI #176 passed Fixture safety, Metadata parser and merge contracts, Merge contract and UI contract: https://github.com/BeautyNadolice/GoogleHdRezka/actions/runs/49062544449.
+- Live acquisition remains blocked pending the policy/permission gate; this pure helper does not authorize collection or deployment.
