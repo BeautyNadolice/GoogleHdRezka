@@ -635,3 +635,12 @@ This remains user-entered progress only. The Tracker does not yet infer progress
 - The card phrase “У списку HDRezka ще N серій” is a selector-list count only. It must not be reused as the system “Нові серії” signal.
 - A future system update requires a complete and trustworthy availability observation, explicit season/episode identity, comparison against explicit userProgress, and the watched-title exception. Selector counts alone cannot trigger it.
 - Current sanitized fixtures cover anime and cartoon selector structures, but do not prove universal template coverage or that every listed item is playable.
+## 30. Standard series capture: selector and schedule are distinct (2026-12-13)
+
+- A user-supplied saved page for ordinary live-action series “Бажа” (HDRezka ID 93144) contains 34 selector entries across S1/S2/S3 (12/12/10) and 34 schedule rows; every schedule row present in this capture has `.exists-episode`.
+- All selector season/episode identities match an explicitly marked schedule row in this capture. This is supporting evidence for this page only, not a universal rule that selector membership means available.
+- The active selector item is S1E1, while the schedule row carrying `current-episode` is S3E10. These are separate source markers and must not be conflated.
+- The active S1E1 selector item has quality `480p` but CDN URL `null`; this still does not establish playback.
+- The parser's legacy `selectedEpisode` object is populated from the schedule `current-episode` row, not from `.b-simple_episode__item.active`. Treat it as schedule-current metadata; do not describe it as the player's active/playing episode.
+- Availability continues to come only from explicit `.exists-episode` on the exact schedule row. No marker means unknown.
+- The capture-derived test verifies the ordinary-series template and mismatch, but does not prove universal template coverage or complete future schedule snapshots.
