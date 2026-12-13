@@ -670,20 +670,30 @@ const klinikaSelectors = klinikaSeasonCounts.map(item =>
       '" data-season_id="' + item.season + '">Серия ' + episode + '</li>';
   }).join('') + '</ul>'
 ).join('');
-const klinikaSchedules = klinikaSeasonCounts.map(item =>
-  '<table class="b-post__schedule_table"><tbody>' +
-  Array.from({ length: item.count }, (_, index) => item.count - index).map(episode => {
+const klinikaSchedules = klinikaSeasonCounts.map(item => {
+  const rows = Array.from({ length: item.count }, (_, index) => item.count - index).map(episode => {
     const current = item.season === 2 && episode === 10;
-    return '<tr' + (current ? ' class="current-episode"' : '') + '>' +
+    // In the saved page, older S2 rows are already in the DOM but CSS-hidden
+    // until the local "load more" control is clicked.
+    const hidden = item.season === 2 && episode <= 5;
+    return '<tr' + (current ? ' class="current-episode"' : '') +
+      (hidden ? ' style="display: none;"' : '') + '>' +
       '<td class="td-1">' + item.season + ' сезон ' + episode + ' серия</td>' +
       '<td class="td-2"><b>Серия ' + episode + '</b><br><span>Episode ' + episode + '</span></td>' +
       '<td class="td-3"></td><td class="td-4">2026</td>' +
       '<td class="td-5"><span class="exists-episode">✓</span></td></tr>';
-  }).join('') + '</tbody></table>'
-).join('');
+  }).join('');
+  const loadMore = item.season === 2 ?
+    '<tr><td class="load-more" colspan="5"><span>загрузить еще серии</span></td></tr>' : '';
+  const table = '<table class="b-post__schedule_table"><tbody>' + rows + loadMore + '</tbody></table>';
+  return item.season === 1 ?
+    '<div class="b-post__schedule_block_hidden" style="display: none;">' + table + '</div>' :
+    '<div class="b-post__schedule_block">' + table + '</div>';
+}).join('');
+const klinikaScheduleMore = '<div class="b-post__schedule_more"><div class="title">Показать полный график</div></div>';
 const klinikaHtml = '<html><head><meta property="og:url" content="https://hdrezka-home.tv/series/comedy/93131-klinika-2026.html"></head><body><div class="b-post">' +
   '<div class="b-post__title"><h1>Клиника</h1></div>' +
-  '<ul>' + klinikaTabs + '</ul>' + klinikaSelectors + klinikaSchedules + '</div>';
+  '<ul>' + klinikaTabs + '</ul>' + klinikaSelectors + klinikaScheduleMore + klinikaSchedules + '</div>';
 const klinika = parseHdrezkaMetadataHtml_(klinikaHtml);
 assert.strictEqual(klinika.title, 'Клиника');
 assert.strictEqual(klinika.url, 'https://hdrezka-home.tv/series/comedy/93131-klinika-2026.html');
@@ -698,6 +708,12 @@ assert.ok(klinika.seasonNavigation.every(season => season.episodes.every(item =>
 )));
 assert.strictEqual(klinika.episodeSchedule.length, 19);
 assert.ok(klinika.episodeSchedule.every(item => item.available === true));
+assert.ok(!klinika.episodeSchedule.some(item => /load more|загрузить еще серии/i.test(item.positionLabel)),
+  'The local visibility-toggle row is not an episode');
+assert.strictEqual(klinika.episodeSchedule.filter(item => item.seasonNumber === 2).length, 10,
+  'CSS-hidden S2 rows are still parsed from the saved DOM');
+assert.strictEqual(klinika.episodeSchedule.filter(item => item.seasonNumber === 1).length, 9,
+  'Rows in the collapsed full-schedule block are still parsed from the saved DOM');
 assert.deepStrictEqual(toPlain(klinika.selectedEpisode), {
   seasonNumber: 2, episodeNumber: 10, title: 'Серия 10',
   originalTitle: 'Episode 10', releaseDate: '2026', available: true
