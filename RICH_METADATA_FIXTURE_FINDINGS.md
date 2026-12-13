@@ -282,3 +282,21 @@ The Horton source uses `td[itemprop="duration"]`, while earlier fixtures used `t
 - Returner's Magic TV2: season navigation exposes S2 1–10. Schedule row S2E10 has `.exists-episode`; S2E11 and S2E12 have release dates but no `.exists-episode` marker. They are future/unmarked rows, not explicit negative availability.
 - Therefore the parser now emits `available:true` only for `.exists-episode`; missing markers are unknown and `available` is omitted. No explicit negative marker is evidenced by these fixtures.
 - The card's same-season remaining count is based on a complete contiguous episode selector list and is labelled as episodes in the HDRezka selector. It does not claim playback/watch state or rely on `totalEpisodes`.
+## Episode selector availability boundary — cross-template review (2026-12-13)
+
+Reviewed sanitized saved-page fixtures and current parser output for Horton, Kis-Meow and A Returner's Magic Should Be Special TV2.
+
+Observed:
+- The parser extracts .b-simple_episode__item into seasonNavigation as season/episode numbers, selected state and optional data-cdn_quality.
+- Selector entries are navigation/catalogue entries. Many inactive entries have data-cdn_quality="null" and data-cdn_url="null"; selected entries may have a quality such as 480p while data-cdn_url is still null.
+- In Returner's Magic TV2, S2E11 and S2E12 appear in the schedule as future-dated rows without .exists-episode, while the selector ends at S2E10.
+- In Horton and Kis-Meow, only specific schedule rows carry .exists-episode; that marker is separate from selector membership.
+
+Conclusion:
+- Selector membership, active selection and non-null quality do not establish that an episode is playable or available.
+- seasonNavigation must not acquire available or playable merely from selector markup.
+- The UI wording “У списку HDRezka ще N серій” is intentionally literal: it reports listed selector entries, not verified new/available/unwatched episodes.
+- System “Нові серії” derivation must not use selector count alone. It requires an explicitly verified availability observation, unambiguous season/episode identity and comparison with explicit userProgress.
+- A schedule row with .exists-episode is positive availability evidence for that row only. Missing marker remains unknown, not false. These fixtures do not establish a complete source snapshot for every season/template.
+
+Regression protection added in tests/metadata-enrichment.test.js on commit ac0e76c8e5c6026345fb17884e633cc28f4b0193: Horton, Kis-Meow and Returner's Magic selector entries are asserted not to emit available or playable. GitHub Actions run #167 is pending at the time of this note; do not mark the test commit green until its result is observed.
