@@ -486,3 +486,21 @@ Production boundaries unchanged: no Drive/library.json write, import/restore, Ap
 - JavaScript syntax compilation passed for backend, inline frontend and parser/merge/UI test files. Parser read-back confirmed four unmarked schedule rows (Horton year-prefixed rows and Returner's S2E11/E12) omit `available`; explicit `.exists-episode` rows retain `available:true`.
 - CI #164 passed all four checks on the UI implementation and selector-count regression commit. Subsequent commits were documentation-only.
 - No Drive/library write, migration, Apps Script deployment, setupGoogleEdition(), or Vercel modification.
+## Latest continuation — selector availability boundary (2026-12-13)
+
+Branch: feature/rich-hdrezka-metadata-draft.
+
+The current branch HEAD before this docs-only follow-up was ac0e76c8e5c6026345fb17884e633cc28f4b0193 (test commit). The branch was re-read before changes; no main/Vercel/Drive/Apps Script deployment actions occurred.
+
+### Cross-template finding
+- Horton and Kis-Meow cartoon fixtures plus Returner's Magic TV2 anime fixture show that .b-simple_episode__item represents selector/navigation entries, not reliable proof of playback/availability.
+- Many selector items have data-cdn_quality="null" and data-cdn_url="null"; even selected entries can show a quality label while CDN URL remains null.
+- Separate schedule rows use .exists-episode for explicit positive availability. Returner's Magic S2E11/E12 are future-dated and unmarked; they remain unknown, not false.
+- Therefore selector counts are only displayable as “У списку HDRezka ще N серій”. They must not trigger system “Нові серії”.
+- No new availability derivation has been implemented. To derive system updates safely, next inspect complete saved-list and schedule/player observations across representative series/anime/cartoon templates; define complete-snapshot and observation-health rules, and separately handle new-season transitions.
+
+### Regression test
+Commit ac0e76c8e5c6026345fb17884e633cc28f4b0193 adds assertions that Horton, Kis-Meow and Returner's Magic selector entries do not emit available or playable. GitHub Actions run #167 (49047652436) was observed in progress; check its final conclusion before calling the commit verified.
+
+### Boundaries remain unchanged
+No merge/rebase/cherry-pick, no Drive/library.json write, no Apps Script deployment or setupGoogleEdition(), no import/restore, no Vercel Production changes. Preserve all 425 records and all user-owned/unknown fields.
