@@ -644,3 +644,70 @@ This remains user-entered progress only. The Tracker does not yet infer progress
 - The parser's legacy `selectedEpisode` object is populated from the schedule `current-episode` row, not from `.b-simple_episode__item.active`. Treat it as schedule-current metadata; do not describe it as the player's active/playing episode.
 - Availability continues to come only from explicit `.exists-episode` on the exact schedule row. No marker means unknown.
 - The capture-derived test verifies the ordinary-series template and mismatch, but does not prove universal template coverage or complete future schedule snapshots.
+
+## 31. System update detection — conservative design contract (2026-12-13)
+
+**Status: design only. No runtime system-update algorithm is implemented by this section.**
+
+### Evidence accepted for episode comparison
+
+- The only positive episode-availability evidence currently accepted is `available: true` on an exact `episodeSchedule` row (or the equivalent exact schedule-current row) derived from the explicit `.exists-episode` marker.
+- The row must have unambiguous positive integer `seasonNumber` and `episodeNumber`. Year-prefixed rows without a verified season identity are not eligible for season/episode comparison.
+- A missing `.exists-episode` marker means unknown. Do not emit `available: false`, and do not treat an unmarked future/date/countdown row as available or unavailable.
+- `seasonNavigation`, selector length, highest selector number, selected selector item, `selectedEpisode`, `totalEpisodes`, quality labels and CDN attributes are not episode-availability evidence.
+- Deduplicate schedule identities before comparison. Conflicting duplicate rows for the same season/episode make that identity ambiguous and ineligible until resolved.
+
+### Comparison against explicit personal progress
+
+- Derive progress-based system updates only when a valid, explicit `userProgress.season` and `userProgress.episode` exist. Never reconstruct personal progress from legacy `season`, `episode`, `totalEpisodes`, `selectedEpisode`, selector state or title-level watched flags.
+- **Same-season continuation:** an exact row with `available === true`, the same season as `userProgress.season`, and an episode number greater than `userProgress.episode` is positive evidence of an available episode beyond the user's recorded progress.
+- **Newer-season continuation:** an exact row with `available === true` and a season number greater than `userProgress.season` is a separate positive continuation signal. Do not require season numbers to be consecutive; do not infer a season from year-prefixed rows.
+- Rows in an older season, or at/below the user's recorded episode in the same season, do not trigger a progress-based update.
+- A positive exact row may raise an update even when the overall capture is partial: the observed episode is explicitly marked available. A partial capture must never be used to conclude that no updates exist or to clear a prior update.
+- A complete, trustworthy observation with no qualifying available row may clear a derived progress-based update. Absence of rows, an unmarked row, a missing season, or an incomplete capture cannot establish “no new episodes”.
+- No automatic advancement, correction or clearing of `userProgress` is allowed. The user's progress remains user-owned.
+
+### Personal status exception and signal precedence
+
+- A same-season episode beyond progress may produce the system signal for ordinary personal statuses.
+- If personal status is `Просмотрено`, suppress the same-season progress-based signal. A verified available episode in a strictly newer season may still surface as a separate continuation signal, without changing `Просмотрено`.
+- If there is no explicit `userProgress`, do not infer a progress-based update. Existing independent source signal `availableUpdate` and the legacy system-like value `status === "Новые серии"` remain backward-compatible signals; do not reinterpret them as personal progress.
+- Keep the derived progress event, `availableUpdate`, and the legacy `Новые серии` value as distinct reasons. They may share the compact UI badge, but must not be merged into or written over the user's personal `status`.
+- The current `hasSystemUpdate()` helper only recognizes `availableUpdate` and the legacy `Новые серии` value. It does not yet implement the progress comparison described here.
+
+### Observation completeness and health
+
+The current parser returns parsed metadata but does not prove that the captured document is a complete, current schedule snapshot. Before using absence as evidence, a future acquisition/validation layer must provide an explicit observation envelope, separate from personal fields. Proposed minimum fields:
+
+- `checkedAt`: observation timestamp;
+- `outcome`: `complete`, `partial` or `failed`;
+- `captureMode`: browser-assisted or direct-fetch adapter identifier;
+- `parserVersion`: parser version used;
+- `scheduleTablesSeen` and `scheduleRowsParsed`: diagnostic counts;
+- `reason`: bounded diagnostic code when the observation is partial or failed.
+
+The adapter may label an observation `complete` only when the full page response/capture is known to have been obtained, all schedule tables in that response were traversed, every relevant row was either normalized to an unambiguous season/episode identity or explicitly classified as non-comparable, and no truncation, challenge page, login wall, parser error or structural anomaly was detected. Merely parsing one or more rows successfully is not proof of completeness. The current fixtures do not yet establish these completeness guarantees.
+
+Health behavior proposed for implementation:
+- Preserve the last successful observation and last known source data when a later attempt is partial or fails.
+- A single partial/failed attempt does not create a persistent red warning.
+- After **three consecutive attempted observations** that are partial or failed, show the secondary warning `Статус перегляду неясний`; retain the last known progress and update state rather than replacing them with empty values.
+- A later complete successful observation resets the consecutive uncertainty count and clears the warning.
+- Do not claim “no new episodes” while the latest observation is partial, failed or otherwise stale/invalid. The exact stale-age policy must be defined alongside the future check cadence, not guessed here.
+
+### Required regression scenarios before implementation
+
+1. Same season: user S2E8; explicit available S2E9 → update.
+2. Same season: user S2E8; only explicit available S2E8 and earlier → no new progress event, if and only if observation is complete.
+3. New season: user S2E12; explicit available S3E1 → newer-season continuation.
+4. Non-consecutive season numbering: user S1E12; explicit available S3E1 → newer-season continuation; no assumption that S2 must be present in the capture.
+5. Future row without `.exists-episode` → unknown, no update.
+6. Year-prefixed row without an unambiguous season → not comparable.
+7. Selector has more episodes but no explicit schedule marker → no update.
+8. Duplicate/conflicting schedule identity → ambiguous, no update from that identity.
+9. Partial capture with a positive exact available row beyond progress → positive update may be shown; partial capture with no such row → unknown, never “no updates”.
+10. Personal status `Просмотрено`: same-season addition suppressed; newer-season continuation may be shown separately; personal status remains unchanged.
+11. Missing/invalid `userProgress` → no progress-based inference.
+12. Repeated partial/failed observations → warning only after three consecutive attempts; last known progress and source snapshot remain intact.
+
+No parser, UI, merge, Drive, Apps Script or deployment behavior is changed by this design note. Implementation remains blocked on representative complete observations across ordinary series, anime and cartoons, plus a verified completeness signal from the acquisition layer.
