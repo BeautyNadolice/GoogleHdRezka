@@ -579,3 +579,73 @@ assert.ok(!integratedChangedFields.includes('rating'));
 assert.ok(!integratedChangedFields.includes('favorite'));
 assert.ok(!integratedChangedFields.includes('url'));
 console.log('Integrated parser → metadata preview → personal-data preservation checks passed.');
+ 
+// Capture-derived standard TV-series contract: Bazha (series page 93144).
+// The original saved page had 3 seasons (12 + 12 + 10 selector entries),
+// 34 schedule rows with explicit .exists-episode markers, and a mismatch
+// between the active selector item (S1E1) and the schedule current row (S3E10).
+// Account-specific watch-action controls and IDs are deliberately omitted.
+const bazhaSeasonCounts = [{ season: 1, count: 12, year: 2022 }, { season: 2, count: 12, year: 2025 }, { season: 3, count: 10, year: 2026 }];
+const bazhaTabs = bazhaSeasonCounts.map(item =>
+  '<li class="b-simple_season__item' + (item.season === 1 ? ' active' : '') +
+  '" data-tab_id="' + item.season + '">Сезон ' + item.season + '</li>'
+).join('');
+const bazhaSelectors = bazhaSeasonCounts.map(item =>
+  '<ul id="simple-episodes-list-' + item.season + '">' +
+  Array.from({ length: item.count }, (_, index) => {
+    const episode = index + 1;
+    const active = item.season === 1 && episode === 1;
+    return '<li class="b-simple_episode__item' + (active ? ' active' : '') +
+      '" data-cdn_quality="' + (active ? '480p' : 'null') +
+      '" data-cdn_url="null" data-episode_id="' + episode +
+      '" data-season_id="' + item.season + '">Серия ' + episode + '</li>';
+  }).join('') + '</ul>'
+).join('');
+const bazhaSchedules = bazhaSeasonCounts.map(item =>
+  '<table class="b-post__schedule_table"><tbody>' +
+  Array.from({ length: item.count }, (_, index) => item.count - index).map(episode => {
+    const current = item.season === 3 && episode === 10;
+    return '<tr' + (current ? ' class="current-episode"' : '') + '>' +
+      '<td class="td-1">' + item.season + ' сезон ' + episode + ' серия</td>' +
+      '<td class="td-2"><b>Серия ' + episode + '</b><br><span>Episode ' + episode + '</span></td>' +
+      '<td class="td-3"></td><td class="td-4">' + item.year + '</td>' +
+      '<td class="td-5"><span class="exists-episode">✓</span></td></tr>';
+  }).join('') + '</tbody></table>'
+).join('');
+const bazhaHtml = '<div class="b-post">' +
+  '<link rel="canonical" href="https://hdrezka-home.tv/series/comedy/93144-bazha-2022.html">' +
+  '<div class="b-post__title"><h1>Бажа</h1></div>' +
+  '<ul>' + bazhaTabs + '</ul>' + bazhaSelectors + bazhaSchedules + '</div>';
+const bazha = parseHdrezkaMetadataHtml_(bazhaHtml);
+assert.strictEqual(bazha.title, 'Бажа');
+assert.strictEqual(bazha.url, 'https://hdrezka-home.tv/series/comedy/93144-bazha-2022.html');
+assert.deepStrictEqual(toPlain(bazha.seasonNavigation.map(item => [item.seasonNumber, item.episodeCount])), [[1, 12], [2, 12], [3, 10]]);
+assert.strictEqual(bazha.seasonNavigation[0].episodes[0].selected, true);
+assert.strictEqual(bazha.seasonNavigation[0].episodes[0].quality, '480p');
+assert.ok(bazha.seasonNavigation.every(season => season.episodes.every(item =>
+  !Object.prototype.hasOwnProperty.call(item, 'available') &&
+  !Object.prototype.hasOwnProperty.call(item, 'playable')
+)));
+assert.strictEqual(bazha.episodeSchedule.length, 34);
+assert.ok(bazha.episodeSchedule.every(item => item.available === true));
+assert.deepStrictEqual(toPlain(bazha.selectedEpisode), {
+  seasonNumber: 3, episodeNumber: 10, title: 'Серия 10', originalTitle: 'Episode 10',
+  releaseDate: '2026', available: true
+});
+assert.deepStrictEqual(toPlain(bazha.seasonNavigation.find(season => season.selected).episodes.filter(item => item.selected).map(item => [1, item.episodeNumber])), [[1, 1]]);
+assert.deepStrictEqual(
+  toPlain(bazha.episodeSchedule.filter(item => item.selected).map(item => [item.seasonNumber, item.episodeNumber])),
+  [[3, 10]],
+  'The active selector item (S1E1) is not the schedule current row (S3E10)'
+);
+for (const season of bazha.seasonNavigation) {
+  for (const episode of season.episodes) {
+    assert.ok(bazha.episodeSchedule.some(row =>
+      row.seasonNumber === season.seasonNumber &&
+      row.episodeNumber === episode.episodeNumber &&
+      row.available === true
+    ), 'Every selector entry in this capture has a matching explicitly marked schedule row');
+  }
+}
+console.log('Capture-derived standard TV-series selector/schedule distinction checks passed.');
+
