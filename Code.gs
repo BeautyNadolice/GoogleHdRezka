@@ -1349,6 +1349,24 @@ function restoreBackup(backupFileId, expectedUpdatedAt) {
   } finally { lock.releaseLock(); }
 }
 
+/**
+ * Keep read-only Preview diagnostics bounded and limited to source metadata.
+ * Personal fields are never passed to this helper.
+ */
+function diagnosticPreviewValue_(value) {
+  if (value === undefined || value === null) return null;
+  if (typeof value === "string") return value.length > 180 ? value.slice(0, 177) + "..." : value;
+  if (typeof value === "number" || typeof value === "boolean") return value;
+  let serialized;
+  try {
+    serialized = JSON.stringify(value);
+  } catch (error) {
+    return "[не удалось представить значение]";
+  }
+  if (serialized === undefined) return null;
+  return serialized.length > 180 ? serialized.slice(0, 177) + "..." : serialized;
+}
+
 function mergeEntries_(currentEntries, incomingRecords) {
   const current = Array.isArray(currentEntries) ? currentEntries : [];
   // Keep the existing array order exactly. It may represent the user's current
@@ -1457,11 +1475,24 @@ function mergeEntries_(currentEntries, incomingRecords) {
         changedFieldCounts[field] = (changedFieldCounts[field] || 0) + 1;
       });
       if (sampleFieldChanges.length < 20) {
+        const diagnosticValueFields = [
+          "rezkaId", "date", "rezkaOrder", "dubbing",
+          "season", "episode", "availableUpdate", "poster"
+        ];
+        const fieldValues = {};
+        changedFields.forEach(function (field) {
+          if (diagnosticValueFields.indexOf(field) === -1) return;
+          fieldValues[field] = {
+            oldValue: diagnosticPreviewValue_(old[field]),
+            newValue: diagnosticPreviewValue_(next[field])
+          };
+        });
         sampleFieldChanges.push({
           title: old.title || next.title,
           rezkaId: key,
           matchBy: matchBy,
-          changedFields: changedFields
+          changedFields: changedFields,
+          fieldValues: fieldValues
         });
       }
     } else {
