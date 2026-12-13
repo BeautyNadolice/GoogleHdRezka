@@ -152,3 +152,13 @@ Fixture files are minimized selector-preserving extracts, not full raw captures.
 - [x] Suppress estimates for season mismatch, gaps, invalid sequences, and a higher schedule episode explicitly marked available.
 - [x] Keep `totalEpisodes`, selected player episode, and unmarked schedule rows out of remaining-count calculation.
 - [x] CI #164 passed all four checks, including the selector-summary UI regression.
+## 13. Standard live-action series selector/schedule distinction — 2026-12-13
+
+- [x] Inspect user-supplied saved HTML for ordinary series “Бажа” (ID 93144).
+- [x] Confirm 3 selector seasons with 12/12/10 entries and 34 schedule rows carrying explicit `.exists-episode` markers.
+- [x] Confirm every selector season/episode identity matches a marked schedule row in this capture.
+- [x] Assert selector entries do not receive `available` or `playable` values from membership.
+- [x] Assert active selector S1E1 differs from schedule `current-episode` S3E10; do not infer playback or personal watch progress from either.
+- [x] CI #170 passed all four workflow checks on the corrected capture-derived regression test.
+- [ ] Continue collecting distinct ordinary-series, anime and cartoon captures before claiming universal template or complete-snapshot coverage.
+- [ ] Keep system “Нові серії” derivation blocked until completeness/health and season-transition rules are independently verified.
