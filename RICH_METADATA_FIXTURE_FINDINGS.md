@@ -300,3 +300,23 @@ Conclusion:
 - A schedule row with .exists-episode is positive availability evidence for that row only. Missing marker remains unknown, not false. These fixtures do not establish a complete source snapshot for every season/template.
 
 Regression protection added in tests/metadata-enrichment.test.js on commit ac0e76c8e5c6026345fb17884e633cc28f4b0193: Horton, Kis-Meow and Returner's Magic selector entries are asserted not to emit available or playable. GitHub Actions run #167 is pending at the time of this note; do not mark the test commit green until its result is observed.
+## Standard live-action series capture — Bazha (2026-12-13)
+
+A user-supplied browser-saved HTML capture for the ordinary series page `https://hdrezka-home.tv/series/comedy/93144-bazha-2022.html` was inspected. The title is “Бажа” (HDRezka ID 93144). The account-specific watch-action controls and IDs were not used.
+
+Observed directly in the saved page:
+- Season selector tabs: S1, S2, S3.
+- Episode selector membership: S1 has 12 entries, S2 has 12, S3 has 10 (34 total).
+- Schedule tables: 34 episode rows in total; every one of those rows has an explicit `.exists-episode` marker.
+- Schedule current row is S3E10.
+- The active season/episode selector state is S1E1, not S3E10. The active selector item has `data-cdn_quality="480p"` while its `data-cdn_url="null"`; the other selector entries also have null CDN quality/URL.
+- Selector and schedule identities match for all 34 entries in this capture, and all matching schedule rows have explicit positive availability markers.
+
+Interpretation:
+- This ordinary series page uses the same broad selector/schedule structure as the inspected anime/cartoon captures.
+- Selector active state is not the same signal as the schedule `current-episode` row. Do not describe the schedule row as the selected player episode, and do not infer playback from either marker.
+- The 34 selector entries are catalogue navigation. In this one capture each entry has matching positive schedule evidence, but that does not make selector membership a general availability rule.
+- Explicit `.exists-episode` remains the positive availability evidence for each exact schedule row. Missing marker remains unknown, never false.
+- The capture is internally consistent for the rows present; it does not prove that the page is a complete future schedule or that all HDRezka templates behave identically.
+
+Regression coverage was added to `tests/metadata-enrichment.test.js` as a capture-derived standard-series contract: three seasons (12/12/10), 34 marked schedule rows, no selector `available`/`playable` fields, and the S1E1 selector vs S3E10 schedule-current mismatch. The test synthesizes only the relevant sanitized markup; raw page content and account-specific controls are not committed.
