@@ -245,3 +245,14 @@ However, no affirmative permission for automated collection from `hdrezka-home.t
 5. Revisit acquisition only with clear permission or a source explicitly offering an API/feed for this use.
 
 This is a conservative engineering gate, not a legal determination about the mirror. Sources reviewed: `https://rezka.moi/rules/`, `https://rezka.fi/rules/`, and a third-party technical report on `hdrezka-home.tv` describing its Anubis gate.
+
+## 16. Pure progress comparison helper implemented (offline only)
+
+- Added `derivePublicProgressUpdate_(record, observation)` in `Code.gs` as a pure function. It accepts a normalized observation object and explicit `userProgress`; it performs no network access, scheduling, persistence or record mutation.
+- It recognizes exact positive available rows for same-season episodes beyond progress and for any strictly newer season. Same-season signals are suppressed for personal status `Просмотрено`; newer-season continuation remains separate.
+- Missing explicit progress, failed observations, partial observations without a positive row, and conflicting duplicate availability rows remain `unknown`; a complete observation with no qualifying positive row can return `none`.
+- Regression coverage was added for positive same-season/new-season rows, gaps between season numbers, unknown selector-like rows, partial/failed outcomes, missing progress, watched-title handling and duplicate conflicts.
+- The helper is not called by the UI, has no acquisition source, and does not change `availableUpdate`, personal status, progress, Drive, Sheets or the library. It is an offline-tested comparison primitive only.
+- CI run #176 passed all four checks: Fixture safety, Metadata parser and merge contracts, Merge contract, UI contract. Run: https://github.com/BeautyNadolice/GoogleHdRezka/actions/runs/49062544449.
+
+This implementation does not lift the policy gate in section 15 and does not authorize live collection or deployment.
