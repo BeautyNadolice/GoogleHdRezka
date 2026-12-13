@@ -202,3 +202,29 @@ Proceed in this order:
 4. Implement provider and observation store on the feature branch only.
 5. Add preview-only UI and tests.
 6. Obtain explicit approval before any live personal-data write, Drive change, production deployment or scheduled automation.
+
+## 14. Existing Brave → Google bridge is not a public-metadata receiver
+
+A separate Library artifact named `BraveSync-Google-Apps-Script-v1.5.0.gs` was inspected on 2026-12-13. Its `doPost` handler authenticates a shared token and exposes:
+- `ping`, which returns the Google Edition app version;
+- `preview`, which passes `records` to the existing `previewHtmlImport()`;
+- `sync`, which passes `records` to the existing `commitHtmlImport()`.
+
+This bridge is a receiver for the existing saved-library HTML-import record format. In particular, its `sync` action invokes the library import commit path. It is **not** an observation API for public title-page metadata and must not be reused to submit schedule observations, episode availability, or metadata patches. Doing so would mix the public catalog with the personal library import workflow.
+
+The current tracked Google Edition `Code.gs` on `feature/rich-hdrezka-metadata-draft` was re-fetched during this review (blob `5e594910e8a35cb9c061167c23c33817989255cc`):
+- it contains `previewHtmlImport()` and `commitHtmlImport()`;
+- it has no `doPost()` HTTP receiver;
+- it contains no `UrlFetchApp` page-acquisition path.
+
+Therefore the separate v1.5.0 bridge file is not integrated into the tracked feature-branch source. Its presence in Library does not prove that the Apps Script project has been updated or deployed with it.
+
+A Library ZIP named `HDRezka-Tracker-Sync-v1.5.1-Direct-Google-Posters.zip` is present, but its raw archive bytes were not available for inspection in this review. Its filename is not sufficient evidence of its manifest permissions, exact payload, endpoint, or runtime behavior. Do not infer that it supports public title-page capture from the name alone.
+
+**Required separation for future work:**
+1. Keep the v1.5.0 bridge and its `previewHtmlImport/commitHtmlImport` actions limited to the existing personal-library import contract.
+2. If a browser-assisted public metadata adapter is permitted and later approved, give it a distinct, narrowly scoped observation-preview receiver and schema. It must accept only normalized public title-page fields and schedule rows; it must reject cookies, session/account fields, player payloads and arbitrary raw HTML.
+3. Public observation commits, if ever approved, must target the separate public-observation store—not `library.json` and not `commitHtmlImport()`.
+4. Keep preview, user approval, storage writes and Apps Script deployment as separate gates.
+
+This section records a source review only. No extension ZIP was modified or installed; no Apps Script source, Script Properties, Drive data, library records or deployment was changed.
