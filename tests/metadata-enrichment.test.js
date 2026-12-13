@@ -648,3 +648,71 @@ for (const season of bazha.seasonNavigation) {
 }
 console.log('Capture-derived standard TV-series selector/schedule distinction checks passed.');
 
+
+
+// Capture-derived standard TV-series contract: Klinika (series page 93131).
+// The saved page has selector counts S1=9 and S2=10, plus 19 explicitly
+// available schedule rows. The active selector and current schedule row are S2E10.
+// Account-specific watch-action controls and IDs are deliberately omitted.
+const klinikaSeasonCounts = [{ season: 1, count: 9 }, { season: 2, count: 10 }];
+const klinikaTabs = klinikaSeasonCounts.map(item =>
+  '<li class="b-simple_season__item' + (item.season === 2 ? ' active' : '') +
+  '" data-tab_id="' + item.season + '">Сезон ' + item.season + '</li>'
+).join('');
+const klinikaSelectors = klinikaSeasonCounts.map(item =>
+  '<ul id="simple-episodes-list-' + item.season + '">' +
+  Array.from({ length: item.count }, (_, index) => {
+    const episode = index + 1;
+    const active = item.season === 2 && episode === 10;
+    return '<li class="b-simple_episode__item' + (active ? ' active' : '') +
+      '" data-cdn_quality="' + (active ? '480p' : 'null') +
+      '" data-cdn_url="null" data-episode_id="' + episode +
+      '" data-season_id="' + item.season + '">Серия ' + episode + '</li>';
+  }).join('') + '</ul>'
+).join('');
+const klinikaSchedules = klinikaSeasonCounts.map(item =>
+  '<table class="b-post__schedule_table"><tbody>' +
+  Array.from({ length: item.count }, (_, index) => item.count - index).map(episode => {
+    const current = item.season === 2 && episode === 10;
+    return '<tr' + (current ? ' class="current-episode"' : '') + '>' +
+      '<td class="td-1">' + item.season + ' сезон ' + episode + ' серия</td>' +
+      '<td class="td-2"><b>Серия ' + episode + '</b><br><span>Episode ' + episode + '</span></td>' +
+      '<td class="td-3"></td><td class="td-4">2026</td>' +
+      '<td class="td-5"><span class="exists-episode">✓</span></td></tr>';
+  }).join('') + '</tbody></table>'
+).join('');
+const klinikaHtml = '<html><head><meta property="og:url" content="https://hdrezka-home.tv/series/comedy/93131-klinika-2026.html"></head><body><div class="b-post">' +
+  '<div class="b-post__title"><h1>Клиника</h1></div>' +
+  '<ul>' + klinikaTabs + '</ul>' + klinikaSelectors + klinikaSchedules + '</div>';
+const klinika = parseHdrezkaMetadataHtml_(klinikaHtml);
+assert.strictEqual(klinika.title, 'Клиника');
+assert.strictEqual(klinika.url, 'https://hdrezka-home.tv/series/comedy/93131-klinika-2026.html');
+assert.deepStrictEqual(toPlain(klinika.seasonNavigation.map(item => [item.seasonNumber, item.episodeCount])), [[1, 9], [2, 10]]);
+assert.strictEqual(klinika.seasonNavigation[1].selected, true);
+assert.strictEqual(klinika.seasonNavigation[1].episodes[9].episodeNumber, 10);
+assert.strictEqual(klinika.seasonNavigation[1].episodes[9].selected, true);
+assert.strictEqual(klinika.seasonNavigation[1].episodes[9].quality, '480p');
+assert.ok(klinika.seasonNavigation.every(season => season.episodes.every(item =>
+  !Object.prototype.hasOwnProperty.call(item, 'available') &&
+  !Object.prototype.hasOwnProperty.call(item, 'playable')
+)));
+assert.strictEqual(klinika.episodeSchedule.length, 19);
+assert.ok(klinika.episodeSchedule.every(item => item.available === true));
+assert.deepStrictEqual(toPlain(klinika.selectedEpisode), {
+  seasonNumber: 2, episodeNumber: 10, title: 'Серия 10',
+  originalTitle: 'Episode 10', releaseDate: '2026', available: true
+});
+assert.deepStrictEqual(
+  toPlain(klinika.episodeSchedule.filter(item => item.selected).map(item => [item.seasonNumber, item.episodeNumber])),
+  [[2, 10]]
+);
+for (const season of klinika.seasonNavigation) {
+  for (const episode of season.episodes) {
+    assert.ok(klinika.episodeSchedule.some(row =>
+      row.seasonNumber === season.seasonNumber &&
+      row.episodeNumber === episode.episodeNumber &&
+      row.available === true
+    ), 'Every selector entry in this capture has a matching explicitly marked schedule row');
+  }
+}
+console.log('Capture-derived Klinika standard-series schedule/selector checks passed.');
