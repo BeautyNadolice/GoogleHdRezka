@@ -5,7 +5,7 @@ const assert = require('assert');
 const toPlain = value => JSON.parse(JSON.stringify(value));
 
 let source = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8');
-source += '\n;globalThis.__test={APP,previewMetadataEnrichment_,previewFranchiseCandidateHtml,normalizeCanonicalMetadataUrl_,parseHdrezkaMetadataHtml_,extractFirstHtmlBlockByAttribute_,extractHtmlBlocksByClass_,extractFirstTag_,htmlText_,scanHtmlTagTokens_,extractFirstHtmlBlock_};';
+source += '\n;globalThis.__test={APP,previewMetadataEnrichment_,previewFranchiseCandidateHtml,normalizeCanonicalMetadataUrl_,parseHdrezkaMetadataHtml_,derivePublicProgressUpdate_,extractFirstHtmlBlockByAttribute_,extractHtmlBlocksByClass_,extractFirstTag_,htmlText_,scanHtmlTagTokens_,extractFirstHtmlBlock_};';
 const context = { Map, Set, Date, JSON, Object, String, Number, Array, Math, URL };
 vm.createContext(context);
 vm.runInContext(source, context);
@@ -811,3 +811,56 @@ assert.ok(doctorStoneAnime.episodeSchedule.every(item =>
   !Object.prototype.hasOwnProperty.call(item, 'watched')
 ));
 console.log('Capture-derived Doctor Stone anime schedule/selector checks passed.');
+
+// Pure detector contract: public availability is compared only with explicit
+// personal progress. These tests do not acquire pages or write user data.
+const derivePublicProgressUpdate_ = context.__test.derivePublicProgressUpdate_;
+const progressRecord = { source: APP.SOURCE, status: 'Смотрю', userProgress: { season: 2, episode: 5 } };
+const detect = (rows, outcome = 'complete', record = progressRecord) =>
+  derivePublicProgressUpdate_(record, { outcome, scheduleRows: rows });
+
+assert.deepStrictEqual(toPlain(detect([
+  { seasonNumber: 2, episodeNumber: 5, available: true },
+  { seasonNumber: 2, episodeNumber: 6, available: true }
+])), { state: 'update', kind: 'same-season', seasonNumber: 2, episodeNumber: 6 });
+assert.deepStrictEqual(toPlain(detect([
+  { seasonNumber: 3, episodeNumber: 1, available: true }
+])), { state: 'update', kind: 'newer-season', seasonNumber: 3, episodeNumber: 1 });
+assert.deepStrictEqual(toPlain(detect([
+  { seasonNumber: 4, episodeNumber: 1, available: true }
+])), { state: 'update', kind: 'newer-season', seasonNumber: 4, episodeNumber: 1 },
+  'A higher season is a continuation even when season numbers are not consecutive');
+assert.strictEqual(detect([
+  { seasonNumber: 2, episodeNumber: 6 }
+]).state, 'none', 'Selector-only/unknown rows must not signal availability');
+assert.strictEqual(detect([
+  { seasonNumber: 2, episodeNumber: 4, available: true },
+  { seasonNumber: 1, episodeNumber: 99, available: true }
+]).state, 'none', 'Older episodes and same-season episodes at/below progress do not trigger');
+assert.strictEqual(detect([
+  { seasonNumber: 2, episodeNumber: 6, available: true }
+], 'partial').state, 'update', 'A positive exact row may signal an update from a partial observation');
+assert.strictEqual(detect([
+  { seasonNumber: 2, episodeNumber: 4 }
+], 'partial').state, 'unknown', 'A partial observation cannot establish no updates');
+assert.strictEqual(detect([], 'failed').state, 'unknown');
+assert.strictEqual(detect([
+  { seasonNumber: 2, episodeNumber: 4 }
+], 'complete', { status: 'Смотрю' }).reason, 'no-explicit-progress');
+assert.strictEqual(detect([
+  { seasonNumber: 2, episodeNumber: 6, available: true }
+], 'complete', { status: 'Просмотрено', userProgress: { season: 2, episode: 5 } }).state, 'none',
+  'Same-season progress updates are suppressed for titles marked Просмотрено');
+assert.strictEqual(detect([
+  { seasonNumber: 3, episodeNumber: 1, available: true }
+], 'complete', { status: 'Просмотрено', userProgress: { season: 2, episode: 5 } }).kind, 'newer-season',
+  'A newer season remains a separate continuation signal for watched titles');
+assert.strictEqual(detect([
+  { seasonNumber: 2, episodeNumber: 6, available: true },
+  { seasonNumber: 2, episodeNumber: 6, available: false }
+]).state, 'unknown', 'Conflicting duplicate availability evidence must not produce a definitive result');
+assert.strictEqual(detect([
+  { seasonNumber: 2, episodeNumber: 6, available: true },
+  { seasonNumber: 2, episodeNumber: 6, available: true }
+]).state, 'update', 'Identical duplicate positive rows are safely deduplicated');
+console.log('Pure public progress-update detector contract checks passed.');
