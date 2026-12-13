@@ -612,8 +612,7 @@ const bazhaSchedules = bazhaSeasonCounts.map(item =>
       '<td class="td-5"><span class="exists-episode">✓</span></td></tr>';
   }).join('') + '</tbody></table>'
 ).join('');
-const bazhaHtml = '<div class="b-post">' +
-  '<link rel="canonical" href="https://hdrezka-home.tv/series/comedy/93144-bazha-2022.html">' +
+const bazhaHtml = '<html><head><meta property="og:url" content="https://hdrezka-home.tv/series/comedy/93144-bazha-2022.html"></head><body><div class="b-post">' +
   '<div class="b-post__title"><h1>Бажа</h1></div>' +
   '<ul>' + bazhaTabs + '</ul>' + bazhaSelectors + bazhaSchedules + '</div>';
 const bazha = parseHdrezkaMetadataHtml_(bazhaHtml);
