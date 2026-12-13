@@ -1205,6 +1205,7 @@ function previewHtmlImport(records) {
     duplicateIncoming: merged.stats.duplicateIncoming,
     resultTotal: merged.entries.length,
     changedFieldCounts: merged.changedFieldCounts,
+    matchMethodCounts: merged.matchMethodCounts,
     sampleFieldChanges: merged.sampleFieldChanges,
     sample: merged.entries.slice(0, 12).map(function (entry) {
       return { title: entry.title, status: entry.status || "На потом", source: entry.source };
@@ -1375,6 +1376,7 @@ function mergeEntries_(currentEntries, incomingRecords) {
   const seenTargets = new Set();
   const stats = { added: 0, updated: 0, unchanged: 0, duplicateIncoming: 0 };
   const changedFieldCounts = {};
+  const matchMethodCounts = { rezkaId: 0, canonicalUrl: 0 };
   const sampleFieldChanges = [];
 
   incomingRecords.forEach(function (raw) {
@@ -1425,6 +1427,9 @@ function mergeEntries_(currentEntries, incomingRecords) {
       throw new Error("Несколько входящих записей указывают на одну запись библиотеки (ID " + key + ").");
     }
     seenTargets.add(existingIndex);
+    if (matchBy && Object.prototype.hasOwnProperty.call(matchMethodCounts, matchBy)) {
+      matchMethodCounts[matchBy]++;
+    }
 
     const old = entries[existingIndex];
     const oldCanonicalUrl = normalizeCanonicalMetadataUrl_(old.url);
@@ -1483,6 +1488,7 @@ function mergeEntries_(currentEntries, incomingRecords) {
     entries: entries,
     stats: stats,
     changedFieldCounts: changedFieldCounts,
+    matchMethodCounts: matchMethodCounts,
     sampleFieldChanges: sampleFieldChanges
   };
 }
