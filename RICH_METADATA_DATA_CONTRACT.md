@@ -761,3 +761,14 @@ No parser, UI, merge, Drive, Apps Script or deployment behavior is changed by th
 - On URL fallback, the existing local `id`, personal status, `userProgress`, notes, ratings, favorites and unknown fields are preserved. The incoming HDRezka `rezkaId` and source-owned fields can be updated. No fuzzy title matching is used.
 - New regression cases cover legacy ID migration by URL, exact-ID priority, ambiguous URL, conflicting ID/URL identities, and duplicate incoming targets. The first CI run failed because the exact-ID test expected no changes even though the normalizer adds the default `kind` to a legacy row; the test expectation was corrected. A successful CI run for the corrected commit has not yet been observed.
 - This is an isolated feature-branch code/test change only. It has not been deployed to Apps Script, and no Drive library, Sheets history, Vercel Production or live user data has been changed. Do not press Sync until the corrected backend is deployed through the separately approved process and a fresh Preview shows no mass additions.
+
+
+## 37. Read-only import Preview field diagnostics (2026-12-13)
+
+- The user ran Preview after deploying the URL-fallback merge correction: Google=425, incoming=425, added=0, updated=425, unchanged=0, result total=425, duplicate incoming=0. The Google library remained unchanged because Sync was not pressed.
+- The counts confirm that no mass append is proposed, but they do not explain why each record is classified as updated. Do not treat all 425 updates as safe based only on aggregate counts.
+- `mergeEntries_` now returns `changedFieldCounts` and up to 20 `sampleFieldChanges` entries. The counts compare only the `SOURCE_FIELDS` allowlist between the old and proposed records; personal fields such as `status`, `note`, `rating` and `userProgress` are deliberately excluded.
+- Each sample includes title, incoming HDRezka ID, match method (`rezkaId` or `canonicalUrl`) and changed source-field names. No personal values are included in this diagnostic.
+- `previewHtmlImport` returns these diagnostics as `changedFieldCounts` and `sampleFieldChanges`; this remains read-only. The commit path does not use these diagnostic values to decide what to write.
+- Added a merge-contract regression case for legacy ID migration that expects only `rezkaId` to change while local ID and personal fields remain intact.
+- This is still an isolated feature-branch change. It has not been deployed to Apps Script. The extension's existing Preview presentation may not display the new fields until its UI is updated to render them; the raw Preview response can be inspected read-only. Sync remains prohibited until the field-level diff is reviewed and any unexpected mass changes are explained.
