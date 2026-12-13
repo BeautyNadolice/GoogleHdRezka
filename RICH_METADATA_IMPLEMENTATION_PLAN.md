@@ -814,3 +814,11 @@ Inspected the user-supplied saved HTML for live-action series “Бажа” (ID
 Parser clarification: the legacy `selectedEpisode` property comes from the schedule row carrying `current-episode`, not the active player selector item. Keep the existing property for compatibility, but document it as schedule-current metadata and never claim it proves playback. Selector entries remain catalogue navigation only; `.exists-episode` remains the positive availability signal. This is one ordinary-series capture, not proof of all templates or complete future schedules.
 
 Next implementation gate: use explicit schedule rows to compare against `userProgress` only when the source snapshot is sufficiently complete and identity coverage is unambiguous. Treat same-season continuation and a newer-season transition as separate cases; do not infer “no new episodes” from missing rows or missing markers.
+
+## 32. Second standard-series capture: Klinika (2026-12-13)
+
+- Inspected the user-supplied saved page for “Клиника” (HDRezka ID 93131).
+- The page contains selector counts S1=9 and S2=10 and 19 schedule rows with explicit `.exists-episode` markers. Each selector identity in this capture has a matching explicitly marked schedule row.
+- Both the active selector item and the schedule `current-episode` row identify S2E10. The selected item has quality `480p` while its CDN URL is `null`; neither quality nor selector state is proof of playback.
+- A sanitized capture-derived regression test reconstructs the season/episode structure and excludes account-specific watch controls and IDs.
+- This is a second ordinary-series sample. It strengthens coverage of the standard two-season template but does not prove complete-snapshot guarantees or universal template coverage.
