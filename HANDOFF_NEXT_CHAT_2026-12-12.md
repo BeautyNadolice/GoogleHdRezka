@@ -504,3 +504,22 @@ Commit ac0e76c8e5c6026345fb17884e633cc28f4b0193 adds assertions that Horton, Kis
 
 ### Boundaries remain unchanged
 No merge/rebase/cherry-pick, no Drive/library.json write, no Apps Script deployment or setupGoogleEdition(), no import/restore, no Vercel Production changes. Preserve all 425 records and all user-owned/unknown fields.
+## Latest continuation — ordinary series capture (2026-12-13)
+
+User supplied a ZIP containing a browser-saved HTML page for “Бажа”, ordinary live-action series, HDRezka ID 93144: `https://hdrezka-home.tv/series/comedy/93144-bazha-2022.html`.
+
+Observed source evidence:
+- Selector tabs S1/S2/S3 with 12/12/10 episode entries (34 total).
+- Schedule has 34 episode rows in the saved page; all 34 carry explicit `.exists-episode` markers.
+- Every selector season/episode identity matches an explicitly marked schedule row in this capture.
+- Active selector state is S1E1; schedule `current-episode` row is S3E10. Thus active selector and schedule-current are separate signals.
+- Active S1E1 selector item has quality 480p but CDN URL null; it does not prove playback.
+- Account-specific watch-action controls/IDs were not used.
+
+Code/test changes:
+- Code.gs comment corrected: the `current-episode` schedule row is a source schedule marker and can differ from active selector; it is not evidence of personal watch progress or player playback.
+- `tests/metadata-enrichment.test.js` now has capture-derived ordinary-series markup regression coverage: three seasons, 34 positive schedule rows, no `available`/`playable` on selector entries, and the S1E1 vs S3E10 mismatch.
+- Test commit: `da768e375652a739b7945d0c4a556c7493665964`; Code.gs comment commit: `0fbcdd2672329379acb352367846c9a053de3605`.
+- CI run for these commits was not yet visible when this handoff note was written. Verify before calling them green.
+
+Interpretation remains conservative: this is one ordinary-series template capture. The selector count does not itself become availability; explicit `.exists-episode` on each schedule row is the positive signal. The page is internally consistent for the 34 rows present, but does not prove a complete future schedule or universal template behavior. No system update derivation has been implemented.
