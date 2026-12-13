@@ -732,3 +732,82 @@ for (const season of klinika.seasonNavigation) {
   }
 }
 console.log('Capture-derived Klinika standard-series schedule/selector checks passed.');
+
+
+// Capture-derived anime series contract: Doctor Stone TV-4 (HDRezka ID 76759).
+// The saved page has one season with 37 selector entries and 37 schedule rows,
+// all with explicit .exists-episode markers. The active selector is S4E24,
+// while the schedule's current-episode row is S4E37. No account/watch-action
+// identifiers, player payloads, cookies or session data are included.
+const doctorStoneAnimeEpisodes = Array.from({ length: 37 }, (_, index) => index + 1);
+const doctorStoneAnimeSelector =
+  '<ul id="simple-episodes-list-4">' +
+  doctorStoneAnimeEpisodes.map(episode => {
+    const active = episode === 24;
+    return '<li class="b-simple_episode__item' + (active ? ' active' : '') +
+      '" data-cdn_url="null" data-cdn_quality="' + (active ? '480p' : 'null') +
+      '" data-season_id="4" data-episode_id="' + episode +
+      '">Серия ' + episode + '</li>';
+  }).join('') + '</ul>';
+const doctorStoneAnimeSchedule =
+  '<table class="b-post__schedule_table"><tbody>' +
+  doctorStoneAnimeEpisodes.slice().reverse().map(episode => {
+    const current = episode === 37;
+    const title = episode === 37 ? 'Те, кто пророчит славное будущее' : 'Серия ' + episode;
+    const original = episode === 37 ? 'Ushers of an Exhilarating Future' : 'Episode ' + episode;
+    const date = episode === 37 ? '26 июня 2026' : '2026';
+    return '<tr' + (current ? ' class="current-episode"' : '') + '>' +
+      '<td class="td-1">' + '4 сезон ' + episode + ' серия</td>' +
+      '<td class="td-2"><b>' + title + '</b><br><span>' + original + '</span></td>' +
+      '<td class="td-3"></td><td class="td-4">' + date + '</td>' +
+      '<td class="td-5"><span class="exists-episode">✓</span></td></tr>';
+  }).join('') + '</tbody></table>';
+const doctorStoneAnimeHtml =
+  '<html><head><meta itemprop="url" content="https://hdrezka-home.tv/animation/adventures/76759-doktor-stoun-nauchnoe-buduschee-tv-4-2025.html"></head>' +
+  '<body><main class="b-post"><div class="b-post__title"><h1>Доктор Стоун: Научное будущее [ТВ-4]</h1></div>' +
+  '<ul><li class="b-simple_season__item active" data-tab_id="4">Сезон 4</li></ul>' +
+  doctorStoneAnimeSelector + doctorStoneAnimeSchedule + '</main></body></html>';
+const doctorStoneAnime = parseHdrezkaMetadataHtml_(doctorStoneAnimeHtml);
+assert.strictEqual(doctorStoneAnime.title, 'Доктор Стоун: Научное будущее [ТВ-4]');
+assert.strictEqual(doctorStoneAnime.url, 'https://hdrezka-home.tv/animation/adventures/76759-doktor-stoun-nauchnoe-buduschee-tv-4-2025.html');
+assert.deepStrictEqual(toPlain(doctorStoneAnime.seasonNavigation.map(season => [
+  season.seasonNumber, season.selected, season.episodeCount
+])), [[4, true, 37]]);
+assert.strictEqual(doctorStoneAnime.seasonNavigation[0].episodes[23].episodeNumber, 24);
+assert.strictEqual(doctorStoneAnime.seasonNavigation[0].episodes[23].selected, true);
+assert.strictEqual(doctorStoneAnime.seasonNavigation[0].episodes[23].quality, '480p');
+assert.ok(doctorStoneAnime.seasonNavigation[0].episodes.every(item =>
+  !Object.prototype.hasOwnProperty.call(item, 'available') &&
+  !Object.prototype.hasOwnProperty.call(item, 'playable')
+));
+assert.strictEqual(doctorStoneAnime.episodeSchedule.length, 37);
+assert.ok(doctorStoneAnime.episodeSchedule.every(item => item.available === true));
+assert.deepStrictEqual(toPlain(doctorStoneAnime.selectedEpisode), {
+  seasonNumber: 4, episodeNumber: 37,
+  title: 'Те, кто пророчит славное будущее',
+  originalTitle: 'Ushers of an Exhilarating Future',
+  releaseDate: '26 июня 2026', available: true
+});
+assert.deepStrictEqual(
+  toPlain(doctorStoneAnime.episodeSchedule.filter(item => item.selected).map(item => [
+    item.seasonNumber, item.episodeNumber
+  ])),
+  [[4, 37]]
+);
+assert.notStrictEqual(
+  doctorStoneAnime.seasonNavigation[0].episodes.find(item => item.selected).episodeNumber,
+  doctorStoneAnime.selectedEpisode.episodeNumber,
+  'The active selector entry must remain distinct from the schedule current-episode row'
+);
+for (const episode of doctorStoneAnime.seasonNavigation[0].episodes) {
+  assert.ok(doctorStoneAnime.episodeSchedule.some(row =>
+    row.seasonNumber === 4 &&
+    row.episodeNumber === episode.episodeNumber &&
+    row.available === true
+  ), 'Every anime selector entry in this capture has a matching explicitly marked schedule row');
+}
+assert.ok(doctorStoneAnime.episodeSchedule.every(item =>
+  !Object.prototype.hasOwnProperty.call(item, 'id') &&
+  !Object.prototype.hasOwnProperty.call(item, 'watched')
+));
+console.log('Capture-derived Doctor Stone anime schedule/selector checks passed.');
