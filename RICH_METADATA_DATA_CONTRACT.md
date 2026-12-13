@@ -626,3 +626,12 @@ This remains user-entered progress only. The Tracker does not yet infer progress
 - When the same season has a complete contiguous selector list, a second line may show the number of selector-listed episodes after that progress.
 - This estimate is omitted for cross-season comparisons, missing progress, incomplete selector sequences, or conflicting confirmed schedule evidence.
 - The UI does not calculate from legacy `totalEpisodes`, and it does not display zero as a remaining-count message.
+## 29. Episode selector is not availability evidence (2026-12-13)
+
+- seasonNavigation represents episode-selector/navigation entries only: season number, episode number, selected state and optional quality label.
+- Selector membership, selected state, a non-null data-cdn_quality, or data-cdn_url="null" must not be interpreted as proof of playback or availability.
+- Do not populate available or playable on selector entries from their presence in the list.
+- Explicit .exists-episode in a schedule/selected-episode availability cell is positive evidence for that exact row. If the marker is absent, availability is unknown; do not emit false.
+- The card phrase “У списку HDRezka ще N серій” is a selector-list count only. It must not be reused as the system “Нові серії” signal.
+- A future system update requires a complete and trustworthy availability observation, explicit season/episode identity, comparison against explicit userProgress, and the watched-title exception. Selector counts alone cannot trigger it.
+- Current sanitized fixtures cover anime and cartoon selector structures, but do not prove universal template coverage or that every listed item is playable.
