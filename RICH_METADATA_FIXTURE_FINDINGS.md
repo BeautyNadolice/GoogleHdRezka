@@ -321,3 +321,11 @@ Interpretation:
 
 Regression coverage was added to `tests/metadata-enrichment.test.js` as a capture-derived standard-series contract: three seasons (12/12/10), 34 marked schedule rows, no selector `available`/`playable` fields, and the S1E1 selector vs S3E10 schedule-current mismatch. The test synthesizes only the relevant sanitized markup; raw page content and account-specific controls are not committed.
 Verification update: selector assertions for Horton/Kis-Meow/Returner's Magic passed in CI #167. The standard-series capture-derived regression was first added in commit `da768e375652a739b7945d0c4a556c7493665964`; CI #169 exposed a test-fixture omission (the parser reads `og:url`/`itemprop=url`, not a bare canonical link). The test markup was corrected in commit `232cfa294260e01ab3c78de93e69a7039d744751`; CI #170 then passed all four steps. No parser runtime failure was indicated by #169; the failing assertion was the test's missing URL metadata.
+
+## 32. Second standard-series capture: Klinika (2026-12-13)
+
+- Inspected the user-supplied saved page for “Клиника” (HDRezka ID 93131).
+- The page contains selector counts S1=9 and S2=10 and 19 schedule rows with explicit `.exists-episode` markers. Each selector identity in this capture has a matching explicitly marked schedule row.
+- Both the active selector item and the schedule `current-episode` row identify S2E10. The selected item has quality `480p` while its CDN URL is `null`; neither quality nor selector state is proof of playback.
+- A sanitized capture-derived regression test reconstructs the season/episode structure and excludes account-specific watch controls and IDs.
+- This is a second ordinary-series sample. It strengthens coverage of the standard two-season template but does not prove complete-snapshot guarantees or universal template coverage.
