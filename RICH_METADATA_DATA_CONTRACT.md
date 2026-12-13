@@ -711,3 +711,12 @@ Health behavior proposed for implementation:
 12. Repeated partial/failed observations → warning only after three consecutive attempts; last known progress and source snapshot remain intact.
 
 No parser, UI, merge, Drive, Apps Script or deployment behavior is changed by this design note. Implementation remains blocked on representative complete observations across ordinary series, anime and cartoons, plus a verified completeness signal from the acquisition layer.
+
+
+## 32. Second standard-series capture: Klinika (2026-12-13)
+
+- Inspected the user-supplied saved page for “Клиника” (HDRezka ID 93131).
+- The page contains selector counts S1=9 and S2=10 and 19 schedule rows with explicit `.exists-episode` markers. Each selector identity in this capture has a matching explicitly marked schedule row.
+- Both the active selector item and the schedule `current-episode` row identify S2E10. The selected item has quality `480p` while its CDN URL is `null`; neither quality nor selector state is proof of playback.
+- A sanitized capture-derived regression test reconstructs the season/episode structure and excludes account-specific watch controls and IDs.
+- This is a second ordinary-series sample. It strengthens coverage of the standard two-season template but does not prove complete-snapshot guarantees or universal template coverage.
