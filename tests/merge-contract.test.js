@@ -128,6 +128,7 @@ const diagnosticMerge = mergeEntries_([{
 assert.strictEqual(diagnosticMerge.stats.added, 0);
 assert.strictEqual(diagnosticMerge.stats.updated, 1);
 assert.strictEqual(JSON.stringify(diagnosticMerge.changedFieldCounts), JSON.stringify({ rezkaId: 1 }));
+assert.strictEqual(JSON.stringify(diagnosticMerge.matchMethodCounts), JSON.stringify({ rezkaId: 0, canonicalUrl: 1 }));
 assert.strictEqual(diagnosticMerge.sampleFieldChanges.length, 1);
 assert.strictEqual(JSON.stringify(diagnosticMerge.sampleFieldChanges[0].changedFields), JSON.stringify(['rezkaId']));
 assert.strictEqual(diagnosticMerge.sampleFieldChanges[0].matchBy, 'canonicalUrl');
