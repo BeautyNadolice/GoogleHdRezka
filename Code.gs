@@ -1391,6 +1391,9 @@ function mergeEntries_(currentEntries, incomingRecords) {
     let matchBy = null;
 
     if (idIndex !== undefined) {
+      if (urlCandidates.length > 1) {
+        throw new Error("Неоднозначное сопоставление по URL HDRezka: " + canonicalUrl);
+      }
       if (urlCandidates.length === 1 && urlCandidates[0] !== idIndex) {
         throw new Error("Конфликт идентичности импорта: HDRezka ID и URL указывают на разные записи (" + key + ").");
       }
@@ -1420,6 +1423,7 @@ function mergeEntries_(currentEntries, incomingRecords) {
     seenTargets.add(existingIndex);
 
     const old = entries[existingIndex];
+    const oldCanonicalUrl = normalizeCanonicalMetadataUrl_(old.url);
     const next = Object.assign({}, old);
     SOURCE_FIELDS.forEach(function (field) {
       if (Object.prototype.hasOwnProperty.call(record, field) &&
@@ -1439,8 +1443,17 @@ function mergeEntries_(currentEntries, incomingRecords) {
     else stats.updated++;
     entries[existingIndex] = next;
     positionsByRezka.set(key, existingIndex);
-    if (canonicalUrl && !positionsByUrl.has(canonicalUrl)) {
-      positionsByUrl.set(canonicalUrl, [existingIndex]);
+    if (oldCanonicalUrl && oldCanonicalUrl !== canonicalUrl) {
+      const oldUrlTargets = (positionsByUrl.get(oldCanonicalUrl) || []).filter(function (index) {
+        return index !== existingIndex;
+      });
+      if (oldUrlTargets.length) positionsByUrl.set(oldCanonicalUrl, oldUrlTargets);
+      else positionsByUrl.delete(oldCanonicalUrl);
+    }
+    if (canonicalUrl) {
+      const newUrlTargets = positionsByUrl.get(canonicalUrl) || [];
+      if (newUrlTargets.indexOf(existingIndex) === -1) newUrlTargets.push(existingIndex);
+      positionsByUrl.set(canonicalUrl, newUrlTargets);
     }
   });
 
