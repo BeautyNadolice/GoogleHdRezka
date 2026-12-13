@@ -342,3 +342,12 @@ Verification update: selector assertions for Horton/Kis-Meow/Returner's Magic pa
 - A sanitized capture-derived regression test reconstructs the one-season/37-episode shape and verifies the selector/schedule distinction without account IDs, watch-action attributes, player payloads, cookies or session data.
 - The saved capture contains the 37-row schedule block in its HTML and no pagination/reveal control for that schedule. This is stronger evidence of a complete schedule block in this particular saved page than the Klinika sample, but it is not a verified acquisition-layer completeness guarantee or proof for all anime templates.
 - Every selector identity in this capture has a matching explicitly marked schedule row. Selector membership remains navigation only; positive availability still comes exclusively from `.exists-episode` in schedule rows.
+
+## 34. Current HTML acquisition boundary (2026-12-13)
+
+- Google Edition's existing library import accepts a user-saved HTML export of the HDRezka library. The browser reads the selected file locally, parses the saved-list rows, and requests a read-only import preview; it does not fetch title pages.
+- The UI explicitly states that direct Apps Script requests are not used because HDRezka returns a protection page. The current backend contains no `UrlFetchApp` page-acquisition path.
+- The read-only `previewFranchiseCandidateHtml` flow likewise accepts a user-selected saved title-page HTML file and parses it after identity validation. It is not a general metadata refresh or background page-fetch service.
+- Consequently, current code has no automatic per-title observation cadence, HTTP response classification, retry history, or acquisition-level completeness signal. A complete-looking saved HTML document is evidence about that file only, not a guarantee about how it was acquired.
+- Do not implement scheduled system-update detection or automatic clearing of prior update signals on top of the current manual import flow. First design and validate a permitted acquisition workflow with explicit outcomes (`complete`, `partial`, `failed`) and provenance; keep Drive/library writes and production deployment separately gated.
+- This is a documentation-only architecture finding. No parser, UI, Drive, Sheets, Apps Script deployment, or Vercel behavior changed.
