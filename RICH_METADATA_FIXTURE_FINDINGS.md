@@ -351,3 +351,10 @@ Verification update: selector assertions for Horton/Kis-Meow/Returner's Magic pa
 - Consequently, current code has no automatic per-title observation cadence, HTTP response classification, retry history, or acquisition-level completeness signal. A complete-looking saved HTML document is evidence about that file only, not a guarantee about how it was acquired.
 - Do not implement scheduled system-update detection or automatic clearing of prior update signals on top of the current manual import flow. First design and validate a permitted acquisition workflow with explicit outcomes (`complete`, `partial`, `failed`) and provenance; keep Drive/library writes and production deployment separately gated.
 - This is a documentation-only architecture finding. No parser, UI, Drive, Sheets, Apps Script deployment, or Vercel behavior changed.
+
+## 35. Offline detector logic regression coverage (2026-12-13)
+
+- Added unit tests for the pure `derivePublicProgressUpdate_` comparison helper using normalized observation rows; no live page requests or personal library data are used.
+- Tests cover same-season positive availability, higher-season continuation, non-consecutive season numbers, unknown availability, older/already-reached episodes, partial and failed observations, absent progress, `Просмотрено` behavior and duplicate conflicts.
+- CI run #176 passed all four checks (Fixture safety, Metadata parser and merge contracts, Merge contract, UI contract): https://github.com/BeautyNadolice/GoogleHdRezka/actions/runs/49062544449.
+- This validates comparison logic only; it does not validate any acquisition adapter, capture completeness or permission to collect public pages.
