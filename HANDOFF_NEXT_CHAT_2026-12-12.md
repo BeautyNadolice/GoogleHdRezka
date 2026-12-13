@@ -523,3 +523,9 @@ Code/test changes:
 - CI run for these commits was not yet visible when this handoff note was written. Verify before calling them green.
 
 Interpretation remains conservative: this is one ordinary-series template capture. The selector count does not itself become availability; explicit `.exists-episode` on each schedule row is the positive signal. The page is internally consistent for the 34 rows present, but does not prove a complete future schedule or universal template behavior. No system update derivation has been implemented.
+### CI verification correction
+- CI #168 passed all four steps for the Code.gs comment clarification (`0fbcdd2672329379acb352367846c9a053de3605`).
+- Initial capture-derived test commit `da768e375652a739b7945d0c4a556c7493665964` failed in CI #169 because the synthetic markup used a bare canonical link; the parser contract reads `og:url` or `itemprop=url` metadata. This was a test-fixture omission, not a parser runtime failure.
+- Corrected test commit `232cfa294260e01ab3c78de93e69a7039d744751` supplies the source-style `og:url`; CI #170 passed all four steps: Fixture safety, Metadata parser and merge contracts, Merge contract, UI contract.
+- CI #170: `https://github.com/BeautyNadolice/GoogleHdRezka/actions/runs/49048756738`.
+- The latest branch HEAD before this handoff documentation update was `db33e662386e51450274a55b59ba7d3df3309eec`.
