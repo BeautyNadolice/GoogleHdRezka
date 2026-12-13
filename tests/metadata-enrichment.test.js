@@ -363,6 +363,7 @@ assert.deepStrictEqual(toPlain(horton.seasonNavigation.map(s => [s.seasonNumber,
   [1, false, 7, [[1,false,null],[2,false,null],[3,false,null],[4,false,null],[5,false,null],[6,false,null],[7,false,null]]],
   [2, true, 6, [[1,false,null],[2,false,null],[3,false,null],[4,false,null],[5,false,null],[6,true,'480p']]]
 ]);
+assert.ok(horton.seasonNavigation.every(season => season.episodes.every(item => !Object.prototype.hasOwnProperty.call(item, 'available') && !Object.prototype.hasOwnProperty.call(item, 'playable'))), 'Episode selector membership and selected CDN quality must not be interpreted as availability or playability');
 assert.strictEqual(Object.prototype.hasOwnProperty.call(horton, 'episode'), false);
 assert.strictEqual(Object.prototype.hasOwnProperty.call(horton, 'totalEpisodes'), false);
 assert.strictEqual(Object.prototype.hasOwnProperty.call(horton, 'kinopoisk'), false);
@@ -398,6 +399,7 @@ assert.strictEqual(kisMeow.seasonNavigation[0].episodeCount, 31);
 assert.strictEqual(kisMeow.seasonNavigation[0].episodes[0].selected, true);
 assert.strictEqual(kisMeow.seasonNavigation[0].episodes[30].episodeNumber, 31);
 assert.strictEqual(kisMeow.seasonNavigation[0].episodes[30].selected, false);
+assert.ok(kisMeow.seasonNavigation[0].episodes.every(item => !Object.prototype.hasOwnProperty.call(item, 'available') && !Object.prototype.hasOwnProperty.call(item, 'playable')), 'Cartoon selector entries are catalogue navigation, not verified playback availability');
 assert.strictEqual(Object.prototype.hasOwnProperty.call(kisMeow, 'kinopoisk'), false);
 
 assert.strictEqual(kisMeow.episodeSchedule.length, 2);
@@ -484,6 +486,7 @@ assert.strictEqual(returners.seasonNavigation[0].seasonNumber, 2);
 assert.strictEqual(returners.seasonNavigation[0].episodeCount, 10);
 assert.strictEqual(returners.seasonNavigation[0].episodes[9].episodeNumber, 10);
 assert.strictEqual(returners.seasonNavigation[0].episodes[9].selected, true);
+assert.ok(returners.seasonNavigation[0].episodes.every(item => !Object.prototype.hasOwnProperty.call(item, 'available') && !Object.prototype.hasOwnProperty.call(item, 'playable')), 'Anime selector entries do not establish playback availability; use explicit schedule markers for that evidence');
 assert.deepStrictEqual(toPlain(returners.selectedEpisode), {
   seasonNumber: 2,
   episodeNumber: 10,
