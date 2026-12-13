@@ -167,7 +167,7 @@ const exactIdMerge = context.__test.mergeEntries_(mergeBase, [{
   id: '90587', rezkaId: '90587', title: 'Same identity', source: APP.SOURCE
 }]);
 assert.strictEqual(exactIdMerge.stats.added, 0);
-assert.strictEqual(exactIdMerge.stats.unchanged, 1);
+assert.strictEqual(exactIdMerge.stats.updated, 1); // The legacy row is normalized with the default kind; it is still matched, not appended.
 
 // A URL matching more than one HDRezka record is a hard stop, never an append.
 const ambiguousMergeBase = mergeBase.concat([{
