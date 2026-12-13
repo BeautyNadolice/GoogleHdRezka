@@ -353,7 +353,9 @@ function parseHdrezkaMetadataHtml_(html, options) {
   });
   if (seasonNavigation.length) result.seasonNavigation = seasonNavigation;
 
-  // The selected episode row describes the page's current player selection.
+  // The schedule's current-episode row is a source-side schedule marker.
+  // It can differ from the active episode-selector item; do not treat either
+  // marker as personal watch progress or infer player playback from it.
   // Its watch-action control is account-specific; never read or store that state.
   const selectedEpisodeRow = extractFirstHtmlBlock_(post, "tr", "current-episode");
   if (selectedEpisodeRow) {
