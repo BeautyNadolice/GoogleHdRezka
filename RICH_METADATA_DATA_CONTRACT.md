@@ -750,3 +750,14 @@ No parser, UI, merge, Drive, Apps Script or deployment behavior is changed by th
 - This helper does not acquire pages, infer availability from selectors, mutate personal fields, update `availableUpdate`, persist observations or run from the UI. No caller is wired yet.
 - CI #176 passed Fixture safety, Metadata parser and merge contracts, Merge contract and UI contract: https://github.com/BeautyNadolice/GoogleHdRezka/actions/runs/49062544449.
 - Live acquisition remains blocked pending the policy/permission gate; this pure helper does not authorize collection or deployment.
+
+
+## 36. Legacy continue-list import identity correction (2026-12-13)
+
+- A live read-only Preview using extension 1.5.4 reported Google=425, incoming HDRezka=425, added=425, updated=0, unchanged=0, resulting total=850. No Sync action was taken and the Google library was not changed.
+- The cause is the historical identity mismatch: the earlier exporter used the title-page URL slug as the record ID, while extension 1.5.4 correctly reads the row ID from the personal continue-list row. The same record can therefore have a different incoming `rezkaId` even though its canonical title URL is unchanged.
+- `mergeEntries_` now builds a canonical-URL index for existing HDRezka records. It matches by exact `rezkaId` first and uses exact safely normalized canonical URL only when the incoming ID is not found.
+- If the ID and URL point to different existing records, if a URL has multiple candidates, or if multiple incoming rows target the same existing record, the merge stops with an explicit error. It does not append a possible duplicate.
+- On URL fallback, the existing local `id`, personal status, `userProgress`, notes, ratings, favorites and unknown fields are preserved. The incoming HDRezka `rezkaId` and source-owned fields can be updated. No fuzzy title matching is used.
+- New regression cases cover legacy ID migration by URL, exact-ID priority, ambiguous URL, conflicting ID/URL identities, and duplicate incoming targets. The first CI run failed because the exact-ID test expected no changes even though the normalizer adds the default `kind` to a legacy row; the test expectation was corrected. A successful CI run for the corrected commit has not yet been observed.
+- This is an isolated feature-branch code/test change only. It has not been deployed to Apps Script, and no Drive library, Sheets history, Vercel Production or live user data has been changed. Do not press Sync until the corrected backend is deployed through the separately approved process and a fresh Preview shows no mass additions.
