@@ -844,3 +844,10 @@ Next implementation gate: use explicit schedule rows to compare against `userPro
 - Consequently, current code has no automatic per-title observation cadence, HTTP response classification, retry history, or acquisition-level completeness signal. A complete-looking saved HTML document is evidence about that file only, not a guarantee about how it was acquired.
 - Do not implement scheduled system-update detection or automatic clearing of prior update signals on top of the current manual import flow. First design and validate a permitted acquisition workflow with explicit outcomes (`complete`, `partial`, `failed`) and provenance; keep Drive/library writes and production deployment separately gated.
 - This is a documentation-only architecture finding. No parser, UI, Drive, Sheets, Apps Script deployment, or Vercel behavior changed.
+
+## 35. Offline comparison primitive completed (2026-12-13)
+
+- Implemented `derivePublicProgressUpdate_(record, observation)` as an isolated pure comparison helper, plus regression tests. It has no caller, network access, storage writes, scheduled execution or UI effect.
+- The helper consumes an already-normalized observation envelope and exact positive schedule rows only; it never infers availability from selector navigation or personal legacy fields.
+- CI #176 passed all four checks: https://github.com/BeautyNadolice/GoogleHdRezka/actions/runs/49062544449.
+- Next implementation work remains gated: no live adapter, extension permission change, observation store, scheduled checks, Drive/library writes or deployment until applicable collection permission and source acquisition behavior are established.
