@@ -1351,6 +1351,7 @@ function mergeEntries_(currentEntries, incomingRecords) {
   // Keep the existing array order exactly. It may represent the user's current
   // HDRezka order and can contain manual records between imported records.
   const positionsByRezka = new Map();
+  const positionsByUrl = new Map();
   const entries = current.map(function (entry, index) {
     if (entry.source === APP.SOURCE || entry.rezkaId != null) {
       const key = String(entry.rezkaId || entry.id);
@@ -1358,11 +1359,18 @@ function mergeEntries_(currentEntries, incomingRecords) {
         throw new Error("В текущей библиотеке повторяется HDRezka ID: " + key);
       }
       positionsByRezka.set(key, index);
+
+      const canonicalUrl = normalizeCanonicalMetadataUrl_(entry.url);
+      if (canonicalUrl) {
+        if (!positionsByUrl.has(canonicalUrl)) positionsByUrl.set(canonicalUrl, []);
+        positionsByUrl.get(canonicalUrl).push(index);
+      }
     }
     return entry;
   });
 
   const seenIncoming = new Set();
+  const seenTargets = new Set();
   const stats = { added: 0, updated: 0, unchanged: 0, duplicateIncoming: 0 };
 
   incomingRecords.forEach(function (raw) {
@@ -1374,13 +1382,42 @@ function mergeEntries_(currentEntries, incomingRecords) {
     }
     seenIncoming.add(key);
 
-    const existingIndex = positionsByRezka.get(key);
+    // Stable HDRezka ID is the primary key. URL is a conservative fallback
+    // for legacy imports whose old ID came from the title-page slug.
+    const idIndex = positionsByRezka.get(key);
+    const canonicalUrl = normalizeCanonicalMetadataUrl_(record.url);
+    const urlCandidates = canonicalUrl ? (positionsByUrl.get(canonicalUrl) || []) : [];
+    let existingIndex;
+    let matchBy = null;
+
+    if (idIndex !== undefined) {
+      if (urlCandidates.length === 1 && urlCandidates[0] !== idIndex) {
+        throw new Error("Конфликт идентичности импорта: HDRezka ID и URL указывают на разные записи (" + key + ").");
+      }
+      existingIndex = idIndex;
+      matchBy = "rezkaId";
+    } else if (urlCandidates.length === 1) {
+      existingIndex = urlCandidates[0];
+      matchBy = "canonicalUrl";
+    } else if (urlCandidates.length > 1) {
+      throw new Error("Неоднозначное сопоставление по URL HDRezka: " + canonicalUrl);
+    }
+
     if (existingIndex === undefined) {
       positionsByRezka.set(key, entries.length);
       entries.push(record);
+      if (canonicalUrl) {
+        if (!positionsByUrl.has(canonicalUrl)) positionsByUrl.set(canonicalUrl, []);
+        positionsByUrl.get(canonicalUrl).push(entries.length - 1);
+      }
       stats.added++;
       return;
     }
+
+    if (seenTargets.has(existingIndex)) {
+      throw new Error("Несколько входящих записей указывают на одну запись библиотеки (ID " + key + ").");
+    }
+    seenTargets.add(existingIndex);
 
     const old = entries[existingIndex];
     const next = Object.assign({}, old);
@@ -1401,6 +1438,10 @@ function mergeEntries_(currentEntries, incomingRecords) {
     if (JSON.stringify(next) === JSON.stringify(old)) stats.unchanged++;
     else stats.updated++;
     entries[existingIndex] = next;
+    positionsByRezka.set(key, existingIndex);
+    if (canonicalUrl && !positionsByUrl.has(canonicalUrl)) {
+      positionsByUrl.set(canonicalUrl, [existingIndex]);
+    }
   });
 
   validateEntries_(entries);
