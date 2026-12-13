@@ -228,3 +228,20 @@ A Library ZIP named `HDRezka-Tracker-Sync-v1.5.1-Direct-Google-Posters.zip` is p
 4. Keep preview, user approval, storage writes and Apps Script deployment as separate gates.
 
 This section records a source review only. No extension ZIP was modified or installed; no Apps Script source, Script Properties, Drive data, library records or deployment was changed.
+
+## 15. Public policy check — automation permission remains unverified
+
+A public web review on 2026-12-13 found an HDrezka-branded rules page at `rezka.moi/rules/` (also surfaced on `rezka.fi/rules/`). The published text says that bots, downloaders, parsers and scraping are prohibited, and also restricts third-party apps/clients/services in the described account contexts. The rules page says it may be changed without notice.
+
+**Scope limitation:** these rules pages are not hosted on `hdrezka-home.tv`. This review did not establish that the operator of `hdrezka-home.tv` is the same legal entity, that the rules are incorporated by reference, or that those terms govern anonymous access to public title pages on that mirror. Do not silently transfer the terms from one domain/operator to another as a legal conclusion.
+
+However, no affirmative permission for automated collection from `hdrezka-home.tv` was found either. A third-party site report describes an Anubis proof-of-work gate on that host; that is evidence of an access-control mechanism, not permission to bypass it.
+
+**Engineering decision for now:**
+1. Do not build scheduled crawling, automated polling, request replay, anti-bot workarounds, or a browser extension that programmatically harvests title-page DOM until the applicable operator terms/permission are clarified.
+2. Do not treat “anonymous/public page” or “user clicks the extension button” as automatic permission for scraping.
+3. Continue only with offline parser work on user-supplied saved public-page fixtures, sanitizing them before tests and never committing raw account/session material.
+4. Keep the provider interface and observation semantics as a design contract; do not activate a live acquisition adapter.
+5. Revisit acquisition only with clear permission or a source explicitly offering an API/feed for this use.
+
+This is a conservative engineering gate, not a legal determination about the mirror. Sources reviewed: `https://rezka.moi/rules/`, `https://rezka.fi/rules/`, and a third-party technical report on `hdrezka-home.tv` describing its Anubis gate.
