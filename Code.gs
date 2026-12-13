@@ -1570,3 +1570,77 @@ function logRun_(runId, started, status, action, added, updated, total, message)
 function safeMessage_(err) {
   return String(err && err.message ? err.message : err).slice(0, 450);
 }
+
+/**
+ * Pure, read-only comparison of an explicitly supplied public observation
+ * against explicit personal progress. This function performs no acquisition,
+ * persistence, scheduling, or mutation of the record.
+ *
+ * observation.outcome is an acquisition-layer assertion. A caller must only
+ * pass "complete" after independently validating capture completeness.
+ */
+function derivePublicProgressUpdate_(record, observation) {
+  const unknown = reason => ({ state: "unknown", reason: reason });
+  if (!record || !observation || !Array.isArray(observation.scheduleRows)) {
+    return unknown("invalid-input");
+  }
+  if (observation.outcome !== "complete" && observation.outcome !== "partial") {
+    return unknown("observation-not-usable");
+  }
+
+  const progress = record.userProgress;
+  if (!progress || !Number.isInteger(progress.season) || progress.season < 1 ||
+      !Number.isInteger(progress.episode) || progress.episode < 1) {
+    return unknown("no-explicit-progress");
+  }
+
+  const identities = new Map();
+  let ambiguous = false;
+  for (const row of observation.scheduleRows) {
+    if (!row || !Number.isInteger(row.seasonNumber) || row.seasonNumber < 1 ||
+        !Number.isInteger(row.episodeNumber) || row.episodeNumber < 1) continue;
+    const key = row.seasonNumber + ":" + row.episodeNumber;
+    const state = row.available === true ? "available" :
+      (Object.prototype.hasOwnProperty.call(row, "available") ? "explicit-nonavailable" : "unknown");
+    const previous = identities.get(key);
+    if (previous && previous !== state &&
+        (previous === "available" || state === "available") &&
+        (previous === "explicit-nonavailable" || state === "explicit-nonavailable")) {
+      ambiguous = true;
+      identities.set(key, "ambiguous");
+    } else if (!previous || (previous === "unknown" && state === "available")) {
+      identities.set(key, state);
+    }
+  }
+
+  const candidates = [];
+  for (const [key, state] of identities.entries()) {
+    if (state !== "available" && state !== "ambiguous") continue;
+    const parts = key.split(":").map(Number);
+    const seasonNumber = parts[0], episodeNumber = parts[1];
+    if (state === "ambiguous") {
+      ambiguous = true;
+      continue;
+    }
+    if (seasonNumber > progress.season) {
+      candidates.push({ kind: "newer-season", seasonNumber: seasonNumber, episodeNumber: episodeNumber });
+    } else if (seasonNumber === progress.season &&
+        episodeNumber > progress.episode && record.status !== "Просмотрено") {
+      candidates.push({ kind: "same-season", seasonNumber: seasonNumber, episodeNumber: episodeNumber });
+    }
+  }
+
+  candidates.sort((a, b) => a.seasonNumber - b.seasonNumber || a.episodeNumber - b.episodeNumber);
+  if (candidates.length) {
+    const candidate = candidates[0];
+    return {
+      state: "update",
+      kind: candidate.kind,
+      seasonNumber: candidate.seasonNumber,
+      episodeNumber: candidate.episodeNumber
+    };
+  }
+  if (observation.outcome === "partial") return unknown("partial-observation");
+  if (ambiguous) return unknown("conflicting-schedule-rows");
+  return { state: "none", reason: "complete-observation-no-qualifying-available-row" };
+}
