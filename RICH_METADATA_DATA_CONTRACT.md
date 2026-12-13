@@ -720,3 +720,5 @@ No parser, UI, merge, Drive, Apps Script or deployment behavior is changed by th
 - Both the active selector item and the schedule `current-episode` row identify S2E10. The selected item has quality `480p` while its CDN URL is `null`; neither quality nor selector state is proof of playback.
 - A sanitized capture-derived regression test reconstructs the season/episode structure and excludes account-specific watch controls and IDs.
 - This is a second ordinary-series sample. It strengthens coverage of the standard two-season template but does not prove complete-snapshot guarantees or universal template coverage.
+
+- The schedule table also contains a “загрузить еще серии” control. Therefore, the 19 parsed schedule rows are the rows present in this saved capture, not proof that the full schedule has been loaded; this capture must not be labelled a complete observation.
