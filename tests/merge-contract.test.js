@@ -105,4 +105,42 @@ if (fs.existsSync(actualPath)) {
   assert.strictEqual(actualMerged.entries[0].source, 'Вручную');
   assert.strictEqual(actualMerged.stats.added, 1);
 }
+
+const diagnosticMerge = mergeEntries_([{
+  id: 'legacy-slug-90587',
+  rezkaId: '90587',
+  title: 'Same title',
+  kind: 'Serial',
+  source: 'HDRezka',
+  url: 'https://hdrezka-home.tv/series/comedy/90587-example.html',
+  status: 'Смотрю',
+  note: 'private note',
+  rating: 9,
+  userProgress: { season: 2, episode: 4, updatedAt: '2026-12-01T10:00:00.000Z' }
+}], [{
+  id: 244687538,
+  rezkaId: '244687538',
+  title: 'Same title',
+  kind: 'Serial',
+  source: 'HDRezka',
+  url: 'https://hdrezka-home.tv/series/comedy/90587-example.html'
+}]);
+assert.strictEqual(diagnosticMerge.stats.added, 0);
+assert.strictEqual(diagnosticMerge.stats.updated, 1);
+assert.deepStrictEqual(diagnosticMerge.changedFieldCounts, { rezkaId: 1 });
+assert.strictEqual(diagnosticMerge.sampleFieldChanges.length, 1);
+assert.deepStrictEqual(diagnosticMerge.sampleFieldChanges[0].changedFields, ['rezkaId']);
+assert.strictEqual(diagnosticMerge.sampleFieldChanges[0].matchBy, 'canonicalUrl');
+assert.strictEqual(diagnosticMerge.entries[0].id, 'legacy-slug-90587');
+assert.strictEqual(diagnosticMerge.entries[0].status, 'Смотрю');
+assert.strictEqual(diagnosticMerge.entries[0].note, 'private note');
+assert.strictEqual(diagnosticMerge.entries[0].rating, 9);
+assert.deepStrictEqual(diagnosticMerge.entries[0].userProgress, {
+  season: 2, episode: 4, updatedAt: '2026-12-01T10:00:00.000Z'
+});
+assert.strictEqual(diagnosticMerge.changedFieldCounts.status, undefined);
+assert.strictEqual(diagnosticMerge.changedFieldCounts.note, undefined);
+assert.strictEqual(diagnosticMerge.changedFieldCounts.rating, undefined);
+assert.strictEqual(diagnosticMerge.changedFieldCounts.userProgress, undefined);
+
 console.log('Merge contract checks passed.');
