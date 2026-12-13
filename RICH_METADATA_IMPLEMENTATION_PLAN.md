@@ -802,3 +802,8 @@ The card shows `У списку HDRezka ще N серій` only when N is positi
 Parser availability was corrected at the same time: `available: true` is emitted only for an explicit `.exists-episode` marker. Empty/unmarked schedule cells (including future schedule rows) now omit the field rather than being incorrectly stored as `false`.
 
 Fixture evidence: Horton selector 1–7 and 2 seasons 1–6; Kis-Meow selector 1–31; Returner's Magic S2 selector 1–10 while schedule rows 11/12 are future/unmarked and row 10 is explicitly available. This supports a selector-listed count but does not establish a general explicit negative-availability marker.
+## 29. Episode selector evidence gate (2026-12-13)
+
+Cross-template review of Horton, Kis-Meow and Returner's Magic TV2 confirms that b-simple_episode__item is navigation/catalogue structure, not a reliable playable/available signal. Selector entries may have null CDN attributes; the selected entry's quality label is also insufficient evidence. Only explicit .exists-episode on a schedule/selected row is positive evidence for that exact episode. Missing marker remains unknown.
+
+Do not derive system “Нові серії” from seasonNavigation.episodeCount or the highest selector number. Before implementing the event, obtain representative complete source observations (including saved-list and schedule/player context), define completeness/health, and prove season transitions and same-season comparisons. Keep the existing selector summary explicitly labelled as a count of listed HDRezka entries.
