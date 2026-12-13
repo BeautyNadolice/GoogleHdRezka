@@ -1204,6 +1204,8 @@ function previewHtmlImport(records) {
     unchanged: merged.stats.unchanged,
     duplicateIncoming: merged.stats.duplicateIncoming,
     resultTotal: merged.entries.length,
+    changedFieldCounts: merged.changedFieldCounts,
+    sampleFieldChanges: merged.sampleFieldChanges,
     sample: merged.entries.slice(0, 12).map(function (entry) {
       return { title: entry.title, status: entry.status || "На потом", source: entry.source };
     })
@@ -1372,6 +1374,8 @@ function mergeEntries_(currentEntries, incomingRecords) {
   const seenIncoming = new Set();
   const seenTargets = new Set();
   const stats = { added: 0, updated: 0, unchanged: 0, duplicateIncoming: 0 };
+  const changedFieldCounts = {};
+  const sampleFieldChanges = [];
 
   incomingRecords.forEach(function (raw) {
     const record = normalizeImportedRecord_(raw);
@@ -1439,8 +1443,25 @@ function mergeEntries_(currentEntries, incomingRecords) {
     next.id = old.id;
     next.source = old.source || APP.SOURCE;
 
-    if (JSON.stringify(next) === JSON.stringify(old)) stats.unchanged++;
-    else stats.updated++;
+    const changedFields = SOURCE_FIELDS.filter(function (field) {
+      return JSON.stringify(old[field]) !== JSON.stringify(next[field]);
+    });
+    if (changedFields.length) {
+      stats.updated++;
+      changedFields.forEach(function (field) {
+        changedFieldCounts[field] = (changedFieldCounts[field] || 0) + 1;
+      });
+      if (sampleFieldChanges.length < 20) {
+        sampleFieldChanges.push({
+          title: old.title || next.title,
+          rezkaId: key,
+          matchBy: matchBy,
+          changedFields: changedFields
+        });
+      }
+    } else {
+      stats.unchanged++;
+    }
     entries[existingIndex] = next;
     positionsByRezka.set(key, existingIndex);
     if (oldCanonicalUrl && oldCanonicalUrl !== canonicalUrl) {
@@ -1458,7 +1479,12 @@ function mergeEntries_(currentEntries, incomingRecords) {
   });
 
   validateEntries_(entries);
-  return { entries: entries, stats: stats };
+  return {
+    entries: entries,
+    stats: stats,
+    changedFieldCounts: changedFieldCounts,
+    sampleFieldChanges: sampleFieldChanges
+  };
 }
 
 function normalizeImportedRecord_(raw) {
