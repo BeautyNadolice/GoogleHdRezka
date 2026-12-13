@@ -5,7 +5,7 @@ const assert = require('assert');
 const toPlain = value => JSON.parse(JSON.stringify(value));
 
 let source = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8');
-source += '\n;globalThis.__test={APP,previewMetadataEnrichment_,previewFranchiseCandidateHtml,normalizeCanonicalMetadataUrl_,parseHdrezkaMetadataHtml_,derivePublicProgressUpdate_,extractFirstHtmlBlockByAttribute_,extractHtmlBlocksByClass_,extractFirstTag_,htmlText_,scanHtmlTagTokens_,extractFirstHtmlBlock_};';
+source += '\n;globalThis.__test={APP,mergeEntries_,normalizeImportedRecord_,previewMetadataEnrichment_,previewFranchiseCandidateHtml,normalizeCanonicalMetadataUrl_,parseHdrezkaMetadataHtml_,derivePublicProgressUpdate_,extractFirstHtmlBlockByAttribute_,extractHtmlBlocksByClass_,extractFirstTag_,htmlText_,scanHtmlTagTokens_,extractFirstHtmlBlock_};';
 const context = { Map, Set, Date, JSON, Object, String, Number, Array, Math, URL };
 vm.createContext(context);
 vm.runInContext(source, context);
@@ -128,6 +128,72 @@ assert.strictEqual(
 );
 assert.strictEqual(normalizeCanonicalMetadataUrl_('javascript:alert(1)'), null);
 assert.strictEqual(normalizeCanonicalMetadataUrl_('https://user:pass@example.com/path'), null);
+
+
+const mergeBase = [{
+  id: 'legacy-url-slug-90587',
+  rezkaId: '90587',
+  source: APP.SOURCE,
+  url: 'https://hdrezka-home.tv/series/comedy/90587-example.html',
+  title: 'Legacy title',
+  status: 'Смотрю',
+  userProgress: { season: 2, episode: 4, updatedAt: '2026-12-01T10:00:00.000Z' },
+  note: 'Personal note',
+  rating: 9,
+  customField: { keep: 'yes' }
+}];
+const migratedIdMerge = context.__test.mergeEntries_(mergeBase, [{
+  id: 244687538,
+  rezkaId: '244687538',
+  source: APP.SOURCE,
+  url: 'https://HDREZKA-HOME.TV:443/series/comedy/90587-example.html#player',
+  title: 'Current title',
+  poster: 'https://static.example/poster.jpg'
+}]);
+assert.strictEqual(migratedIdMerge.stats.added, 0);
+assert.strictEqual(migratedIdMerge.stats.updated, 1);
+assert.strictEqual(migratedIdMerge.entries.length, 1);
+assert.strictEqual(migratedIdMerge.entries[0].id, 'legacy-url-slug-90587');
+assert.strictEqual(migratedIdMerge.entries[0].rezkaId, '244687538');
+assert.strictEqual(migratedIdMerge.entries[0].title, 'Current title');
+assert.strictEqual(migratedIdMerge.entries[0].status, 'Смотрю');
+assert.deepStrictEqual(toPlain(migratedIdMerge.entries[0].userProgress), mergeBase[0].userProgress);
+assert.strictEqual(migratedIdMerge.entries[0].note, 'Personal note');
+assert.strictEqual(migratedIdMerge.entries[0].rating, 9);
+assert.deepStrictEqual(toPlain(migratedIdMerge.entries[0].customField), { keep: 'yes' });
+
+// Exact ID match remains primary even when URL is not supplied.
+const exactIdMerge = context.__test.mergeEntries_(mergeBase, [{
+  id: '90587', rezkaId: '90587', title: 'Same identity', source: APP.SOURCE
+}]);
+assert.strictEqual(exactIdMerge.stats.added, 0);
+assert.strictEqual(exactIdMerge.stats.unchanged, 1);
+
+// A URL matching more than one HDRezka record is a hard stop, never an append.
+const ambiguousMergeBase = mergeBase.concat([{
+  id: 'legacy-duplicate', rezkaId: 'other-id', source: APP.SOURCE,
+  url: mergeBase[0].url, title: 'Duplicate URL'
+}]);
+assert.throws(() => context.__test.mergeEntries_(ambiguousMergeBase, [{
+  id: 'new-row-id', rezkaId: 'new-row-id', url: mergeBase[0].url,
+  title: 'Incoming'
+}]), /Неоднозначное сопоставление по URL/);
+
+// Conflicting ID and URL identities are rejected instead of merging the wrong title.
+const conflictBase = mergeBase.concat([{
+  id: 'other-local', rezkaId: 'other-id', source: APP.SOURCE,
+  url: 'https://hdrezka-home.tv/films/other.html', title: 'Other'
+}]);
+assert.throws(() => context.__test.mergeEntries_(conflictBase, [{
+  id: '90587', rezkaId: '90587',
+  url: 'https://hdrezka-home.tv/films/other.html', title: 'Conflict'
+}]), /Конфликт идентичности импорта/);
+
+// Two incoming identities may not silently target one existing title by URL.
+assert.throws(() => context.__test.mergeEntries_(mergeBase, [
+  { id: 'new-id-a', rezkaId: 'new-id-a', url: mergeBase[0].url, title: 'A' },
+  { id: 'new-id-b', rezkaId: 'new-id-b', url: mergeBase[0].url, title: 'B' }
+]), /Несколько входящих записей указывают на одну запись/);
 
 console.log('Metadata enrichment preview contract checks passed.');
 
