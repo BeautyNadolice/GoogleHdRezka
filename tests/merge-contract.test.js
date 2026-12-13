@@ -132,6 +132,12 @@ assert.strictEqual(JSON.stringify(diagnosticMerge.matchMethodCounts), JSON.strin
 assert.strictEqual(diagnosticMerge.sampleFieldChanges.length, 1);
 assert.strictEqual(JSON.stringify(diagnosticMerge.sampleFieldChanges[0].changedFields), JSON.stringify(['rezkaId']));
 assert.strictEqual(diagnosticMerge.sampleFieldChanges[0].matchBy, 'canonicalUrl');
+assert.deepStrictEqual(JSON.parse(JSON.stringify(diagnosticMerge.sampleFieldChanges[0].fieldValues)), {
+  rezkaId: { oldValue: '90587', newValue: '244687538' }
+});
+assert.strictEqual(diagnosticMerge.sampleFieldChanges[0].fieldValues.note, undefined);
+assert.strictEqual(diagnosticMerge.sampleFieldChanges[0].fieldValues.userProgress, undefined);
+
 assert.strictEqual(diagnosticMerge.entries[0].id, 'legacy-slug-90587');
 assert.strictEqual(diagnosticMerge.entries[0].status, 'Смотрю');
 assert.strictEqual(diagnosticMerge.entries[0].note, 'private note');
