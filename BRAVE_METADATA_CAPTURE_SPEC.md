@@ -69,3 +69,16 @@ The local test copy now has a third test, `tests/test_popup_domain_gate.py`, whi
 The proposed exact-host policy test was corrected to retain legacy `www.hdrezka-home.tv` compatibility while also including exact `rezka.ag`; it rejects arbitrary subdomains, HTTP, lookalike domains, and unsafe schemes. This is only a policy proposal until both real navigation paths are verified and the extension code is deliberately changed.
 
 All three local tests currently pass: sanitized fixture, proposed host policy, and current popup-gate characterization. No extension runtime code was changed.
+
+
+## Stage 4A — isolated metadata extractor prototype (2026-12-17)
+
+**Status: PASS for a unit-tested read-only prototype; not yet integrated into the popup.**
+
+Created `metadata-parser.js` in the local Brave test copy. It accepts a page `Document`, validates canonical title URLs against exact HTTPS hosts (`hdrezka-home.tv`, `www.hdrezka-home.tv`, `rezka.ag`), derives `titleId` from the canonical URL, extracts only currently verified fields (title, poster, IMDb-only rating, full description, genres, duration, translator names/active marker), and returns a compact patch. It never reads cookies, storage, headers, or credentials and never sends data.
+
+The poster URL is separately validated as HTTPS because the observed poster is hosted on `static.hdrezka.ac`, not the title-page host. No unverified selectors are used for original title, country, quality, age rating or release date; those remain unimplemented until their exact DOM selectors are verified and tested.
+
+Unit test `tests/test_metadata_parser.js` uses a controlled Document stub and verifies titleId, IMDb-only rating, poster URL, six genres, duration, full synopsis, translator selection, no `id`/`rezkaId`/user fields, rejection of unsafe canonical URLs, and acceptance of the exact `rezka.ag` hostname as a policy candidate. Existing three tests also pass. Total local tests: 4/4.
+
+This prototype is not loaded by `popup.js`, does not modify the Manifest, does not navigate/fetch pages, and does not transmit patches to Apps Script. It does not prove that `rezka.ag` uses compatible selectors. Browser DOM integration and second-domain fixture coverage remain pending.
