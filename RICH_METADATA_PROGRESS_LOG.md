@@ -84,3 +84,18 @@ This hostname is already covered by the extension's existing `https://hdrezka-ho
 ## Two-domain requirement clarified by user (2026-12-17)
 
 The user clarified that the HDRezka workflow uses two domains: `hdrezka-home.tv` and `rezka.ag`. Both must remain in scope for the Brave capture design. The supplied address-bar example confirms `hdrezka-home.tv` only; the exact `rezka.ag` title-page URL and redirect behavior still need a user-provided address-bar example. Do not remove support for either domain, assume they are interchangeable, or broaden permissions until both navigation paths are verified.
+
+
+## Stage 3B — identity and domain compatibility audit (2026-12-17)
+
+**Status: PARTIAL PASS.** Identity semantics are verified for the saved film fixture; two-domain implementation remains blocked on a concrete rezka.ag URL/sample.
+
+### Verified locally
+- Re-opened `/mnt/data/hdrezka-audit/tuner.html`.
+- Its `og:url` is `https://hdrezka-home.tv/films/drama/90587-nastroyschik-2025-latest.html`; title-page ID is `90587`.
+- Existing extension source separately reads the personal-list row ID from `videosave-...` / `data-id` and the title URL from the title link. It stores the row ID as legacy `rezkaId`. This confirms that `rezkaId` must not be used as `titleId`.
+- In the test copy's manifest, `hdrezka-home.tv` and its subdomains are allowed, but `popup.js` active-tab validation accepts only `hdrezka-home.tv` and `www.hdrezka-home.tv` and requires the `/continue` path.
+- Therefore v1.5.7 does not currently support scanning `rezka.ag` through this popup validation, even though the user says both domains are in use. No code change was made.
+
+### Gate / what is needed
+Provide the exact address-bar URL for a title page on `rezka.ag`. If `/continue/` is also used on that domain, provide that URL too. This is necessary to validate the actual host, path, canonical URL, and page structure before adding the second domain to the test-copy allowlist. Keep baseline ZIP and installed extension untouched.
