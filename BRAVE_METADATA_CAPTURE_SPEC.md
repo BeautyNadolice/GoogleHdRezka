@@ -36,7 +36,7 @@ Reviewed artifact: `HDRezka-Tracker-Sync-v1.5.7-Preview-Order-Fix(2).zip` (versi
 
 ## Permissions and domain handling
 - Current 1.5.7 scan is pinned to `hdrezka-home.tv`. Confirm which host(s) the browser actually navigates to for each title URL before adding permissions.
-- If a separate mirror or `rezka.ag` host is genuinely required, add only exact HTTPS host patterns needed for navigation/capture. Do not add broad `<all_urls>` permissions.
+- Support the two project domains `hdrezka-home.tv` and `rezka.ag` only after confirming the exact navigation behavior on each. Add only exact HTTPS host patterns needed for navigation/capture. Do not add broad `<all_urls>` permissions.
 - Keep current `activeTab` model where possible. If a controlled background tab/queue requires broader host access, document the reason and keep the permission set narrow.
 
 ## Blocking issue
