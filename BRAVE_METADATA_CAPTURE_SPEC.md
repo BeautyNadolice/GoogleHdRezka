@@ -348,3 +348,47 @@ Result: PASS for legacy scan/collection and preview-only behavior, based on user
 Reported `/continue/` output: 427 personal-list rows; 426 valid records; posters 426/426; 1 structural row without ID. IDs are read from personal-list rows, not derived from title-page URLs. User status/progress are not sent; data remains in popup memory; no Google request/write; no JSON files; cookies not read; Secret remains local in Brave.
 
 This confirms the old list scan and metadata preview can both be exercised in the unpacked test copy without invoking Google sync. The single structural row without ID is not yet classified; preserve it as a diagnostic count and do not invent an ID or silently map it. No sync was run. Next: inspect the single ID-less row safely from a redacted diagnostic (row tag/class and non-sensitive structural attributes only; no text containing account data, tokens, cookies, or personal viewing details). Then test popup close/reopen behavior to confirm the documented in-memory queue lifecycle. Only after these are understood should any sync or persistent queue change be considered.
+
+
+## Chat handoff — Stage 5D persistent local queue decision (2026-12-17)
+
+### User decision
+The user agrees to proceed with a persistent local working queue using Brave `chrome.storage.local` (called “Archilipaut” in the user's message, interpreted in context as the local storage approach). Do not add Google Drive access for the queue at this stage. The canonical Google Drive library file that the website reads remains in its existing folder and remains the authoritative production library; do not overwrite, relocate, or modify it during metadata collection. Google Drive may be considered later for backup/export only if a concrete need appears. No public sharing of the library file is required.
+
+### Current tested state
+- Stage 5A local metadata preview integrated in the separate writable test clone only.
+- Stage 5B real Brave test: logged-out Bedolaga page parsed successfully (titleId 94454, IMDb 6.3, duration 23 min, 14 schedule records, 14 available). User confirmed 0 translators is correct for this title.
+- Stage 5B legacy `/continue/` scan: user-reported 427 rows, 426 valid records, 426/426 posters, 1 structural row without ID. IDs originate from personal-list row, not title URL. Personal statuses/progress are not transmitted.
+- Queue creation: 426 records locally, fields limited to title and HTTPS URL; no entry ID, `rezkaId`, personal status/progress/notes/ratings. User-reported BATCH1 earlier: 426/426 captured, 0 errors, 0 remaining, Google unused.
+- User then opened a queued film page (`Человек с мешком`, titleId 93576); local preview succeeded: IMDb 5.6, 5 genres, 114 min, 10 translators, description found, no episode schedule (normal for film).
+- Critical finding: queue and progress are currently popup-memory only. Closing popup / opening a new tab / returning to the original tab loses queue and requires rereading `/continue/` and recreating the queue. This is the issue Stage 5D must solve.
+- No Google sync has been performed. No production library or Apps Script deployment changed. Installed production extension and original ZIP remain untouched.
+
+### Agreed Stage 5D scope
+Implement persistent queue in `chrome.storage.local` in a new separate test copy only:
+1. Persist queue entries, state, cursor/next item, attempts/errors, and allowlisted metadata patch after each successful capture.
+2. Restore queue and UI state after popup close/reopen and Brave restart.
+3. Ensure navigation to a new title tab does not reset queue; use a background/service-worker coordinator or another robust architecture consistent with Manifest V3. Avoid relying on popup lifetime.
+4. Provide resume, retry failed, and explicit reset with confirmation.
+5. Keep all queue state local; no Apps Script or Google Drive writes in Stage 5D.
+6. Preserve current `/continue/` Scan/Preview/Sync handlers and data contract. Sync remains a separate explicit operation and is not part of this stage.
+7. Store only public catalogue data: title, HTTPS URL, titleId, metadata, episode schedule, capture state/error. Never store or read cookies, session tokens, personal viewing status/progress, notes, ratings, or legacy `rezkaId` in the metadata queue.
+8. Persist atomically / defensively; handle duplicate queue creation, interrupted navigation, duplicate capture, and queue version/schema migration. Do not silently drop completed records.
+9. Measure storage usage on the 426-item dataset before deciding whether Drive backup is needed.
+
+### Existing canonical Google library
+The website's correct Google Drive library file remains the production source of truth in its current folder. It is not a scratch queue. Keep it untouched while building and testing Stage 5D. If a later workflow needs a staging file in Drive, first define a separate file and explicit promotion/merge procedure; never let the extension freely overwrite the canonical library.
+
+### Outstanding diagnostic reminder
+At the end of Stage 5C/next suitable diagnostic phase, inspect the one structural `/continue/` row without an ID (427 rows / 426 valid records). User asked that this reminder not be lost. Do not invent an ID or treat it as a title record. Diagnose only redacted structural information (tag/class and safe non-sensitive attributes); do not collect personal text, watch progress, cookies, or tokens.
+
+### Next chat: immediate actions
+1. Read this section and `RICH_METADATA_PROGRESS_LOG.md` before asking the user anything; do not repeat already completed tests or ask them to resend existing HTML.
+2. Inspect the current Stage 5A test-copy files and manifest/background/popup code. Confirm the exact code currently present before editing; previous claims about local paths must be verified in the active runtime.
+3. Create a fresh writable Stage 5D test copy; leave original ZIP, baseline, previous test copy, installed extension, Google library and `main` untouched.
+4. Implement and unit-test persistent queue; then provide a ZIP and test with a small queue (3–5 items), popup close/reopen, new-tab navigation, browser restart, retry failure and duplicate queue creation.
+5. Do not proceed to full 426-item run or Google Sync until the small-queue lifecycle tests pass.
+
+### Current branch/doc references
+Branch: `feature/rich-hdrezka-metadata-draft`.
+Latest docs before this handoff append: `BRAVE_METADATA_CAPTURE_SPEC.md` commit `b6883acfcfbfa17a0fc06fd6203370ce0da057d7`; `RICH_METADATA_PROGRESS_LOG.md` commit `409fdb1e6065b831051a38809112e87590ff2e30`.
