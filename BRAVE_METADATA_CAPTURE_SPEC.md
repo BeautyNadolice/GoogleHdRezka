@@ -60,3 +60,12 @@ Two local tests pass in the isolated test copy:
 - `tests/test_domain_policy.py`: tests a proposed strict HTTPS hostname policy accepting only exact `hdrezka-home.tv` and `rezka.ag` hosts while rejecting HTTP, unverified subdomains, lookalike domains, and unsafe schemes.
 
 Important: these tests validate the sanitized fixture and proposed host-policy helper only. They do not execute or change `popup.js`, do not prove `rezka.ag` page compatibility, and do not yet implement the dual-domain support in the extension.
+
+
+## Stage 3E — popup domain-gate regression characterization (2026-12-17)
+
+The local test copy now has a third test, `tests/test_popup_domain_gate.py`, which inspects the actual current `popup.js` source and confirms its behavior: it accepts only `hdrezka-home.tv` and `www.hdrezka-home.tv`, and only on `/continue`; it does not accept `rezka.ag`. This is a characterization test documenting the existing limitation, not a feature test and not dual-domain support.
+
+The proposed exact-host policy test was corrected to retain legacy `www.hdrezka-home.tv` compatibility while also including exact `rezka.ag`; it rejects arbitrary subdomains, HTTP, lookalike domains, and unsafe schemes. This is only a policy proposal until both real navigation paths are verified and the extension code is deliberately changed.
+
+All three local tests currently pass: sanitized fixture, proposed host policy, and current popup-gate characterization. No extension runtime code was changed.
