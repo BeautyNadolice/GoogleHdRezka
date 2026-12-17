@@ -106,3 +106,12 @@ The first user-run Brave test was BLOCKED before DOM parsing. Diagnosis: the cap
 Corrected only the separate capture URL gate to accept either direct or one-category-segment title paths for `/animation`, `/cartoon(s)`, `/series`, and `/films`. The legacy `/continue/` scan handler was not changed. Added regression assertions for the exact user-supplied URL and representative direct/category paths.
 
 Verification after correction: `node --check popup.js`; `node tests/test_metadata_parser.js`; and four Python test scripts (`test_popup_capture_wiring.py`, `test_sanitized_fixture.py`, `test_domain_policy.py`, `test_popup_domain_gate.py`) all PASS. The exact observed path now passes the gate test. This is still not a browser-runtime PASS: user must reload the unpacked test extension and retry the capture button. No network/API call or Google write was made.
+
+
+## Stage 4B — user-run Brave browser verification (2026-12-17)
+
+**Status: PASS on one real `hdrezka-home.tv` title page after FIX1.** The user reloaded the corrected unpacked test copy and reported a successful local metadata preview for `https://hdrezka-home.tv/films/comedy/93576-chelovek-s-meshkom-2026.html`.
+
+Reported output: titleId 93576; title “Человек с мешком (2026)”; HTTPS poster found; IMDb 5.6; four displayed genres (Комедии, Боевики, Семейные, Зарубежные); duration 114 minutes; 10 voiceover/dubbing entries; description found. The capture remained local preview-only. The UI explicitly reported that nothing was sent to Google and that the personal list, legacy rezkaId, user status, progress, notes and user rating were not read or modified; cookies were not read.
+
+This confirms the corrected category-path gate and parser work together in Brave for this single `hdrezka-home.tv` film page. It does not prove `rezka.ag` compatibility, batch/queue behavior, Apps Script transport, or any write path. No Google/Drive write or production deployment occurred.
