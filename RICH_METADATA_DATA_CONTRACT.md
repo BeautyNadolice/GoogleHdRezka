@@ -793,3 +793,16 @@ No parser, UI, merge, Drive, Apps Script or deployment behavior is changed by th
 - Earlier attempts #191–#193 exposed missing UI markup (first the modal, then the toolbar action). Both were corrected in the feature branch; the successful #194 run confirms the UI contract now passes.
 - Stage 1 is complete for the code-only preview path. No physical Brave/Apps Script deployment test has been performed; this is intentionally deferred until the isolated test environment is prepared.
 - Original `main`, deployed Apps Script, Google Drive library, and extension package remain untouched.
+
+## Stage 2 — Brave capture audit (2026-12-17)
+
+**Status: audit completed; implementation BLOCKED. No extension files or production systems were changed.**
+
+- Re-opened and inspected the exact user-provided Brave extension ZIP v1.5.7. Confirmed Manifest V3, popup-only injection, no background worker/content script, `/continue/`-only scan, existing list-only payload, and no title-page metadata queue/capture.
+- Confirmed the legacy `rezkaId` is the personal-list row ID and must not be repurposed as the title-page ID.
+- Identified that the current manifest does not declare separate title-page host access beyond `hdrezka-home.tv`; actual mirror/domain behavior must be confirmed before changing permissions.
+- Identified an API contract mismatch to resolve: Stage 1's saved-HTML preview accepts raw HTML for local parser validation, whereas the intended Brave transport must send only normalized allowlisted metadata patches. A separate metadata-preview API action is required.
+- Searched the linked GitHub workspace. Available repositories are `GoogleHdRezka`, `hdrezka-tracker` (Vercel), and `Uslugikosmetyczni`; no dedicated extension source repository was found. To preserve project separation, extension files were not copied into either Google Edition or Vercel repository.
+- Created `BRAVE_METADATA_CAPTURE_SPEC.md` with the verified architecture, safe acquisition workflow, API changes, narrow permissions, acceptance criteria and blockers.
+
+**What is needed to continue Stage 2 implementation:** identify the GitHub repository that owns the Brave extension source, or explicitly authorize creating a separate extension repository from the v1.5.7 ZIP. Until then, no extension code or permissions should be changed.
