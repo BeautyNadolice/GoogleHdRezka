@@ -383,3 +383,18 @@ All 10 commands passed. The cartoon/feature-film page was manually checked for s
 Scope remains isolated: parser is not wired into popup or background runner; no manifest permissions, Google endpoint, Apps Script, Drive library, or installed extension changed. The user's BATCH1 result (426/426, 0 errors, 0 remaining, Google unused) is recorded as user-reported output, not independently reproduced in this environment. `rezka.ag`, direct/background fetch, and real multi-page browser runtime remain unverified.
 
 Next stage: integrate the parser behind a separate manual local-preview action in the test clone only, with strict allowlist and exact URL checks; no sync/write button. Before implementation, inspect the existing popup capture flow and preserve the original `/continue/` scan/preview/sync behavior unchanged.
+
+
+## Stage 5A — local metadata preview integration (2026-12-17)
+
+Result: PASS for isolated test-copy code integration and static/contract tests; real Brave browser UI verification remains pending.
+
+In the writable local test clone only (`/mnt/data/hdrezka-audit/stage4f-writable/HDRezka-Tracker-Sync-v1.5.7-TEST-COPY/`), the existing manual “get metadata” action now also calls `parseHdrezkaEpisodeScheduleDocument(document)` and includes the normalized episode schedule in the local in-memory queue patch when the current title URL matches a queued URL. Preview displays schedule row count and count of rows marked available. The capture requires exact canonical URL equality with the opened tab URL (fragment removed), and still only accepts HTTPS `hdrezka-home.tv` / `www.hdrezka-home.tv` title paths. No `rezka.ag` support was added.
+
+The capture remains read-only: it does not call `callEndpoint`, `fetch`, Google Apps Script, or sync; it does not access cookies/storage/session credentials; it does not read `.td-3` personal watch-action state; and it does not copy legacy `rezkaId`, user status/progress, notes, or ratings. The legacy `/continue/` scan handler was checked byte-for-byte against the saved pre-change handler and remains unchanged. Queue remains popup-memory only; metadata patches are not persisted across popup closure.
+
+All 8 test scripts passed in the writable clone: three Node parser tests (metadata, Doctor Stone schedule, Bedolaga schedule) and five Python contract tests (sanitized fixture, domain policy, metadata queue, popup capture wiring, popup domain gate). `node --check popup.js` and `node --check metadata-parser.js` passed. The queue contract test was updated to assert schedule patch retention. This does not constitute a real browser run or a real extension reload test.
+
+No manifest permissions, installed extension, original ZIP, baseline extraction, Google Edition Apps Script, Drive library, or deployment changed. No raw HTML or account/token values were committed. The source change exists only in the writable local test clone; GitHub docs record the stage, but extension source itself was not uploaded to GitHub.
+
+Next: load this test clone as an unpacked extension in Brave (without replacing the installed extension), open one logged-out title page and one `/continue/` page, verify local preview, queue matching, and unchanged legacy scan; confirm no Google requests occur. Stop immediately on any challenge page; do not bypass it.
