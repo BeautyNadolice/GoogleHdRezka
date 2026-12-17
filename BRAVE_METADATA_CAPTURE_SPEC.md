@@ -266,3 +266,25 @@ Direct local selector assertions passed against the archived HTML. The existing 
 Architecture note: episode schedule is optional by title type. An absent schedule on a film is not an error and should normalize to an empty schedule; do not fabricate episode records. Public title metadata remains separate from `/continue/` personal watch state. No production code, installed extension, Google Drive library, Apps Script deployment, or original ZIP was changed.
 
 Next: test a live-action episodic series page to confirm schedule markup/metadata across a third title type, then consider an end-to-end DOM parser test with a sanitized second-page fixture. Keep batch runner and Google sync separate until browser capture/runtime and preview-only integration are validated.
+
+
+## Stage 4E — third title type: episodic live-action series (2026-12-17)
+
+Result: PASS for logged-out page/template inspection and sanitized schedule extraction; BLOCKED for end-to-end parser test in the existing protected test-copy directory (filesystem permission denied). No extension integration or runtime fetching was performed.
+
+User supplied ZIP `Смотреть сериал Бедолага онлайн бесплатно в хорошем качестве.zip`; the HTML entry is 240,188 bytes. The saved page displays logged-out UI labels “Вход” and “Регистрация”. The raw archive/HTML remains local. It contains an opaque member token field; do not extract, log, commit, or transmit its value.
+
+Verified:
+- canonical URL `https://hdrezka-home.tv/series/comedy/94454-bedolaga-2020.html`; numeric titleId `94454`.
+- OpenGraph title `Бедолага (2020)`.
+- IMDb rating `6.3`; duration `23 мин.`; 2 genres; full description present.
+- Translator selector `#translators-list .b-translator__item` returns zero entries on this page. Treat translators as optional; zero is not a parse error.
+- One `.b-post__schedule` block; 15 table rows total, 14 episode records parsed.
+- Records span season 2 and season 1; each parsed row has season/episode, title, expected broadcast date, and a separate `.exists-episode` availability marker. The displayed table is reverse chronological (newest first), so preserve source order unless a separate sorting requirement is agreed.
+- Example first row: season 2 episode 8, `Spag Bol`, date `16 мая 2023`, available marker present. Last row: season 1 episode 1, `Playing with Fire`, date `29 февраля 2020`, available marker present.
+
+A sanitized JSON schedule fixture with 14 records was successfully written outside the protected test-copy folder at `/mnt/data/hdrezka-audit/bedolaga-stage4e/tests/fixtures/bedolaga-schedule-sanitized.json`. Attempting to write into the existing TEST-COPY tests directory failed with filesystem PermissionError; therefore no parser unit test was run against this second page and no claim of such a test is made. The existing generic parser selectors appear structurally compatible with this page, but the end-to-end parser test remains pending.
+
+Coverage now includes one anime, one cartoon/feature film, and one live-action series page from logged-out browser saves. This is three examples, not proof of all HDRezka templates. `rezka.ag`, direct/background fetch, and real multi-page browser runtime remain unverified. No production code, installed extension, Google Drive library, Apps Script deployment, or original ZIP was changed.
+
+Next: resolve test-copy write permissions or create a writable clone, run the schedule parser against a sanitized Document stub for this series fixture, then inspect one or more missing/edge cases (empty translators, optional schedule on films, multi-season order). Only after these tests should the isolated parser be considered for local-preview integration.
