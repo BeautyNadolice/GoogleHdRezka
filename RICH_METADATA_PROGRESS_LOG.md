@@ -79,3 +79,8 @@ Confirmed for this observed page:
 This hostname is already covered by the extension's existing `https://hdrezka-home.tv/*` host permission. No additional host permission is justified by this sample. This does not prove that all title URLs/mirrors use the same host. The address-bar URL is user-supplied evidence, not an independent redirect-chain trace.
 
 **Next safe check:** inspect the saved HTML fixture for canonical URL and stable title-page markers, then compare with one more ordinary user-visible title-page navigation. Do not fetch through Apps Script or broaden permissions at this point.
+
+
+## Two-domain requirement clarified by user (2026-12-17)
+
+The user clarified that the HDRezka workflow uses two domains: `hdrezka-home.tv` and `rezka.ag`. Both must remain in scope for the Brave capture design. The supplied address-bar example confirms `hdrezka-home.tv` only; the exact `rezka.ag` title-page URL and redirect behavior still need a user-provided address-bar example. Do not remove support for either domain, assume they are interchangeable, or broaden permissions until both navigation paths are verified.
