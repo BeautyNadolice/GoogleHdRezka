@@ -216,3 +216,20 @@ The user reported that the queue disappeared after opening the next title becaus
 Added `tests/test_queue_persistence.py`. Verification: `node --check popup.js` plus six direct local test scripts (metadata parser, queue persistence, capture wiring, sanitized fixture, domain policy, popup domain gate) all PASS. The original ZIP, installed extension, Apps Script, Google library and deployed service remain untouched. This uses Brave's local extension storage; it does not create JSON files or send data to Google.
 
 **User retest required:** install the FIX2 test copy, scan `/continue/`, build the queue, open the next title, close/reopen the popup, and confirm the same queue and counters are restored. Then capture metadata and confirm the collected counter increments and remains after another popup reopen. Stage 4C remains incomplete until this real-browser persistence test passes.
+
+
+## Stage 4C — workflow correction after user test (2026-12-17)
+
+**Status: BLOCKED — current manual next-item loop is not accepted as the intended final workflow.** The user correctly challenged why 426 works are being processed one at a time. Manual single-item capture was introduced only as a diagnostic step to validate selectors and isolate page parsing before any batch automation; it is not the intended end-user workflow. The target is a controlled batch runner that processes the metadata queue sequentially with bounded pacing, visible/user-controlled browser navigation, per-item success/failure states, retry/resume, and a final batch preview. The user should not have to click “next” and “capture” 426 times.
+
+Code inspection of the supplied FIX2 archive found a concrete queue navigation defect: `openNext` always selects the first queue entry with `captured === false` and does not mark/reserve it as opened before creating the tab. Therefore repeated clicks before a successful matching capture can reopen the same first item. Capture marks an item only when the parsed canonical URL exactly equals a queue URL. If they differ, the item remains pending and the same URL is selected again. The persistence test checks storage API wiring and payload shape, but does not test sequential advancement, duplicate opening, URL canonicalization, or real navigation. Therefore the prior “queue persistence” claim must not be interpreted as proof that the next-item workflow works end-to-end.
+
+Required redesign before another user test:
+- Store queue state with explicit statuses (`pending`, `opening`, `captured`, `failed`) and current item index/URL.
+- Advance/reserve the queue item before opening a tab; prevent duplicate opens while it is in `opening` state.
+- Normalize and compare canonical URLs consistently; report a mismatch rather than silently leaving the item pending.
+- Add a controlled batch runner that navigates and captures one title at a time automatically, waits for page readiness, applies conservative pacing, records per-item outcomes, and resumes after popup/browser interruption. It must remain user-visible and stop on login/CAPTCHA/Anubis/unknown markup.
+- Keep all captured patches local until a separate batch preview and explicit approval. No Apps Script transport or Google write in this stage.
+- Test ordering with at least three distinct fixture URLs, same-item repeat prevention, capture advancement, failed-item retry, persistence/restore, and old `/continue/` regression.
+
+No new user action is requested until the corrected batch runner is ready. Keep original ZIP and installed extension untouched.
