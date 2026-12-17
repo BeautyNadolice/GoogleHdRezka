@@ -116,3 +116,14 @@ Provide the exact address-bar URL for a title page on `rezka.ag`. If `/continue/
 **Sensitive-data finding:** the saved HTML contains account-specific member ID/token fields and other account state. The raw fixture must not be committed to GitHub or sent to Apps Script. Keep it local; use sanitized fixtures and redacted derived assertions for tests. No values were copied into the documentation or logs.
 
 This was a selector smoke test, not a full parser regression suite, not a second-domain test, and not a production integration test. The `rezka.ag` domain remains unverified until the user can provide an address-bar example and, if needed, a sanitized saved page. No extension code or permissions changed.
+
+
+## Stage 3D — sanitized fixture and domain-policy tests (2026-12-17)
+
+**Status: PASS for isolated test artifacts; extension integration remains pending.**
+
+- Created a minimal sanitized fixture from `tuner.html` containing only allowlisted metadata selectors and visible text. The original account-bearing HTML was not copied into the test folder or GitHub.
+- Added `tests/test_sanitized_fixture.py` to the isolated Brave test copy. PASS: canonical URL/title, IMDb marker, six genres, duration, synopsis, seven translator entries, one active translator, and no known account-state markers.
+- Added `tests/test_domain_policy.py`. PASS: proposed exact HTTPS host policy accepts `hdrezka-home.tv` and `rezka.ag`; rejects HTTP, unverified subdomains, lookalike domains and unsafe schemes.
+- These are fixture/policy tests only. They do not execute or change `popup.js`, do not prove `rezka.ag` page compatibility, and do not implement dual-domain support.
+- Original ZIP and installed extension remain untouched. No Apps Script or Drive write/deployment.
