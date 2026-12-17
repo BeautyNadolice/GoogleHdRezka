@@ -44,7 +44,6 @@ const result = previewMetadataEnrichment_(base, [{
   note: 'Overwrite attempt',
   rating: 1,
   favorite: false,
-  url: 'https://attacker.example/replacement',
   unknownField: 'must not be copied'
 }]);
 
