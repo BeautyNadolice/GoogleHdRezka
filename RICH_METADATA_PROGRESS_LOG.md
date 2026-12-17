@@ -150,3 +150,18 @@ This was a selector smoke test, not a full parser regression suite, not a second
 - Added `tests/test_metadata_parser.js` with a controlled Document stub. It verifies normalized output, IMDb-only rating, stable titleId, safe URL handling, translator selection, and omission of legacy `id`, `rezkaId`, personal status and note.
 - Ran all four local tests directly: `test_metadata_parser.js`, `test_sanitized_fixture.py`, `test_domain_policy.py`, `test_popup_domain_gate.py` — all PASS.
 - This is not integrated into `popup.js`; no manifest permissions, navigation, raw HTML transport, Apps Script API, Drive write, or production deployment changed. `rezka.ag` selector compatibility remains unverified.
+
+
+## Stage 4B — separate manual metadata capture action (2026-12-17)
+
+**Status: PASS for source-level implementation and direct regression tests; browser runtime remains pending.**
+
+- Added a distinct “get metadata from currently open title page” action in the isolated local test copy's popup.
+- It validates HTTPS + exact hdrezka-home.tv / www.hdrezka-home.tv hostname + expected title-page path. It deliberately refuses rezka.ag until a real page template is inspected.
+- It injects only metadata-parser.js, parses the active tab's Document, and displays a compact local preview. No metadata is sent to Google; no metadataPreview, preview, or sync endpoint is called from this action.
+- Regression check confirms the original scan handler is byte-for-byte identical to its pre-Stage-4B version. Existing list Scan → Preview → Sync behavior is therefore unchanged at source level.
+- Added tests/test_popup_capture_wiring.py; updated tests/test_popup_domain_gate.py to distinguish the unchanged /continue/ gate from the new independent title capture gate.
+- Direct checks: node --check popup.js; node tests/test_metadata_parser.js; Python scripts test_popup_capture_wiring.py, test_sanitized_fixture.py, test_domain_policy.py, test_popup_domain_gate.py — all PASS (5/5 test scripts plus JS syntax check).
+- Original ZIP SHA-256 remains fd0dc50e35da26c2bb1927fc03f6cfbc31006ee8e4a173b1deca93645deb8891; original extracted baseline manifest.json was not edited. No manifest permission, installed extension, Apps Script deployment, Google Drive library, or GitHub extension source was changed.
+
+**Next:** user can test the separate capture button in Brave using the local test-copy folder on an already-open hdrezka-home.tv title page. After browser-runtime confirmation, proceed to metadata batch/queue design and the separate metadataPreview API action. rezka.ag requires a user-provided exact URL and sanitized sample before enabling capture there.
