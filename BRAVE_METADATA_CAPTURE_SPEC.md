@@ -165,3 +165,20 @@ Required redesign before another user test:
 - Test ordering with at least three distinct fixture URLs, same-item repeat prevention, capture advancement, failed-item retry, persistence/restore, and old `/continue/` regression.
 
 No new user action is requested until the corrected batch runner is ready. Keep original ZIP and installed extension untouched.
+
+
+## Stage 4C — first automatic batch-runner prototype (BATCH1, 2026-12-17)
+
+**Status: PASS for source-level prototype and local contract tests; browser batch runtime not yet verified.**
+
+Implemented in a new local test-copy archive based on FIX2:
+- Replaced the manual “open next” workflow with Start batch, Stop, and Retry failed actions.
+- Added a Manifest V3 service worker (`background.js`) and the narrow `alarms` permission. The runner reuses one visible browser tab and processes pending items sequentially after each page completes.
+- Queue items now have explicit states: `pending`, `opening`, `captured`, `failed`; attempt count and per-item error are retained. The item is marked `opening` and persisted before navigation, preventing repeated selection of the same first pending item.
+- On page completion, the worker validates the exact HTTPS host and expected title path, injects only `metadata-parser.js`, requires canonical URL equality with the queued URL, stores the allowlisted patch locally, marks the item captured, then schedules the next item. On parser/navigation/URL failure it marks the item failed and stops rather than silently advancing.
+- Stop and retry-failed controls are provided. No Apps Script request or Google write is part of the background runner. Queue and patches remain in `chrome.storage.local`.
+- The original `/continue/` scan handler and ordinary Preview/Sync handlers were not intentionally changed. The capture action remains available as a manual diagnostic.
+
+Verification: `node --check popup.js`, `node --check background.js`, and six direct test scripts passed: metadata parser, popup capture wiring, sanitized fixture, domain policy, popup domain gate, and new `test_batch_runner.py`. The batch-runner test checks explicit states, ordered pending selection, one-tab reuse, alarms/tab events, strict host checks, canonical URL matching, controls, and absence of network/API calls in the worker.
+
+**Important limitations:** this is not yet a real Brave batch-runtime PASS. The runner has not processed multiple real pages in the user's browser; service-worker lifecycle, page readiness, queue restoration during interruption, and handling of challenge pages still need browser verification. It processes one visible tab sequentially, not parallel tabs. `rezka.ag` is still excluded pending a verified page fixture. The original ZIP and installed extension remain untouched. No Google/Drive write or deployment occurred.
