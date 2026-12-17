@@ -14,14 +14,14 @@ const { APP, previewMetadataEnrichment_, previewFranchiseCandidateHtml, normaliz
 const base = [
   {
     id: 'local-1', rezkaId: '100', source: APP.SOURCE,
-    url: 'https://hdrezka-home.tv/films/example.html',
+    url: 'https://hdrezka-home.tv/films/100-example.html',
     title: 'Old title', status: 'Смотрю', season: '', episode: '',
     totalEpisodes: '', note: 'keep note', rating: 8, favorite: true,
     customField: { keep: true }, dubbing: 'Selected dub'
   },
   {
     id: 'local-2', rezkaId: '200', source: APP.SOURCE,
-    url: 'https://hdrezka-home.tv/series/example.html',
+    url: 'https://hdrezka-home.tv/series/200-example.html',
     title: 'Second title', status: 'Отложено'
   },
   {
@@ -31,7 +31,8 @@ const base = [
 ];
 
 const result = previewMetadataEnrichment_(base, [{
-  rezkaId: '100',
+  titleId: '100',
+  url: 'https://hdrezka-home.tv/films/100-example.html',
   title: 'Updated title',
   description: 'Verified synopsis',
   genres: ['Drama'],
@@ -70,7 +71,7 @@ assert.strictEqual(result.entries[0].unknownField, undefined);
 
 // Exact canonical URL fallback is used only when rezkaId is absent.
 const urlMatch = previewMetadataEnrichment_(base, [{
-  url: 'https://HDREZKA-HOME.TV:443/films/example.html/#player',
+  url: 'https://HDREZKA-HOME.TV:443/films/100-example.html/#player',
   description: 'URL matched'
 }]);
 assert.strictEqual(urlMatch.outcomes[0].matchBy, 'canonicalUrl');
@@ -78,7 +79,7 @@ assert.strictEqual(urlMatch.entries[0].description, 'URL matched');
 
 // Do not use a supplied but unmatched ID as an excuse to fall back to URL.
 const noFallback = previewMetadataEnrichment_(base, [{
-  rezkaId: 'not-found', url: base[0].url, description: 'must not merge'
+  titleId: '999', url: base[0].url, description: 'must not merge'
 }]);
 assert.strictEqual(noFallback.stats.unmatched, 1);
 assert.strictEqual(noFallback.entries[0].description, undefined);
@@ -92,7 +93,7 @@ assert.strictEqual(manualNotMatched.entries[2].description, undefined);
 
 // Ambiguous IDs and URLs are review outcomes, never automatic merges.
 const duplicateId = base.concat([{ id: 'local-4', rezkaId: '100', source: APP.SOURCE, title: 'Duplicate ID' }]);
-const ambiguousId = previewMetadataEnrichment_(duplicateId, [{ rezkaId: '100', title: 'Ambiguous' }]);
+const ambiguousId = previewMetadataEnrichment_(duplicateId, [{ titleId: '100', url: base[0].url, title: 'Ambiguous' }]);
 assert.strictEqual(ambiguousId.stats.ambiguous, 1);
 assert.strictEqual(ambiguousId.entries[0].title, 'Old title');
 
@@ -102,10 +103,10 @@ assert.strictEqual(ambiguousUrl.stats.ambiguous, 1);
 
 // Missing/blank/null/empty arrays do not clear existing metadata.
 const preserve = previewMetadataEnrichment_([{
-  id: 'x', rezkaId: 'x', source: APP.SOURCE,
-  genres: ['Drama'], description: 'Existing', translators: [{ name: 'Dub' }]
+  id: 'x', rezkaId: 'legacy-x', source: APP.SOURCE,
+  url: 'https://hdrezka-home.tv/films/7-x.html', genres: ['Drama'], description: 'Existing', translators: [{ name: 'Dub' }]
 }], [{
-  rezkaId: 'x', genres: [], description: '', translators: null
+  titleId: '7', url: 'https://hdrezka-home.tv/films/7-x.html', genres: [], description: '', translators: null
 }]);
 assert.deepStrictEqual(toPlain(preserve.entries[0].genres), ['Drama']);
 assert.strictEqual(preserve.entries[0].description, 'Existing');
@@ -114,8 +115,8 @@ assert.strictEqual(preserve.stats.unchanged, 1);
 
 // One record cannot be targeted twice in a single preview batch.
 const duplicatePatch = previewMetadataEnrichment_(base, [
-  { rezkaId: '100', description: 'first' },
-  { rezkaId: '100', description: 'second' }
+  { titleId: '100', url: base[0].url, description: 'first' },
+  { titleId: '100', url: base[0].url, description: 'second' }
 ]);
 assert.strictEqual(duplicatePatch.stats.matched, 1);
 assert.strictEqual(duplicatePatch.stats.duplicatePatchTarget, 1);
@@ -597,6 +598,7 @@ const integratedOriginal = {
   customUserData: { pinned: true, source: 'manual' }
 };
 const integratedBefore = JSON.stringify(integratedOriginal);
+integratedSource.titleId = '93021';
 const integratedPreview = previewMetadataEnrichment_(
   [integratedOriginal],
   [integratedSource]
