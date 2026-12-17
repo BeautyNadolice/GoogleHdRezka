@@ -14,7 +14,8 @@ Current code HEAD after Stage 1: `5a8770ef95fc4e1b216057c3c5605601dccbba9d`
 ## Stage checklist
 - [x] Stage 1 — add a separate read-only metadata preview path and UI for one saved title-page HTML file.
 - [ ] Stage 2 — implement browser-assisted page acquisition through Brave and safe allowlisted payload delivery.
-- [ ] Stage 3 — implement explicit identity model (`entryId`, `titleId`, canonical `url`) without changing legacy `rezkaId`.
+- [x] Stage 3A — prepare and verify an isolated local test copy of Brave 1.5.7; keep original ZIP immutable.
+- [ ] Stage 3B — implement and test the explicit identity model (`entryId`, `titleId`, canonical `url`) without changing legacy `rezkaId`.
 - [ ] Stage 4 — implement preview for batches and resumable outcomes across the existing library.
 - [ ] Stage 5 — implement a dedicated metadata-only commit with backup, lock, concurrency check, field allowlist, read-back verification and idempotency.
 - [ ] Stage 6 — test in an isolated Apps Script/Brave environment with user participation, then prepare a reviewed transfer to the original project.
@@ -52,3 +53,29 @@ Begin Stage 2: design and implement browser-assisted acquisition in the extensio
 - Created `BRAVE_METADATA_CAPTURE_SPEC.md` with the verified architecture, safe acquisition workflow, API changes, narrow permissions, acceptance criteria and blockers.
 
 **What is needed to continue Stage 2 implementation:** identify the GitHub repository that owns the Brave extension source, or explicitly authorize creating a separate extension repository from the v1.5.7 ZIP. Until then, no extension code or permissions should be changed.
+
+
+## Stage 3A — isolated Brave test copy (2026-12-17)
+
+**Status: PASS.** The user chose not to create a separate GitHub repository. The original ZIP 1.5.7 remains the immutable baseline; all future extension edits must be made only in the separate local test-copy folder.
+
+- Baseline ZIP SHA-256: `fd0dc50e35da26c2bb1927fc03f6cfbc31006ee8e4a173b1deca93645deb8891`.
+- Baseline extracted folder: `/mnt/data/hdrezka-audit/ext157/HDRezka-Tracker-Sync-v1.5.7-Preview-Order-Fix/`.
+- Test-copy folder: `/mnt/data/hdrezka-audit/ext157/HDRezka-Tracker-Sync-v1.5.7-TEST-COPY/`.
+- Runtime re-check: both folders exist; test copy contains 8 files. Earlier byte-for-byte comparison passed for all 8 files.
+- No extension source, manifest permission, installed extension, Apps Script deployment, or Drive library was changed.
+
+## Domain observation supplied by user (2026-12-17)
+
+The user opened a title page in Brave and supplied the address-bar URL after load:
+`https://hdrezka-home.tv/films/comedy/93576-chelovek-s-meshkom-2026.html`
+
+Confirmed for this observed page:
+- scheme: HTTPS
+- hostname: `hdrezka-home.tv`
+- category path: `/films/comedy/`
+- title-page numeric ID: `93576`
+
+This hostname is already covered by the extension's existing `https://hdrezka-home.tv/*` host permission. No additional host permission is justified by this sample. This does not prove that all title URLs/mirrors use the same host. The address-bar URL is user-supplied evidence, not an independent redirect-chain trace.
+
+**Next safe check:** inspect the saved HTML fixture for canonical URL and stable title-page markers, then compare with one more ordinary user-visible title-page navigation. Do not fetch through Apps Script or broaden permissions at this point.
