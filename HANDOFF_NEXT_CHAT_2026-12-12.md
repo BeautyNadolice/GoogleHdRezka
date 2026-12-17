@@ -583,3 +583,25 @@ This staged roadmap is a durable project rule. Keep it in handoffs and progress 
 - The user reported a live run reaching 221/426 with 205 pending and 0 errors; do not treat that as final completion. Wait for the final HTML report and reconcile it.
 - After Level B is audited, proceed to Level C design. Do not jump directly to scheduled cloud acquisition or production writes.
 - Carry these levels forward verbatim or update their status in every future handoff. Never silently reorder, skip, or redefine the gates.
+
+
+## Current handoff update — 2026-12-17 13:15 CET
+
+The earlier 221/426 status above is historical and is superseded by the final Stage 5D reports:
+- Main report: 421 records.
+- Initial test report: 5 records.
+- Combined queue: 426 records; Level A collection is complete for this run.
+
+Level B is still in progress. Main-report field coverage: titleId 421/421, URL 421/421, poster 421/421 (one generic placeholder), episodeSchedule 421/421 (146 empty arrays), description 420/421, genres 420/421, IMDb rating 419/421, duration 417/421, translators 391/421. All five test records contain translators and duration.
+
+Critical blocked record: row 265 / titleId 47809, expected title “Ракшаса: Улица демонов [ТВ-2]”; JSON contains generic SEO title and generic share.jpg poster, with no description, genres, IMDb rating, duration or translators. Do not import it before recapture.
+
+Missing-translator titleIds (30): 27200, 1824, 85158, 18043, 72752, 80673, 82298, 25833, 80575, 82111, 82657, 82802, 51401, 2413, 80811, 65772, 13740, 80354, 80361, 47809, 16954, 77054, 76329, 38653, 75010, 36844, 80312, 43642, 39290, 12235.
+
+Missing-duration titleIds (4): 1824, 54260, 78048, 47809. The first three require source verification. titleId 82111 (Кис Мяу) also lacks IMDb rating. The reports contain normalized JSON only, so absent source data cannot yet be distinguished from parser omissions. There are 32 unique source pages to recheck (30 translator omissions plus duration-only 54260 and 78048); include 82111 in the same pass.
+
+Four successful slow rows: 133 (30.38 s), 376 (30.87 s), 391 (30.91 s), 393 (30.76 s). 146 empty episodeSchedule arrays need content-type-aware interpretation, not blanket failure classification.
+
+Level C baseline inspected, not implemented: current Code.gs SHA c130bf8a0b99c4aa8fdc01fd73b48bd449ebb4de; Index.html SHA 161ec1140ef07ea668469b940ca572213ed57453. Existing preview accepts one raw HTML page and matches via legacy rezkaId / exact URL; it is not suitable for the 426 JSON queue. The next design must accept normalized JSON only, match titleId first and exact URL only as fallback, never fuzzy-match or append, and remain read-only. Transform Stage 5D episodeSchedule fields into the Google Edition contract. Resolve the older data-contract statement that says rezkaId first; do not repurpose legacy rezkaId.
+
+No code, deployment, Production, Vercel, Drive library or library.json was changed. Do not run setupGoogleEdition(). Next: obtain sanitized source HTML or a targeted Brave recheck report for affected IDs, complete Level B, then proceed to Level C.
