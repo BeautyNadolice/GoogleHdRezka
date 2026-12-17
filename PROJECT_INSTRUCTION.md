@@ -1,6 +1,6 @@
 # HDRezka Tracker — Google Edition project instruction
 
-**Updated:** 2026-12-12
+**Updated:** 2026-12-17
 **Source:** `BeautyNadolice/GoogleHdRezka`, working branch `feature/rich-hdrezka-metadata-draft`
 **Source version:** `0.1.8-dev`  
 **Purpose:** canonical operating instructions for the existing main Google Apps Script edition.
@@ -177,7 +177,7 @@ This staged roadmap is a durable project rule. Keep it in handoffs and progress 
    - Keep the existing Google Edition and canonical Drive library; no Vercel dependency and no parallel data store.
 
 ### Current position and next action
-- Current active position: **Level A completed for the current run only when its report confirms persisted results; Level B in progress for the 426-item audit.**
-- The user reported a live run reaching 221/426 with 205 pending and 0 errors; do not treat that as final completion. Wait for the final HTML report and reconcile it.
-- After Level B is audited, proceed to Level C design. Do not jump directly to scheduled cloud acquisition or production writes.
+- Current active position as of 2026-12-17: **Level A completed for this Stage 5D run: 426/426 queue entries processed across the 5-record test and 421-record main report.** Count/uniqueness/URL/JSON structural checks were previously completed.
+- Level B remains in progress. Report-level quality review found 30 records without `translators`, four without `duration` (one is the invalid record `titleId=47809`), one additional missing IMDb rating (`titleId=82111`), and the invalid row 265 / `titleId=47809`. Source-level classification is pending targeted verification of 32 unique pages; see the latest section in `RICH_METADATA_PROGRESS_LOG.md`.
+- After Level B source checks are complete, proceed to Level C design. Do not jump directly to scheduled cloud acquisition or production writes.
 - Carry these levels forward verbatim or update their status in every future handoff. Never silently reorder, skip, or redefine the gates.
