@@ -196,3 +196,12 @@ Queue and captured patches are volatile popup memory only: closing/reloading the
 Added `tests/test_metadata_queue.py`. Verification: `node --check popup.js` plus five direct test scripts (`test_metadata_parser.js`, `test_popup_capture_wiring.py`, `test_sanitized_fixture.py`, `test_domain_policy.py`, `test_popup_domain_gate.py`, `test_metadata_queue.py`) — 6 checks total, all PASS (one JS syntax check and six test scripts; 7 checks total). Original ZIP SHA-256 remains unchanged: `fd0dc50e35da26c2bb1927fc03f6cfbc31006ee8e4a173b1deca93645deb8891`.
 
 **Next user test:** load the new Stage4C ZIP as a separate unpacked extension, scan `/continue/`, explicitly build the queue, open the next title, and capture it. Confirm the queue counter advances and the next item can be opened. Test only; do not press Preview/Sync. `rezka.ag` remains unsupported pending a real sample.
+
+
+## Stage 4C — local metadata queue creation verified by user (2026-12-17)
+
+**Status: PARTIAL PASS. Queue creation is verified; next-item navigation and per-item completion remain pending.**
+
+The user ran the Stage 4C test copy in Brave and reported a local queue containing 426 works: collected 0, remaining 426. Queue entries contain only title and HTTPS URL. The user-facing result confirms that personal-list row ID, legacy rezkaId, statuses, progress, notes and ratings were not copied; pages are not opened automatically and nothing is sent to Google. Cookies are not read and no JSON files are created.
+
+This confirms the list-to-queue transformation and its data-minimization boundary for the reported run. It does not yet verify opening the next queue item, capturing metadata from that item, incrementing the collected counter, deduplication, or persistence after popup close. Keep Stage 4C open until the user completes one item end-to-end.
