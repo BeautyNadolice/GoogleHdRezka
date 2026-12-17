@@ -614,3 +614,21 @@ A fresh programmatic parse of the currently supplied main report file ending in 
 - Missing IMDb: 82111 and 47809; both are already included in the 30 missing-translator IDs.
 
 Therefore the correct Level B source-recheck scope is **33 unique title records**, not 32 or 34. The canonical URLs and field-by-field checklist are now in STAGE5D_SOURCE_RECHECK_33.md. This correction is based on the exact supplied report (2), not on the older report (1) summary. Preserve the earlier list in the historical section as a historical record, but use this corrected scope for current work.
+
+## Stage 5D — Diagnostic 33 isolated test copy prepared (2026-12-17)
+
+**Status: READY FOR USER BROWSER TEST; not yet run against live pages.**
+
+- Built HDRezka-Tracker-v1.6.4-DIAGNOSTIC-33.zip from the supplied v1.6.4 REPORT FIX archive.
+- Output SHA-256: 4fd1907cd113fdf27bc56fecf2cb31403129b7bc21dd68c989c8471a33f4573e.
+- Unique extension identity/name and orange/purple magnifier icon with cyan diagnostic dot; popup visibly says DIAGNOSTIC 33.
+- Separate chrome.storage.local keys isolate its queue and Auto Mode state from the existing extension.
+- The diagnostic popup has no /continue/ scan, Google Preview/Sync, Apps Script settings, options page, bridge file, Google host permissions, or fetch path.
+- Exactly 33 public title URLs are preloaded with titleId and per-record fields to check.
+- DOM inspection now records translator container state, duration/IMDb selector evidence, generic SEO title, poster placeholder, titleId consistency and other relevant metadata markers.
+- Missing .exists-episode is represented as unknown/null in this copy, not false.
+- JS syntax checks: 5/5; JS tests: 6/6; Python tests: 8/8; ZIP integrity passed.
+- No browser runtime test yet. The user must load this as a separate unpacked extension, verify the distinctive name/icon, then run the 33-page diagnostic.
+- Original ZIP and installed extension remain untouched. No Google/Drive/Apps Script/Vercel/main changes.
+
+Detailed instructions and test results: STAGE5D_DIAGNOSTIC_33_BUILD.md.
