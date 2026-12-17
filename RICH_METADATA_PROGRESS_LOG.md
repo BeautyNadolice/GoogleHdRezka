@@ -165,3 +165,12 @@ This was a selector smoke test, not a full parser regression suite, not a second
 - Original ZIP SHA-256 remains fd0dc50e35da26c2bb1927fc03f6cfbc31006ee8e4a173b1deca93645deb8891; original extracted baseline manifest.json was not edited. No manifest permission, installed extension, Apps Script deployment, Google Drive library, or GitHub extension source was changed.
 
 **Next:** user can test the separate capture button in Brave using the local test-copy folder on an already-open hdrezka-home.tv title page. After browser-runtime confirmation, proceed to metadata batch/queue design and the separate metadataPreview API action. rezka.ag requires a user-provided exact URL and sanitized sample before enabling capture there.
+
+
+## Stage 4B correction — category subpath support (2026-12-17)
+
+The first user-run Brave test was BLOCKED before DOM parsing. Diagnosis: the capture button's URL gate expected `/films/<numeric-id>-...html`, but the user's real page is `/films/comedy/93576-chelovek-s-meshkom-2026.html` (a category segment exists between the content type and numeric titleId). The page itself was valid; the gate was too strict.
+
+Corrected only the separate capture URL gate to accept either direct or one-category-segment title paths for `/animation`, `/cartoon(s)`, `/series`, and `/films`. The legacy `/continue/` scan handler was not changed. Added regression assertions for the exact user-supplied URL and representative direct/category paths.
+
+Verification after correction: `node --check popup.js`; `node tests/test_metadata_parser.js`; and four Python test scripts (`test_popup_capture_wiring.py`, `test_sanitized_fixture.py`, `test_domain_policy.py`, `test_popup_domain_gate.py`) all PASS. The exact observed path now passes the gate test. This is still not a browser-runtime PASS: user must reload the unpacked test extension and retry the capture button. No network/API call or Google write was made.
