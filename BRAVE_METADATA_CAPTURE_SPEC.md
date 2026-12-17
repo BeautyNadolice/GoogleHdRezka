@@ -1,6 +1,6 @@
 # Brave — browser-assisted rich metadata capture specification
 
-Status: Stage 2 audit complete; implementation is BLOCKED pending a dedicated extension source repository/working branch.
+Status: Stage 2 audit complete. Stage 3 test-copy preparation complete; no extension code changed.
 Last reviewed: 2026-12-17
 Reviewed artifact: `HDRezka-Tracker-Sync-v1.5.7-Preview-Order-Fix(2).zip` (version 1.5.7).
 
