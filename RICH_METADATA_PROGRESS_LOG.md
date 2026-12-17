@@ -137,3 +137,16 @@ This was a selector smoke test, not a full parser regression suite, not a second
 - Added `tests/test_popup_domain_gate.py`, which inspects the actual test-copy `popup.js` and asserts that v1.5.7 is limited to the two legacy `hdrezka-home.tv` hostnames and `/continue`, with no `rezka.ag` handling.
 - All three local tests pass: sanitized fixture, proposed host policy, current popup-gate characterization.
 - The popup-gate test deliberately confirms a known limitation; it does not mean dual-domain functionality exists. No runtime extension code, manifest permission, baseline ZIP, installed extension, Apps Script deployment or Drive data was changed.
+
+
+## Stage 4A — isolated metadata extractor prototype (2026-12-17)
+
+**Status: PASS — 4/4 local tests passed; prototype remains separate from popup.**
+
+- Added `metadata-parser.js` only to the local Brave test copy.
+- It accepts a page `Document`, validates exact HTTPS title hosts (`hdrezka-home.tv`, `www.hdrezka-home.tv`, `rezka.ag`), validates canonical URL, derives `titleId` from the canonical URL, and extracts only verified fields: title, poster, IMDb-only rating, visible full description, genres, duration, translator names and active marker.
+- Poster URLs use separate HTTPS-only validation because the observed poster host is `static.hdrezka.ac`; title-page hostname restrictions are not incorrectly applied to poster assets.
+- Unverified selectors for original title, country, quality, age rating and release date were deliberately not guessed or implemented.
+- Added `tests/test_metadata_parser.js` with a controlled Document stub. It verifies normalized output, IMDb-only rating, stable titleId, safe URL handling, translator selection, and omission of legacy `id`, `rezkaId`, personal status and note.
+- Ran all four local tests directly: `test_metadata_parser.js`, `test_sanitized_fixture.py`, `test_domain_policy.py`, `test_popup_domain_gate.py` — all PASS.
+- This is not integrated into `popup.js`; no manifest permissions, navigation, raw HTML transport, Apps Script API, Drive write, or production deployment changed. `rezka.ag` selector compatibility remains unverified.
