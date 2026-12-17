@@ -792,6 +792,33 @@ function previewMetadataEnrichment_(currentEntries, patches) {
  * Build a read-only candidate preview from a user-supplied saved HDRezka page.
  * Does not read or write the library, Drive, Sheets, or operation logs.
  */
+/**
+ * Read-only entry point for one saved title-page HTML capture.
+ * Uses the existing parser and preview matcher; never writes to Drive or Sheets.
+ * Deliberately omits legacy list-row IDs from the metadata patch.
+ */
+function previewMetadataHtmlEnrichment(html) {
+  if (typeof html !== 'string' || !html.trim()) throw new Error('METADATA_HTML_REQUIRED: saved title-page HTML is required.');
+  if (html.length > 1500000) throw new Error('METADATA_HTML_TOO_LARGE: saved page exceeds the 1.5 MB preview limit.');
+  const patch = parseHdrezkaMetadataHtml_(html);
+  const canonicalUrl = normalizeCanonicalMetadataUrl_(patch.url);
+  if (!canonicalUrl || !isApprovedHdrezkaPageUrl_(canonicalUrl)) throw new Error('METADATA_CANONICAL_URL_MISSING: approved canonical HDRezka URL required.');
+  patch.url = canonicalUrl;
+  delete patch.rezkaId;
+  delete patch.id;
+  const library = readLibrary_();
+  const preview = previewMetadataEnrichment_(library.entries, [patch]);
+  const outcome = preview.outcomes[0];
+  const matchedEntry = outcome && Number.isInteger(outcome.targetIndex) ? library.entries[outcome.targetIndex] : null;
+  return {
+    ok: true, readOnly: true, source: 'saved_html_capture',
+    libraryUpdatedAt: library.updatedAt || null, libraryTotal: library.entries.length,
+    candidate: patch, stats: preview.stats, outcome: outcome,
+    changedFields: outcome ? outcome.changedFields || [] : [],
+    matchedTitle: matchedEntry ? String(matchedEntry.title || '') : null,
+    appendCount: preview.appendCount
+  };
+}
 function previewFranchiseCandidateHtml(html, expectedUrl, expectedRezkaId) {
   const expectedCanonical = normalizeCanonicalMetadataUrl_(expectedUrl);
   if (!expectedCanonical || !isApprovedHdrezkaPageUrl_(expectedCanonical)) {
