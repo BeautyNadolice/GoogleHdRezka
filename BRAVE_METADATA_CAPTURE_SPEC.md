@@ -1,0 +1,52 @@
+# Brave — browser-assisted rich metadata capture specification
+
+Status: Stage 2 audit complete; implementation is BLOCKED pending a dedicated extension source repository/working branch.
+Last reviewed: 2026-12-17
+Reviewed artifact: `HDRezka-Tracker-Sync-v1.5.7-Preview-Order-Fix(2).zip` (version 1.5.7).
+
+## Existing extension architecture (verified from ZIP)
+- Manifest V3; files: `popup.js`, `popup.html`, `options.js`, `options.html`, `manifest.json`, Apps Script bridge copy and README.
+- No background service worker and no content scripts. All page reading is initiated by the popup via `chrome.scripting.executeScript`.
+- Current scan is restricted to `https://hdrezka-home.tv/continue/` and `#videosaves-list .b-videosaves__list_item`.
+- Current payload contains personal-list row ID as legacy `rezkaId`, title-page URL, poster and list-owned fields. Personal status/progress/notes/ratings are intentionally not read or sent.
+- The current popup offers only list Scan → Preview → Sync. It has no title-page queue, no title-page capture action and no metadata-specific endpoint action.
+- Manifest permissions include `activeTab`, `scripting`, `tabs`, `storage`; host permissions cover `hdrezka-home.tv` and Apps Script endpoints. There is no separate title-page capture host permission for `rezka.ag`.
+
+## Confirmed identity constraint
+- `rezkaId` must remain the personal-list row ID for backward compatibility.
+- The title-page numeric ID is a different identity and must be represented separately as `titleId`.
+- Every captured patch should carry canonical `url` and `titleId`; it must omit legacy `rezkaId` and local `id`.
+- Server-side matching for this flow must use exact canonical URL unless a separately verified titleId matching index is introduced. Never fuzzy-match by title.
+
+## Required capture workflow
+1. Scan `/continue/` as the existing extension does; preserve that workflow exactly.
+2. Build a separate metadata queue from the verified title-page URLs, without changing the existing list payload.
+3. Process pages only through normal browser navigation in a user-visible/controlled tab. Do not fetch hidden authenticated HTML through Apps Script, do not bypass anti-bot challenges, and do not read cookies, localStorage, sessionStorage, request headers, or credentials.
+4. On each page, verify HTTPS, approved HDRezka hostname, canonical URL, titleId consistency, and expected page markers. If login, CAPTCHA, Anubis, challenge, or unknown markup is detected, mark source unavailable and stop/retry only by user action.
+5. Extract only allowlisted metadata fields from DOM into a small normalized patch. Do not send full raw HTML or player configuration to Apps Script.
+6. Send a metadata-specific `preview` request. Do not reuse ordinary list `preview` or `sync` actions.
+7. Show per-title outcomes and field diffs; no commit button until a later separately reviewed stage.
+8. Queue must be resumable, bounded, and deduplicate by canonical URL/titleId. Failed pages must not block successful independent pages, but no failed page may be silently marked complete.
+
+## Required backend/API adjustment before capture integration
+- Stage 1's `previewMetadataHtmlEnrichment(html)` is a read-only local/saved-HTML preview endpoint. It accepts raw HTML so the server-side parser can be tested, but it is NOT the intended transport for the browser capture workflow.
+- Before Brave sends normalized patches, add a distinct API action such as `metadataPreview` accepting an allowlisted `patches` array (max batch size to be explicitly bounded). Validate each field against `METADATA_ENRICHMENT_FIELDS`; reject `id`, `rezkaId`, user-owned fields, unknown fields, unsafe URLs and duplicate identities.
+- The metadata preview endpoint must call `previewMetadataEnrichment_()` and return compact outcomes/diffs only; never commit or append records.
+- Existing `ping`, `preview`, and `sync` bridge actions must retain their exact behavior.
+
+## Permissions and domain handling
+- Current 1.5.7 scan is pinned to `hdrezka-home.tv`. Confirm which host(s) the browser actually navigates to for each title URL before adding permissions.
+- If a separate mirror or `rezka.ag` host is genuinely required, add only exact HTTPS host patterns needed for navigation/capture. Do not add broad `<all_urls>` permissions.
+- Keep current `activeTab` model where possible. If a controlled background tab/queue requires broader host access, document the reason and keep the permission set narrow.
+
+## Blocking issue
+The reviewed extension exists as a ZIP artifact, not as a source-controlled extension repository/branch available in the linked GitHub workspace. The available repositories are `GoogleHdRezka`, `hdrezka-tracker` (Vercel app), and `Uslugikosmetyczni`; none is an extension source repository. Do not mix extension files into the Vercel repo or silently treat the Google Edition repo as the extension repo. Stage 2 code changes should wait until the extension source repository is identified or a dedicated repository is explicitly chosen.
+
+## Stage 2 acceptance criteria
+- Extension source is under version control on an isolated branch.
+- Existing list Scan/Preview/Sync behavior remains regression-tested and unchanged.
+- New queue is separate and read-only.
+- Browser capture extracts only allowlisted metadata; no raw HTML, cookies or credentials are transmitted.
+- Mirror/domain allowlist, challenge handling, retry/resume and duplicate detection are tested.
+- Metadata API preview action is separate from list import and has no write capability.
+- Automated tests pass before packaging a new ZIP.
