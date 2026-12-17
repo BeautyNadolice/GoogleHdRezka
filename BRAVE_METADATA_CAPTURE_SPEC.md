@@ -82,3 +82,18 @@ The poster URL is separately validated as HTTPS because the observed poster is h
 Unit test `tests/test_metadata_parser.js` uses a controlled Document stub and verifies titleId, IMDb-only rating, poster URL, six genres, duration, full synopsis, translator selection, no `id`/`rezkaId`/user fields, rejection of unsafe canonical URLs, and acceptance of the exact `rezka.ag` hostname as a policy candidate. Existing three tests also pass. Total local tests: 4/4.
 
 This prototype is not loaded by `popup.js`, does not modify the Manifest, does not navigate/fetch pages, and does not transmit patches to Apps Script. It does not prove that `rezka.ag` uses compatible selectors. Browser DOM integration and second-domain fixture coverage remain pending.
+
+
+## Stage 4B — separate manual capture action (2026-12-17)
+
+**Status: PASS for isolated source wiring and regression tests; not browser-runtime verified.**
+
+In the local Brave test copy only:
+- Added a separate popup action to capture metadata from the currently open title page.
+- The action validates HTTPS, exact hdrezka-home.tv / www.hdrezka-home.tv host, and a title-page path before injection. rezka.ag is explicitly held back until its real page template is verified.
+- Loads metadata-parser.js into the active tab and returns only its normalized allowlisted patch to the popup for local preview. It does not send anything to Apps Script, does not navigate tabs, and does not read raw HTML outside the parser's allowlisted DOM selectors.
+- The legacy /continue/ scan handler was compared byte-for-byte with its pre-change copy and is unchanged. Existing Preview/Sync handlers were not altered.
+- Added tests/test_popup_capture_wiring.py; updated tests/test_popup_domain_gate.py to separately assert the unchanged legacy gate and the new capture gate.
+- Verification: node --check popup.js and all five direct local tests pass: metadata parser, capture wiring, sanitized fixture, domain policy, popup domain gate.
+
+**Limitations:** no real Brave browser execution has been performed; Chrome/Brave scripting behavior and the actual page DOM must still be checked interactively. rezka.ag remains blocked pending a concrete page sample. No manifest permission was added, no original ZIP or installed extension was changed, and no Apps Script/Google/Drive request or write occurred.
