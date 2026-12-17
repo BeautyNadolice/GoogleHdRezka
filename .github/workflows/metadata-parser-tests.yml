@@ -23,6 +23,8 @@ jobs:
         run: node tests/fixtures/safety-check.test.js
       - name: Metadata parser and merge contracts
         run: node tests/metadata-enrichment.test.js
+      - name: Read-only metadata HTML preview entry point
+        run: node tests/metadata-preview-entrypoint.test.js
       - name: Merge contract
         run: node tests/merge-contract.test.js
       - name: UI contract
