@@ -583,3 +583,23 @@ No source code, Apps Script project, deployment, Vercel environment, Drive libra
 
 ### Next action
 Obtain sanitized original HTML captures or a targeted Brave recheck report for the affected IDs. Finish Level B classification, then proceed to Level C design on this branch only.
+
+## Stage 5D — source audit of supplied Brave v1.6.4 REPORT FIX (2026-12-17)
+
+**Status: source audit PASS; quality defects confirmed; no extension code changed.** Detailed findings are recorded in STAGE5D_SOURCE_AUDIT_2026-12-17.md.
+
+- Artifact: HDRezka-Tracker-v1.6.4-REPORT-FIX(1).zip; SHA-256 c6d0546632ad51a19a84208befb9e243fcf7c08ab1433780613fb20e3042b5a5.
+- Syntax checks: 5/5 JavaScript files passed.
+- JavaScript assertion scripts: 4/4 passed.
+- Python assertion scripts: 6/7 passed. The sole failure is stale tests/test_auto_mode.py, which expects manifest 1.6.3 and the old captured+5 expression; the supplied artifact is 1.6.4 and uses successfulThisRun / runTargetCount. This test must be updated before claiming a clean suite.
+- Confirmed: schedule availability is set to false whenever .exists-episode is absent; this is marker absence, not confirmed unavailability.
+- Confirmed: empty and missing translator selectors both omit translators; the current parser cannot distinguish valid zero translators from selector failure.
+- Confirmed: generic og:title is accepted without title-quality validation; arbitrary HTTPS poster hosts are accepted by safeHttpsAsset(), including generic placeholders such as share.jpg.
+- Confirmed: queue capture is marked successful on URL match even when metadata is partial or invalid. Auto Mode counts matched stored patches, not quality-validated captures. Therefore 426/426 is not a quality pass.
+- Confirmed: parser, queue, background worker, popup and manifest have inconsistent domain policies. Actual popup/worker/queue capture remains limited to hdrezka-home.tv (plus www in some layers); rezka.ag is not implemented end-to-end.
+- Identity separation is correct: title-page titleId is distinct from legacy rezkaId and local id.
+- The old /continue/ scan and Preview/Sync path remain separate; no queue-to-Google transport exists in this Stage 5D artifact.
+- Level B remains open. ID 47809 is invalid_capture; false schedule availability and omitted translators must not be interpreted as source facts.
+- Next: finish source rechecks for the affected records, then define capture-quality outcomes before Level C batch Preview. No automatic import or Google write.
+
+No extension installation, browser runtime test, Apps Script, Google Drive, production library, Vercel, or main change was performed.
