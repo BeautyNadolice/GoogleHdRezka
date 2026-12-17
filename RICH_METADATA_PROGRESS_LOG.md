@@ -1,0 +1,41 @@
+# HDRezka Tracker — Google Edition / Rich Metadata Handoff
+
+Last updated: 2026-12-17
+Active branch: `feature/rich-hdrezka-metadata-draft`
+Current code HEAD after Stage 1: `5a8770ef95fc4e1b216057c3c5605601dccbba9d`
+
+## Safety boundary
+- Work only in the feature branch until the complete staged implementation and user review are finished.
+- Do not modify `main`, deploy Apps Script, write to the user's Drive library, or update the Brave extension without a separate explicit go-ahead.
+- The production library currently contains 425 records. Its existing list import is a separate workflow and must remain unchanged.
+- Do not change legacy `rezkaId`; it identifies the personal-list row, not necessarily the actual HDRezka title page.
+- IMDb only. Never collect Kinopoisk or World Art. Never collect cookies, credentials, or account/session data.
+
+## Stage checklist
+- [x] Stage 1 — add a separate read-only metadata preview path and UI for one saved title-page HTML file.
+- [ ] Stage 2 — implement browser-assisted page acquisition through Brave and safe allowlisted payload delivery.
+- [ ] Stage 3 — implement explicit identity model (`entryId`, `titleId`, canonical `url`) without changing legacy `rezkaId`.
+- [ ] Stage 4 — implement preview for batches and resumable outcomes across the existing library.
+- [ ] Stage 5 — implement a dedicated metadata-only commit with backup, lock, concurrency check, field allowlist, read-back verification and idempotency.
+- [ ] Stage 6 — test in an isolated Apps Script/Brave environment with user participation, then prepare a reviewed transfer to the original project.
+
+## Stage 1 implementation
+- `Code.gs`: `previewMetadataHtmlEnrichment(html)` parses one saved title-page HTML (max 1.5 MB), validates canonical HDRezka URL, removes `id` and `rezkaId` from the patch, reads the current library and calls `previewMetadataEnrichment_()`. It returns only a compact preview. It does not write or return a replacement library array.
+- `Index.html`: separate “Метадані · перевірка” toolbar action and modal; accepts one saved HTML page and displays match result and changed fields. No commit button.
+- `tests/metadata-preview-entrypoint.test.js`: exact-URL match, unmatched manual record, no identity overwrite, no append, missing canonical URL and oversized HTML cases.
+- Workflow includes the new test.
+- Existing `/continue/` list import (`previewHtmlImport` / `commitHtmlImport`) remains separate.
+
+## Verification
+- GitHub Actions run #194, commit `5a8770ef95fc4e1b216057c3c5605601dccbba9d`: SUCCESS.
+- Passed: fixture safety; metadata parser and merge contracts; read-only metadata HTML preview endpoint; merge contract; UI contract.
+- This validates source and isolated Node tests only. It does not prove a deployed Apps Script or Brave extension integration.
+
+## Next action
+Begin Stage 2: design and implement browser-assisted acquisition in the extension branch/source. Inspect current extension version 1.5.7 files before editing. Preserve current `/continue/` list-sync behavior. Add a separate capture action/queue for title pages; send only normalized allowlisted metadata and stable page URL/titleId, never cookies or raw full-page HTML to Google. Add tests before any manual installation.
+
+## Key project documents
+- `RICH_METADATA_IMPLEMENTATION_PLAN.md`
+- `RICH_METADATA_DATA_CONTRACT.md`
+- `RICH_METADATA_FIXTURE_FINDINGS.md`
+- `RICH_METADATA_PROGRESS_LOG.md` (this handoff)
