@@ -243,3 +243,26 @@ Verification passed: `node --check metadata-parser.js`; `node tests/test_metadat
 Limits: one logged-out anime title fixture only. This does not prove all anime/series/film templates, direct/background fetch capability, or `rezka.ag`. Parser remains isolated and not wired into production or the installed extension. No Apps Script/Google Drive writes, deployment, or production changes.
 
 Next: verify a second page type (film or series) from a logged-out browser capture, then compare selectors and schedule semantics before considering integration.
+
+
+## Stage 4D — second logged-out title template: cartoon/feature film (2026-12-17)
+
+Result: PASS for metadata-selector compatibility on a second title type; schedule absence is expected for this feature-film page. No extension integration or runtime fetching was performed.
+
+User supplied ZIP `Смотреть мультфильм Зверополис 2 онлайн в хорошем качестве 720p.zip`. The archive contains the saved title HTML (369,582 bytes). The page text includes the logged-out navigation labels “Вход” and “Регистрация”. As before, raw page files may contain opaque member/token fields; the archive and HTML remain local and are not committed or transmitted.
+
+Verified on this page:
+- canonical URL: `https://hdrezka-home.tv/cartoons/comedy/82486-zveropolis-2-2025-latest.html`; numeric `titleId` = `82486`.
+- `og:title`: `Зверополис 2 (2025)`.
+- IMDb selector `span.b-post__info_rates.imdb span.bold`: `7.3`.
+- `.b-post__description_text`: full description present.
+- `span[itemprop="genre"]`: 8 entries.
+- `[itemprop="duration"]`: `108 мин.`.
+- `#translators-list .b-translator__item`: 12 entries.
+- `.b-post__schedule` / `.b-post__schedule_table`: absent, consistent with a feature-film page rather than an episodic title.
+
+Direct local selector assertions passed against the archived HTML. The existing metadata parser already uses these same selectors, so this is evidence that its current allowlisted metadata selectors fit both the Doctor Stone anime page and this cartoon/feature-film page. This is not a full end-to-end parser test on the second document, and does not prove series templates, all page variants, direct/background fetch, or `rezka.ag` compatibility.
+
+Architecture note: episode schedule is optional by title type. An absent schedule on a film is not an error and should normalize to an empty schedule; do not fabricate episode records. Public title metadata remains separate from `/continue/` personal watch state. No production code, installed extension, Google Drive library, Apps Script deployment, or original ZIP was changed.
+
+Next: test a live-action episodic series page to confirm schedule markup/metadata across a third title type, then consider an end-to-end DOM parser test with a sanitized second-page fixture. Keep batch runner and Google sync separate until browser capture/runtime and preview-only integration are validated.
