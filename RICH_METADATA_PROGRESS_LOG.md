@@ -356,3 +356,30 @@ A sanitized JSON schedule fixture with 14 records was successfully written outsi
 Coverage now includes one anime, one cartoon/feature film, and one live-action series page from logged-out browser saves. This is three examples, not proof of all HDRezka templates. `rezka.ag`, direct/background fetch, and real multi-page browser runtime remain unverified. No production code, installed extension, Google Drive library, Apps Script deployment, or original ZIP was changed.
 
 Next: resolve test-copy write permissions or create a writable clone, run the schedule parser against a sanitized Document stub for this series fixture, then inspect one or more missing/edge cases (empty translators, optional schedule on films, multi-season order). Only after these tests should the isolated parser be considered for local-preview integration.
+
+
+## Stage 4F — writable test clone and cross-template schedule parser tests (2026-12-17)
+
+Result: PASS for isolated local parser contract tests across the anime and live-action series fixtures, plus the no-schedule case. This is not a real browser DOM end-to-end test and does not integrate the parser into the extension.
+
+The original TEST-COPY directory was owned by root and not writable by the current user, which caused the earlier Stage 4E fixture write failure. Created a separate writable clone at `/mnt/data/hdrezka-audit/stage4f-writable/HDRezka-Tracker-Sync-v1.5.7-TEST-COPY/`; original ZIP, baseline extraction, and previous test copy remain unchanged. Copied only the sanitized Bedolaga JSON fixture into the writable clone.
+
+Added `tests/test_bedolaga_schedule_parser.js`. It supplies a controlled Document stub from the 14-record sanitized fixture and verifies: all 14 records parse; first and last rows match expected season/episode/title/date; source order is preserved (reverse chronological as supplied); availability is boolean and independent of date; empty schedule returns an empty array; output contains no row IDs or personal watch-action fields. Existing Doctor Stone schedule test verifies 37 records. Existing metadata parser, fixture, domain policy, popup domain gate, metadata queue, and popup capture wiring tests also pass.
+
+Executed successfully in the writable clone:
+- `node --check metadata-parser.js`
+- `node --check popup.js`
+- `node tests/test_metadata_parser.js`
+- `node tests/test_episode_schedule_parser.js`
+- `node tests/test_bedolaga_schedule_parser.js`
+- `python tests/test_sanitized_fixture.py`
+- `python tests/test_domain_policy.py`
+- `python tests/test_popup_domain_gate.py`
+- `python tests/test_metadata_queue.py`
+- `python tests/test_popup_capture_wiring.py`
+
+All 10 commands passed. The cartoon/feature-film page was manually checked for schedule absence; parser behavior for no schedule is also covered by the new series test's empty-document assertion. The second page's full metadata parser is not yet exercised end-to-end through a real DOM implementation.
+
+Scope remains isolated: parser is not wired into popup or background runner; no manifest permissions, Google endpoint, Apps Script, Drive library, or installed extension changed. The user's BATCH1 result (426/426, 0 errors, 0 remaining, Google unused) is recorded as user-reported output, not independently reproduced in this environment. `rezka.ag`, direct/background fetch, and real multi-page browser runtime remain unverified.
+
+Next stage: integrate the parser behind a separate manual local-preview action in the test clone only, with strict allowlist and exact URL checks; no sync/write button. Before implementation, inspect the existing popup capture flow and preserve the original `/continue/` scan/preview/sync behavior unchanged.
