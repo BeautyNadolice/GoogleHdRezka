@@ -603,3 +603,14 @@ Obtain sanitized original HTML captures or a targeted Brave recheck report for t
 - Next: finish source rechecks for the affected records, then define capture-quality outcomes before Level C batch Preview. No automatic import or Google write.
 
 No extension installation, browser runtime test, Apps Script, Google Drive, production library, Vercel, or main change was performed.
+
+## Correction — exact affected-record count from report (2) (2026-12-17)
+
+A fresh programmatic parse of the currently supplied main report file ending in (2).html confirms the exact missing-duration IDs are **10410, 54260, 78048, 47809**. An earlier progress-log section listed 1824 instead of 10410; that earlier list is stale for report (2) and must not be used for this run.
+
+- Missing translators: 30 IDs (the already documented list; includes 1824, 82111 and 47809).
+- Missing duration: 4 IDs (10410, 54260, 78048, 47809).
+- Unique union: **33 records**, because 10410, 54260 and 78048 are the three duration-only IDs not already in the missing-translators set.
+- Missing IMDb: 82111 and 47809; both are already included in the 30 missing-translator IDs.
+
+Therefore the correct Level B source-recheck scope is **33 unique title records**, not 32 or 34. This correction is based on the exact supplied report (2), not on the older report (1) summary. Preserve the earlier list in the historical section as a historical record, but use this corrected scope for current work.
