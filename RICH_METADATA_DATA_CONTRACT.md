@@ -169,10 +169,15 @@ The personal library already contains 425 imported records (Anime 229, Multfilm 
 
 ### Identity and matching
 
-- Match by stable HDRezka `rezkaId` first.
-- If no ID exists, use an exact canonical HDRezka page URL after safe host/path normalization.
-- Title-only/fuzzy matching is never an automatic merge key. Mark uncertain candidates as ambiguous for review.
-- Preserve local record ID, array order, personal status, watch progress, notes, ratings, dates, favorites and unknown fields.
+**2026-12-17 clarification for Stage 5D rich-metadata enrichment — supersedes the earlier `rezkaId`-first rule for this metadata-only workflow.**
+
+- Use the incoming numeric HDRezka `titleId` as the primary, transient identity key. Validate that it matches the numeric ID in the incoming canonical page URL.
+- Match an existing library record by extracting the HDRezka title ID from that record's approved canonical page URL. Do not treat the legacy `rezkaId` field as the page `titleId`.
+- Never copy `titleId` into `rezkaId` or the local `id`; both existing identifiers remain unchanged. `titleId` is an identity-only preview input unless a separate future decision explicitly adds a persisted field.
+- Use exact canonical URL matching only as a fallback when the incoming `titleId` is absent. If an incoming `titleId` is present but does not match, report `unmatched`; do not fall back to URL or title text.
+- Title-only/fuzzy matching is never an automatic merge key. Mark duplicate IDs, duplicate URL targets or uncertain candidates as ambiguous for review.
+- This rule applies to the Stage 5D metadata preview/enrichment path only. Do not alter the existing legacy saved-library import/merge contract or repurpose its `rezkaId`.
+- Preserve local record ID, legacy `rezkaId`, array order, personal status, watch progress, notes, ratings, dates, favorites and unknown fields.
 
 ### Batch enrichment
 
