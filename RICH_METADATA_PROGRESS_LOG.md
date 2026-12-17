@@ -264,3 +264,14 @@ Architecture decision proposed for validation:
 - Metadata fields and `episodeSchedule` must be sourced from the title page's public catalogue area; personal watched state remains exclusively from authenticated `/continue/`.
 
 The previous saved fixture proves the schedule markup exists on at least this one title page; it does not yet prove that the same schedule block exists on every film/series/anime template or that unauthenticated background requests are accepted. Next verification should use a sanitized schedule fragment and a single non-authenticated request/page test, then test one more title type before batch implementation.
+
+
+## Stage 4B — public-page / unauthenticated access feasibility (2026-12-17)
+
+Result: BLOCKED pending a clean unauthenticated browser capture. The archived Doctor Stone title-page HTML is a saved page from the user's authenticated browser session: its header includes account-specific markup (`member_user_id`, `member_user_token`, `/continue/` counter/profile controls). Those values are sensitive and are not to be extracted, copied, logged, committed, or sent anywhere. The schedule region itself is catalog content, but this authenticated capture cannot prove that the same response is available without login.
+
+A public URL open attempt from the research environment did not return page content. This is not proof that the site blocks normal unauthenticated browser navigation. Historical project feasibility notes report that server-side `UrlFetchApp` encountered Anubis/CAPTCHA on authenticated retrieval. Do not retry by spoofing headers, importing browser cookies, or bypassing challenges.
+
+Required next test: user saves the same public title page from a clean private/incognito browser session where they are not logged in, then supplies the HTML file. Before parsing, sanitize any accidental account/session values locally. Compare only public metadata and `.b-post__schedule` fragments against the authenticated fixture. Test one anime and one film/series page before declaring template coverage.
+
+Architecture remains: authenticated `/continue/` lane is the sole source of personal progress; public title-page lane is the source for catalogue metadata and expected episode schedule. Do not implement batch requests or schedule polling until the clean public capture proves unauthenticated access and the schedule semantics are validated.
