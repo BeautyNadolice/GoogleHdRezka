@@ -851,3 +851,16 @@ Next implementation gate: use explicit schedule rows to compare against `userPro
 - The helper consumes an already-normalized observation envelope and exact positive schedule rows only; it never infers availability from selector navigation or personal legacy fields.
 - CI #176 passed all four checks: https://github.com/BeautyNadolice/GoogleHdRezka/actions/runs/49062544449.
 - Next implementation work remains gated: no live adapter, extension permission change, observation store, scheduled checks, Drive/library writes or deployment until applicable collection permission and source acquisition behavior are established.
+
+## Stage 1 — metadata preview entry point and UI separation (2026-12-17)
+
+**Status: implemented on the isolated feature branch; automated verification pending. No deployment or production data was changed.**
+
+- Added `previewMetadataHtmlEnrichment(html)` as a read-only Apps Script entry point for one saved title-page HTML capture (maximum 1.5 MB).
+- The endpoint uses the existing parser and `previewMetadataEnrichment_()` against the current library. It returns a compact preview only; it does not return a replacement library array and does not call any writer, backup, Drive mutation, Sheets mutation, or operation logger.
+- The parsed patch is matched by exact canonical URL because the endpoint deliberately removes `rezkaId` and `id`. This avoids confusing the personal-list row ID with the numeric ID of the title page. The legacy `rezkaId` in the library remains untouched.
+- Added a separate “Метаданные · проверка” UI action and modal. It accepts one saved title-page HTML file and shows the match result and changed-field list. It has no commit/save button.
+- The existing `/continue/` list import and its `previewHtmlImport()` / `commitHtmlImport()` path remain separate and unchanged.
+- Added an isolated Node contract test using the sanitized Doctor Stone fixture and a mocked read-only library source; added it to the branch workflow.
+
+**Stage 1 boundary:** this proves the application-side capture → parser → exact-URL match → preview path. It does not yet acquire pages automatically through Brave, support 425-file batch processing, or write metadata. Those belong to later stages.
