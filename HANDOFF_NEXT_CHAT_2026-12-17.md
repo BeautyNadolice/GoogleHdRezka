@@ -104,7 +104,7 @@ It does NOT show four seasons or four separate parts. The user's earlier uncerta
 
 The user's requirement is broader and important:
 - A title that belongs to a multi-entry franchise should be linked to its other films/series/parts.
-- Use the website's franchise catalogue (the user previously supplied `https://hdrezka-home.tv/franchises/`) and the title page's “all parts” block.
+- Use the website's franchise catalogue (the user previously supplied `https://hdrezka-home.tv/franchises/`) and the title page's “all parts” block. A direct read of that catalogue URL was attempted during this handoff but the current web reader returned it as inaccessible; this is a tool-access limitation, not evidence that the site/catalogue is unavailable to the user in Brave.
 - Capture franchise relations separately from season navigation and episode schedule.
 - The current queue safety allowlist does not include `franchiseUrl` or `franchiseParts`; franchise capture is not yet implemented/verified in this Stage 5D queue.
 - A one-entry franchise block may simply mean this title has no other currently listed part; do not invent sequels.
