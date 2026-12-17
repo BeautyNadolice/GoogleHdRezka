@@ -631,6 +631,23 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
     if(!records.length)throw new Error("В сохранённой странице не найдено ни одной корректной записи HDRezka.");
     return records;
   }
+  async function analyzeMetadataHtml(file){
+    $("metadata-preview-result").classList.add("hidden");
+    $("metadata-preview-message").textContent="Читаю страницу и проверяю совпадение…";
+    if(!file){$("metadata-preview-message").textContent="Выбери HTML-файл.";return;}
+    try{
+      const source=await file.text();
+      if(source.length<1000)throw new Error("HTML-файл слишком маленький или пустой.");
+      const result=await call("previewMetadataHtmlEnrichment",source);
+      const outcome=result.outcome||{};
+      const labels={matched_partial:"Найдена существующая запись",matched_unchanged:"Запись найдена, изменений нет",unmatched:"Совпадение не найдено",ambiguous_match:"Найдено несколько совпадений",duplicate_patch_target:"Повторное обновление одной записи"};
+      const fields=(result.changedFields||[]).map(esc).join(", ")||"Нет новых полей";
+      const identity=outcome.matchBy==="canonicalUrl"?"точный канонический URL":"не определено";
+      $("metadata-preview-result").innerHTML="<strong>"+esc(labels[outcome.outcome]||outcome.outcome||"Результат")+"</strong><p>Библиотека: "+esc(result.libraryTotal)+" записей<br>Существующая запись: "+esc(result.matchedTitle||"не найдена")+"<br>Сопоставление: "+esc(identity)+"<br>Изменяемые поля: "+fields+"<br>Новых записей: "+esc(result.appendCount)+"</p><small>Предварительный просмотр только для чтения. Сохранение метаданных на этом этапе недоступно.</small>";
+      $("metadata-preview-result").classList.remove("hidden");
+      $("metadata-preview-message").textContent="Проверка завершена. Google Drive не изменялся.";
+    }catch(e){$("metadata-preview-message").textContent="Проверка остановлена: "+(e.message||String(e));}
+  }
   async function analyzeImport(file){
     pendingImport=null;$("import-commit").disabled=true;$("preview").classList.add("hidden");
     if(!file){$("import-message").textContent="Вибери HTML-файл.";return;}
@@ -667,6 +684,9 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
   $("history-refresh").onclick=$("backup-refresh").onclick=loadHistory;
   $("entry-close").onclick=$("entry-cancel").onclick=closeEntry;$("entry-save").onclick=saveEntry;
   $("details-close").onclick=$("details-done").onclick=()=> $("details-modal").classList.add("hidden");
+  $("metadata-preview-open").onclick=()=>{$("metadata-preview-modal").classList.remove("hidden");$("metadata-html-file").value="";$("metadata-preview-message").textContent="Выбери HTML-файл."; $("metadata-preview-result").classList.add("hidden");};
+  $("metadata-preview-close").onclick=$("metadata-preview-cancel").onclick=()=>$("metadata-preview-modal").classList.add("hidden");
+  $("metadata-html-file").addEventListener("change",e=>analyzeMetadataHtml(e.target.files[0]));
   $("import-open").onclick=()=>{$("import-modal").classList.remove("hidden");$("html-file").value="";$("import-message").textContent="Вибери HTML-файл.";pendingImport=null;$("import-commit").disabled=true;$("preview").classList.add("hidden");};
   $("import-close").onclick=$("import-cancel").onclick=()=>$("import-modal").classList.add("hidden");
   $("html-file").addEventListener("change",e=>analyzeImport(e.target.files[0]));$("import-commit").onclick=commitImport;$("reload").onclick=load;
