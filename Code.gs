@@ -670,26 +670,43 @@ function isSafeImageUrl_(value) {
  * A supplied rezkaId is authoritative; URL fallback is used only when it is absent.
  * Empty strings, null, undefined and empty arrays are treated as unknown, not deletion.
  */
+/**
+ * Extract the numeric HDRezka title identity from an approved canonical page URL.
+ * The legacy rezkaId field is deliberately not consulted.
+ */
+function extractHdrezkaTitleIdFromUrl_(value) {
+  const canonical = normalizeCanonicalMetadataUrl_(value);
+  if (!canonical || !isApprovedHdrezkaPageUrl_(canonical)) return null;
+  const match = canonical.match(/\\/(\\d+)-[^/]+\\.html$/i);
+  return match ? match[1] : null;
+}
+
+/**
+ * Pure read-only preview/merge for rich metadata. Existing records only.
+ * Primary identity is transient titleId derived from the incoming canonical URL;
+ * existing title IDs are derived from each record URL. Legacy rezkaId is untouched.
+ * Exact canonical URL is a fallback only when titleId is absent.
+ */
 function previewMetadataEnrichment_(currentEntries, patches) {
   if (!Array.isArray(currentEntries) || !Array.isArray(patches)) {
     throw new Error("METADATA_INPUT_INVALID: expected entries and patches arrays.");
   }
 
   const entries = currentEntries.slice();
-  const idIndex = new Map();
+  const titleIdIndex = new Map();
   const urlIndex = new Map();
   currentEntries.forEach(function (entry, index) {
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
       throw new Error("METADATA_CURRENT_INVALID: invalid current record.");
     }
-    if (entry.source !== APP.SOURCE && entry.rezkaId == null) return;
-    if (entry.rezkaId != null && String(entry.rezkaId).trim()) {
-      const key = String(entry.rezkaId).trim();
-      if (!idIndex.has(key)) idIndex.set(key, []);
-      idIndex.get(key).push(index);
+    if (entry.source !== APP.SOURCE) return;
+    const titleId = extractHdrezkaTitleIdFromUrl_(entry.url);
+    if (titleId) {
+      if (!titleIdIndex.has(titleId)) titleIdIndex.set(titleId, []);
+      titleIdIndex.get(titleId).push(index);
     }
     const url = normalizeCanonicalMetadataUrl_(entry.url);
-    if (url) {
+    if (url && isApprovedHdrezkaPageUrl_(url)) {
       if (!urlIndex.has(url)) urlIndex.set(url, []);
       urlIndex.get(url).push(index);
     }
@@ -707,18 +724,26 @@ function previewMetadataEnrichment_(currentEntries, patches) {
       throw new Error("METADATA_PATCH_INVALID: invalid patch at index " + patchIndex);
     }
 
+    const canonicalUrl = normalizeCanonicalMetadataUrl_(patch.url);
+    const incomingUrlId = extractHdrezkaTitleIdFromUrl_(canonicalUrl);
+    const suppliedTitleId = patch.titleId == null ? "" : String(patch.titleId).trim();
     let candidates = [];
     let matchBy = null;
-    const rezkaId = patch.rezkaId == null ? "" : String(patch.rezkaId).trim();
-    if (rezkaId) {
-      candidates = idIndex.get(rezkaId) || [];
-      matchBy = "rezkaId";
-    } else {
-      const canonicalUrl = normalizeCanonicalMetadataUrl_(patch.url);
-      if (canonicalUrl) {
-        candidates = urlIndex.get(canonicalUrl) || [];
-        matchBy = "canonicalUrl";
+
+    if (suppliedTitleId) {
+      matchBy = "titleId";
+      if (!/^\\d+$/.test(suppliedTitleId) || !incomingUrlId || incomingUrlId !== suppliedTitleId) {
+        stats.unmatched++;
+        outcomes.push({
+          patchIndex: patchIndex, outcome: "unmatched", matchBy: matchBy,
+          reason: "titleId_url_mismatch", changedFields: []
+        });
+        return;
       }
+      candidates = titleIdIndex.get(suppliedTitleId) || [];
+    } else if (canonicalUrl && isApprovedHdrezkaPageUrl_(canonicalUrl)) {
+      matchBy = "canonicalUrl";
+      candidates = urlIndex.get(canonicalUrl) || [];
     }
 
     if (candidates.length === 0) {
@@ -779,14 +804,8 @@ function previewMetadataEnrichment_(currentEntries, patches) {
     });
   });
 
-  return {
-    entries: entries,
-    stats: stats,
-    outcomes: outcomes,
-    appendCount: 0
-  };
+  return { entries: entries, stats: stats, outcomes: outcomes, appendCount: 0 };
 }
-
 
 /**
  * Build a read-only candidate preview from a user-supplied saved HDRezka page.
@@ -804,6 +823,7 @@ function previewMetadataHtmlEnrichment(html) {
   const canonicalUrl = normalizeCanonicalMetadataUrl_(patch.url);
   if (!canonicalUrl || !isApprovedHdrezkaPageUrl_(canonicalUrl)) throw new Error('METADATA_CANONICAL_URL_MISSING: approved canonical HDRezka URL required.');
   patch.url = canonicalUrl;
+  patch.titleId = extractHdrezkaTitleIdFromUrl_(canonicalUrl);
   delete patch.rezkaId;
   delete patch.id;
   const library = readLibrary_();
