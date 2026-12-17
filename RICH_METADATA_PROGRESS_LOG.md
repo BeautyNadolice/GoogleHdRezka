@@ -515,3 +515,71 @@ This staged roadmap is a durable project rule. Keep it in handoffs and progress 
 - The user reported a live run reaching 221/426 with 205 pending and 0 errors; do not treat that as final completion. Wait for the final HTML report and reconcile it.
 - After Level B is audited, proceed to Level C design. Do not jump directly to scheduled cloud acquisition or production writes.
 - Carry these levels forward verbatim or update their status in every future handoff. Never silently reorder, skip, or redefine the gates.
+
+
+## 2026-12-17 — Stage 5D report audit / Level B quality status (13:15 CET)
+
+### Source and report identity
+- Repository: `BeautyNadolice/GoogleHdRezka`; branch: `feature/rich-hdrezka-metadata-draft`.
+- Branch HEAD before this documentation update: `5864e541d025e2ae4f4da881cf71b8d6cf2d44d5`.
+- The last two commits before this update changed only `HANDOFF_NEXT_CHAT_2026-12-12.md` and `RICH_METADATA_PROGRESS_LOG.md`; no source-code changes were made by those commits.
+- Main report reviewed: `HDRezka-Stage5D-report-2026-12-17T12-03-11-300Z(1).html` (421 records).
+- Test report reviewed: `HDRezka-Stage5D-report-2026-12-17T11-50-04-898Z.html` (5 records).
+- Combined scope: 426 records. Previously completed count/uniqueness/URL/JSON structural checks were not repeated as new work.
+
+### Main-report field coverage (421 records)
+- `titleId`: 421/421.
+- `url`: 421/421.
+- `poster`: 421/421, but one is the generic `/i/share.jpg` placeholder.
+- `episodeSchedule`: 421/421; 146 arrays are empty and require content-type-aware interpretation.
+- `description`: 420/421.
+- `genres`: 420/421.
+- `imdbRating`: 419/421.
+- `duration`: 417/421.
+- `translators`: 391/421.
+- The 5-record test report contains `translators` and `duration` in all 5 records.
+
+### Critical invalid record
+- Report row 265, source `titleId=47809`, expected title `Ракшаса: Улица демонов [ТВ-2]`.
+- JSON title is the generic SEO page title `Смотреть фильмы и сериалы онлайн в хорошем качестве 720p hd и без регистрации`.
+- Poster is `https://hdrezka-home.tv/i/share.jpg`.
+- `description`, `genres`, `imdbRating`, `duration`, and `translators` are absent; `episodeSchedule` is empty.
+- The numeric ID in the canonical URL matches 47809, so identity is correct but metadata capture is not.
+- Disposition: BLOCK from any future metadata preview/import until recaptured and validated.
+
+### Missing translators — 30 titleIds
+`27200, 1824, 85158, 18043, 72752, 80673, 82298, 25833, 80575, 82111, 82657, 82802, 51401, 2413, 80811, 65772, 13740, 80354, 80361, 47809, 16954, 77054, 76329, 38653, 75010, 36844, 80312, 43642, 39290, 12235`.
+
+The absence of the property does not prove that the source page has no translation options. Keep these records as SOURCE_RECHECK_REQUIRED until their source pages are checked. Do not convert an omitted field into an empty array.
+
+### Missing duration — 4 titleIds
+- `1824` — До смерти красива.
+- `54260` — Неспешная жизнь уволенного тёмного солдата.
+- `78048` — Жизнь на кону.
+- `47809` — Ракшаса: Улица демонов [ТВ-2] (already blocked as invalid).
+
+The first three require source-page verification; the report alone cannot distinguish absent source data from parser omission.
+
+### Other quality findings
+- `titleId=82111` (Кис Мяу) also has no `imdbRating`; verify whether IMDb is genuinely absent. Never substitute Kinopoisk or World Art.
+- The only missing description and genres are on the invalid `47809` record.
+- 146 empty `episodeSchedule` arrays are not automatically errors; films and other non-episodic titles may legitimately have no schedule.
+- Four slow successful rows: report rows 133 (30.38 s), 376 (30.87 s), 391 (30.91 s), 393 (30.76 s). No retry is warranted solely because a successful capture was slow.
+
+### Level B disposition
+Report-level structure and field coverage have been audited. Source-level root-cause classification is still OPEN because the reports contain normalized JSON, not the original title-page HTML. There are 32 unique IDs requiring targeted source verification: the 30 missing-translator IDs plus the two additional duration-only IDs 54260 and 78048. Include 82111 in the same verification because its IMDb rating is absent. Once source evidence is available, classify each omitted field as SOURCE_ABSENT or PARSER_MISS. Do not call Level B fully complete before this distinction is made.
+
+### Level C source baseline — inspection only, no code changes
+- Current `Code.gs` blob SHA: `c130bf8a0b99c4aa8fdc01fd73b48bd449ebb4de`.
+- Current `Index.html` blob SHA: `161ec1140ef07ea668469b940ca572213ed57453`.
+- `previewMetadataHtmlEnrichment` is a single saved-HTML, read-only preview. The UI sends the raw HTML file to Apps Script; this is not the approved Stage 5D transfer path.
+- `previewMetadataEnrichment_` has a narrow metadata allowlist, skips null/blank/empty arrays, does not append, and preserves non-allowlisted user/unknown fields. Its current matcher uses legacy `rezkaId` then exact canonical URL; it has no Stage 5D `titleId` matcher.
+- The current preview must not be reused for the 426-item queue. Level C requires normalized JSON only (never raw HTML), batch preview, `titleId`-first matching, exact canonical URL only as fallback when titleId is absent, no fuzzy matching, no appends, and no writes.
+- Stage 5D schedule objects use `season`, `episode`, `expectedBroadcastDate`, `isAvailableOnSite`; the Google UI expects `seasonNumber`, `episodeNumber`, `releaseDate`, `available`. A deliberate adapter is required. Stage 5D duration is numeric while the Google metadata contract currently defines duration as a string; normalize deliberately.
+- `RICH_METADATA_DATA_CONTRACT.md` still says `rezkaId` first. That older statement must be reconciled with the 2026-12-17 Level C decision: use `titleId` first and do not repurpose legacy `rezkaId`.
+
+### Safety boundary
+No source code, Apps Script project, deployment, Vercel environment, Drive library, or `library.json` was changed. No `setupGoogleEdition()`, merge, rebase, cherry-pick, or main-branch operation was performed.
+
+### Next action
+Obtain sanitized original HTML captures or a targeted Brave recheck report for the affected IDs. Finish Level B classification, then proceed to Level C design on this branch only.
