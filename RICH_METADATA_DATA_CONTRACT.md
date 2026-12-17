@@ -772,3 +772,16 @@ No parser, UI, merge, Drive, Apps Script or deployment behavior is changed by th
 - `previewHtmlImport` returns these diagnostics as `changedFieldCounts` and `sampleFieldChanges`; this remains read-only. The commit path does not use these diagnostic values to decide what to write.
 - Added a merge-contract regression case for legacy ID migration that expects only `rezkaId` to change while local ID and personal fields remain intact.
 - This is still an isolated feature-branch change. It has not been deployed to Apps Script. The extension's existing Preview presentation may not display the new fields until its UI is updated to render them; the raw Preview response can be inspected read-only. Sync remains prohibited until the field-level diff is reviewed and any unexpected mass changes are explained.
+
+## Stage 1 — metadata preview entry point and UI separation (2026-12-17)
+
+**Status: implemented on the isolated feature branch; automated verification pending. No deployment or production data was changed.**
+
+- Added `previewMetadataHtmlEnrichment(html)` as a read-only Apps Script entry point for one saved title-page HTML capture (maximum 1.5 MB).
+- The endpoint uses the existing parser and `previewMetadataEnrichment_()` against the current library. It returns a compact preview only; it does not return a replacement library array and does not call any writer, backup, Drive mutation, Sheets mutation, or operation logger.
+- The parsed patch is matched by exact canonical URL because the endpoint deliberately removes `rezkaId` and `id`. This avoids confusing the personal-list row ID with the numeric ID of the title page. The legacy `rezkaId` in the library remains untouched.
+- Added a separate “Метаданные · проверка” UI action and modal. It accepts one saved title-page HTML file and shows the match result and changed-field list. It has no commit/save button.
+- The existing `/continue/` list import and its `previewHtmlImport()` / `commitHtmlImport()` path remain separate and unchanged.
+- Added an isolated Node contract test using the sanitized Doctor Stone fixture and a mocked read-only library source; added it to the branch workflow.
+
+**Stage 1 boundary:** this proves the application-side capture → parser → exact-URL match → preview path. It does not yet acquire pages automatically through Brave, support 425-file batch processing, or write metadata. Those belong to later stages.
