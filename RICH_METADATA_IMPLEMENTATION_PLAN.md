@@ -864,3 +864,11 @@ Next implementation gate: use explicit schedule rows to compare against `userPro
 - Added an isolated Node contract test using the sanitized Doctor Stone fixture and a mocked read-only library source; added it to the branch workflow.
 
 **Stage 1 boundary:** this proves the application-side capture → parser → exact-URL match → preview path. It does not yet acquire pages automatically through Brave, support 425-file batch processing, or write metadata. Those belong to later stages.
+
+### Stage 1 verification update (2026-12-17)
+
+- GitHub Actions run #194 (`49991392724`) on commit `5a8770ef95fc4e1b216057c3c5605601dccbba9d` completed successfully.
+- All five workflow steps passed: fixture safety, metadata parser/merge contracts, read-only metadata HTML preview entry point, merge contract, and UI contract.
+- Earlier attempts #191–#193 exposed missing UI markup (first the modal, then the toolbar action). Both were corrected in the feature branch; the successful #194 run confirms the UI contract now passes.
+- Stage 1 is complete for the code-only preview path. No physical Brave/Apps Script deployment test has been performed; this is intentionally deferred until the isolated test environment is prepared.
+- Original `main`, deployed Apps Script, Google Drive library, and extension package remain untouched.
