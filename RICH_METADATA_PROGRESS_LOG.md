@@ -460,3 +460,58 @@ At the end of Stage 5C/next suitable diagnostic phase, inspect the one structura
 ### Current branch/doc references
 Branch: `feature/rich-hdrezka-metadata-draft`.
 Latest docs before this handoff append: `BRAVE_METADATA_CAPTURE_SPEC.md` commit `b6883acfcfbfa17a0fc06fd6203370ce0da057d7`; `RICH_METADATA_PROGRESS_LOG.md` commit `409fdb1e6065b831051a38809112e87590ff2e30`.
+
+
+## Operational update levels — 2026-12-17 (persistent project decision)
+
+This staged roadmap is a durable project rule. Keep it in handoffs and progress updates so later chats do not restart the architecture discussion or confuse extension releases with project stages.
+
+### Architecture baseline (do not reinterpret)
+- Google Edition is the canonical application: the existing single Apps Script project, existing Web App deployment identity/URL, existing Google Drive `library.json`, and existing Google Sheets operation logs.
+- Vercel is read-only visual/behavioral reference only. Do not treat it as the active metadata backend and do not modify its source, data, settings, or Production deployment.
+- The existing production Drive library is the source of truth. Never replace it with a scratch queue, test dataset, or newly created parallel library.
+- Brave Stage 5D is a temporary acquisition/test mechanism. Its queue and captured metadata stay in `chrome.storage.local`; no Google Drive access is used during collection.
+- Do not create a second Apps Script project, deployment, Drive library, or parallel Google environment.
+- Extension version numbers (for example 1.6.4) are not the same as Google Edition source version (0.1.8-dev) or roadmap stage numbers.
+
+### Ordered update levels / delivery gates
+
+1. **Level A — Local acquisition (current Stage 5D / Brave extension).**
+   - Collect only public, allowlisted title metadata from the user's normal browser session.
+   - Keep queue, progress, errors, timing and HTML diagnostic report local.
+   - Never read/export cookies, Secret, session tokens, personal viewing status/progress, notes, ratings, or personal list row identifiers.
+   - Do not write to Google Drive during this level.
+
+2. **Level B — Full queue validation (current 426-record audit).**
+   - Finish the current 426-item queue and retain the generated HTML report.
+   - Reconcile attempted, successfully captured, pending, duplicate, skipped and failed counts against actual saved records; a displayed “N/N” is not proof unless N new results are confirmed persisted.
+   - Check titleId/canonical URL identity, metadata completeness, schedule extraction, per-item timing and errors.
+   - Preserve the queue and reports until the audit is reviewed. Do not clear or rebuild the queue merely to fix a counter.
+
+3. **Level C — Google-side preview/transfer design.**
+   - Reuse the existing Google Edition `Code.gs` / `Index.html` and existing Apps Script deployment identity.
+   - Transfer only normalized allowlisted metadata plus stable title identity and canonical URL; never send raw account-bearing HTML or browser credentials.
+   - Preview matching by stable HDRezka titleId first; exact canonical URL only as the documented fallback when ID is absent. No fuzzy title matching, no appends, and no user-field changes.
+   - Keep this read-only until the user explicitly approves a separate write stage.
+
+4. **Level D — Controlled metadata commit to the existing Drive library.**
+   - Only after preview review and explicit user approval.
+   - Require metadata field allowlist, omission of unknown/blank fields (including empty arrays), backup, ScriptLock, optimistic concurrency/fresh re-read, idempotency, write, full read-back comparison and audit log.
+   - Preserve personal statuses, progress, notes, ratings, favorites, selected dubbing, order, stable local IDs, unknown fields and all existing records.
+   - Never run `setupGoogleEdition()` or create replacement resources.
+
+5. **Level E — Google-hosted scheduled acquisition (future target; not implemented/verified).**
+   - Goal: scheduled work without the user's PC or Brave being open, using only existing/free Google services where technically and policy-compliant.
+   - First prove a permitted server-side acquisition route. The documented direct Apps Script `UrlFetchApp` attempt encountered Anubis/CAPTCHA; do not bypass anti-bot controls, scrape cookies, or pretend Apps Script can render an authenticated browser page.
+   - If public metadata cannot be fetched reliably from Apps Script, keep browser-assisted acquisition as the compliant source and design a safe transfer; do not promise PC-off automation until a real Google-hosted path is tested.
+   - Respect Apps Script quotas/runtime limits; use resumable batches, checkpoints, logs and reports.
+
+6. **Level F — Ongoing scheduled maintenance (future, after Level E).**
+   - Only after a Google-hosted collector is proven: scheduled incremental checks, change detection, retries, audit reports and safe metadata-only updates.
+   - Keep the existing Google Edition and canonical Drive library; no Vercel dependency and no parallel data store.
+
+### Current position and next action
+- Current active position: **Level A completed for the current run only when its report confirms persisted results; Level B in progress for the 426-item audit.**
+- The user reported a live run reaching 221/426 with 205 pending and 0 errors; do not treat that as final completion. Wait for the final HTML report and reconcile it.
+- After Level B is audited, proceed to Level C design. Do not jump directly to scheduled cloud acquisition or production writes.
+- Carry these levels forward verbatim or update their status in every future handoff. Never silently reorder, skip, or redefine the gates.
