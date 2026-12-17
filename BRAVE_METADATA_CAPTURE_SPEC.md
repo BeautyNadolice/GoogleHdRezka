@@ -339,3 +339,12 @@ Result: PASS, based on user-reported live Brave popup output. The Stage 5A test 
 Reported output: title `Бедолага (2020)`, titleId 94454, HTTPS poster found, IMDb 6.3, genres Комедии / Зарубежные (2), duration 23 min, translators 0, description found, schedule 14, available episodes 14. These values match the previously inspected saved HTML fixture. User reports: nothing sent to Google; personal list, legacy `rezkaId`, user status/progress/notes/rating not read or changed; schedule retained only in popup memory when title is in queue; dates and availability separate; no JSON files; cookies not read.
 
 This confirms the real Brave runtime for one logged-out series page and local preview only. It does not yet verify the old `/continue/` scan path in the loaded test extension, queue persistence after popup close, or any Google sync. Next test: open the user's `/continue/` page and run only the existing Scan/Preview flow; do not press Sync. Confirm list count and that the legacy behavior remains unchanged. This test is still on the isolated unpacked test copy; installed production extension and Google library remain untouched.
+
+
+## Stage 5B — real Brave runtime test 2: legacy /continue/ scan (2026-12-17)
+
+Result: PASS for legacy scan/collection and preview-only behavior, based on user-reported live Brave output. The user clarified that `Озвучки: 0` on the Bedolaga title page is correct because that series has no selectable voiceover options; zero translators is a valid empty optional field, not a parser error.
+
+Reported `/continue/` output: 427 personal-list rows; 426 valid records; posters 426/426; 1 structural row without ID. IDs are read from personal-list rows, not derived from title-page URLs. User status/progress are not sent; data remains in popup memory; no Google request/write; no JSON files; cookies not read; Secret remains local in Brave.
+
+This confirms the old list scan and metadata preview can both be exercised in the unpacked test copy without invoking Google sync. The single structural row without ID is not yet classified; preserve it as a diagnostic count and do not invent an ID or silently map it. No sync was run. Next: inspect the single ID-less row safely from a redacted diagnostic (row tag/class and non-sensitive structural attributes only; no text containing account data, tokens, cookies, or personal viewing details). Then test popup close/reopen behavior to confirm the documented in-memory queue lifecycle. Only after these are understood should any sync or persistent queue change be considered.
