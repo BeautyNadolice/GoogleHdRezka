@@ -275,3 +275,21 @@ A public URL open attempt from the research environment did not return page cont
 Required next test: user saves the same public title page from a clean private/incognito browser session where they are not logged in, then supplies the HTML file. Before parsing, sanitize any accidental account/session values locally. Compare only public metadata and `.b-post__schedule` fragments against the authenticated fixture. Test one anime and one film/series page before declaring template coverage.
 
 Architecture remains: authenticated `/continue/` lane is the sole source of personal progress; public title-page lane is the source for catalogue metadata and expected episode schedule. Do not implement batch requests or schedule polling until the clean public capture proves unauthenticated access and the schedule semantics are validated.
+
+
+## Stage 4B — logged-out browser capture verified (2026-12-17)
+
+Result: PASS for a normal logged-out browser page capture; this is not a pass for server-side/background fetching or every title template. The user supplied a screenshot showing the page header with “Вход” and “Регистрация”, then uploaded a ZIP containing the actual saved HTML (368,502 bytes) and its companion resources. The HTML has the Doctor Stone title page and the expected metadata blocks. The hidden member user ID is 0, consistent with the logged-out UI. The markup also contains a non-empty opaque member_user_token field even while logged out; treat it as sensitive/opaque and never extract its value, log it, commit it, or transmit it. Do not infer that this field is an authenticated session token; its purpose is not established.
+
+Verified in the uploaded HTML:
+- .b-post__schedule: 1 block; .b-post__schedule_table: 38 rows total, including 37 episode rows.
+- Episode rows contain .td-1 season/episode, .td-2 localized and original episode title, .td-4 date, and .td-5 .exists-episode availability marker (present on all 37 episode rows in this capture).
+- .td-3 .watch-episode-action is an interactive personal watch-state control. Do not scrape its action text/state or treat it as public schedule data; personal watch progress belongs to the authenticated /continue/ lane.
+- Episode rows also carry data-id; its semantics are not yet approved for export. Do not map it to titleId, entryId, or user progress.
+- Translator list: 6 entries. IMDb score, description, canonical URL and OpenGraph title are present.
+
+Interpretation: this proves the title page can be saved from a browser showing the logged-out UI and that the schedule markup is present in that capture. It does not prove direct fetch/background/Apps Script access, nor general coverage across films/series/anime. .td-4 is the expected broadcast date (GMT per the page note); .exists-episode is a separate site-availability marker. Keep these as distinct fields, e.g. expectedBroadcastDate and isAvailableOnSite; never infer one from the other.
+
+Security handling: the uploaded raw HTML includes an opaque member token field even though the user is logged out. The original ZIP/HTML must remain local and must not be committed or sent to Apps Script. Only a sanitized schedule fragment/fixture may be used for tests, excluding header/member fields and all .td-3 watch-action controls. No production code, installed extension, Google Drive library, or deployment was changed.
+
+Next validation: build a sanitized fixture and schedule parser tests from the public schedule cells only; then verify a second title type (film/series) and determine browser-only DOM capture versus direct request behavior. rezka.ag remains unverified.
