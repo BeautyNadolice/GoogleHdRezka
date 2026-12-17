@@ -205,3 +205,14 @@ Added `tests/test_metadata_queue.py`. Verification: `node --check popup.js` plus
 The user ran the Stage 4C test copy in Brave and reported a local queue containing 426 works: collected 0, remaining 426. Queue entries contain only title and HTTPS URL. The user-facing result confirms that personal-list row ID, legacy rezkaId, statuses, progress, notes and ratings were not copied; pages are not opened automatically and nothing is sent to Google. Cookies are not read and no JSON files are created.
 
 This confirms the list-to-queue transformation and its data-minimization boundary for the reported run. It does not yet verify opening the next queue item, capturing metadata from that item, incrementing the collected counter, deduplication, or persistence after popup close. Keep Stage 4C open until the user completes one item end-to-end.
+
+
+## Stage 4C — queue persistence fix (FIX2, 2026-12-17)
+
+**Status: PASS for local source tests; user browser retest pending.**
+
+The user reported that the queue disappeared after opening the next title because the popup closed and queue state existed only in popup memory. Corrected the isolated test copy to persist the queue in `chrome.storage.local` under a dedicated key. Stored data is limited to queue item title, HTTPS URL, captured flag, and allowlisted metadata patches; no personal-list row ID, legacy rezkaId, status, progress, notes, or user rating is stored. The queue is restored when the popup is reopened, and a successfully captured queue item is marked and saved. The next-item action no longer depends on the transient scanned-list fingerprint.
+
+Added `tests/test_queue_persistence.py`. Verification: `node --check popup.js` plus six direct local test scripts (metadata parser, queue persistence, capture wiring, sanitized fixture, domain policy, popup domain gate) all PASS. The original ZIP, installed extension, Apps Script, Google library and deployed service remain untouched. This uses Brave's local extension storage; it does not create JSON files or send data to Google.
+
+**User retest required:** install the FIX2 test copy, scan `/continue/`, build the queue, open the next title, close/reopen the popup, and confirm the same queue and counters are restored. Then capture metadata and confirm the collected counter increments and remains after another popup reopen. Stage 4C remains incomplete until this real-browser persistence test passes.
