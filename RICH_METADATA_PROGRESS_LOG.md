@@ -183,3 +183,16 @@ Verification after correction: `node --check popup.js`; `node tests/test_metadat
 Reported output: titleId 93576; title “Человек с мешком (2026)”; HTTPS poster found; IMDb 5.6; four displayed genres (Комедии, Боевики, Семейные, Зарубежные); duration 114 minutes; 10 voiceover/dubbing entries; description found. The capture remained local preview-only. The UI explicitly reported that nothing was sent to Google and that the personal list, legacy rezkaId, user status, progress, notes and user rating were not read or modified; cookies were not read.
 
 This confirms the corrected category-path gate and parser work together in Brave for this single `hdrezka-home.tv` film page. It does not prove `rezka.ag` compatibility, batch/queue behavior, Apps Script transport, or any write path. No Google/Drive write or production deployment occurred.
+
+
+## Stage 4C — local manual metadata queue MVP (2026-12-17)
+
+**Status: PASS for isolated source implementation and direct tests; real Brave queue runtime test pending.**
+
+Added a local queue builder to the Brave test copy. After the existing `/continue/` scan, the user explicitly creates a metadata queue. Queue entries contain only the source title label and HTTPS canonical title URL; they do not copy the personal-list row ID, legacy `rezkaId`, status, progress, notes, or user ratings. The queue opens only one next title page when the user clicks “Open next”; it does not automatically crawl, navigate in the background, or collect pages without user action. On a successful local capture, the normalized allowlisted patch is held in popup memory and the queue count advances.
+
+Queue and captured patches are volatile popup memory only: closing/reloading the popup loses them. There is no storage persistence, Apps Script request, Google write, batch API, or automatic retry yet. Rebuilding the queue is explicit. A fingerprint prevents using a queue built from an older scanned list. The legacy `/continue/` scan handler remains byte-for-byte identical.
+
+Added `tests/test_metadata_queue.py`. Verification: `node --check popup.js` plus five direct test scripts (`test_metadata_parser.js`, `test_popup_capture_wiring.py`, `test_sanitized_fixture.py`, `test_domain_policy.py`, `test_popup_domain_gate.py`, `test_metadata_queue.py`) — 6 checks total, all PASS (one JS syntax check and six test scripts; 7 checks total). Original ZIP SHA-256 remains unchanged: `fd0dc50e35da26c2bb1927fc03f6cfbc31006ee8e4a173b1deca93645deb8891`.
+
+**Next user test:** load the new Stage4C ZIP as a separate unpacked extension, scan `/continue/`, explicitly build the queue, open the next title, and capture it. Confirm the queue counter advances and the next item can be opened. Test only; do not press Preview/Sync. `rezka.ag` remains unsupported pending a real sample.
