@@ -613,4 +613,4 @@ A fresh programmatic parse of the currently supplied main report file ending in 
 - Unique union: **33 records**, because 10410, 54260 and 78048 are the three duration-only IDs not already in the missing-translators set.
 - Missing IMDb: 82111 and 47809; both are already included in the 30 missing-translator IDs.
 
-Therefore the correct Level B source-recheck scope is **33 unique title records**, not 32 or 34. This correction is based on the exact supplied report (2), not on the older report (1) summary. Preserve the earlier list in the historical section as a historical record, but use this corrected scope for current work.
+Therefore the correct Level B source-recheck scope is **33 unique title records**, not 32 or 34. The canonical URLs and field-by-field checklist are now in STAGE5D_SOURCE_RECHECK_33.md. This correction is based on the exact supplied report (2), not on the older report (1) summary. Preserve the earlier list in the historical section as a historical record, but use this corrected scope for current work.
