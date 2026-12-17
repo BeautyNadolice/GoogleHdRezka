@@ -127,3 +127,13 @@ This was a selector smoke test, not a full parser regression suite, not a second
 - Added `tests/test_domain_policy.py`. PASS: proposed exact HTTPS host policy accepts `hdrezka-home.tv` and `rezka.ag`; rejects HTTP, unverified subdomains, lookalike domains and unsafe schemes.
 - These are fixture/policy tests only. They do not execute or change `popup.js`, do not prove `rezka.ag` page compatibility, and do not implement dual-domain support.
 - Original ZIP and installed extension remain untouched. No Apps Script or Drive write/deployment.
+
+
+## Stage 3E — popup domain-gate regression characterization (2026-12-17)
+
+**Status: PASS — current limitation accurately characterized; no feature implementation yet.**
+
+- Corrected `tests/test_domain_policy.py` to allow the legacy `www.hdrezka-home.tv` host as well as exact `hdrezka-home.tv` and `rezka.ag`; arbitrary subdomains, HTTP, lookalikes and unsafe schemes are rejected.
+- Added `tests/test_popup_domain_gate.py`, which inspects the actual test-copy `popup.js` and asserts that v1.5.7 is limited to the two legacy `hdrezka-home.tv` hostnames and `/continue`, with no `rezka.ag` handling.
+- All three local tests pass: sanitized fixture, proposed host policy, current popup-gate characterization.
+- The popup-gate test deliberately confirms a known limitation; it does not mean dual-domain functionality exists. No runtime extension code, manifest permission, baseline ZIP, installed extension, Apps Script deployment or Drive data was changed.
