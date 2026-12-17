@@ -732,7 +732,7 @@ function previewMetadataEnrichment_(currentEntries, patches) {
 
     if (suppliedTitleId) {
       matchBy = "titleId";
-      if (!/^\\d+$/.test(suppliedTitleId) || !incomingUrlId || incomingUrlId !== suppliedTitleId) {
+      if (!/^\d+$/.test(suppliedTitleId) || !incomingUrlId || incomingUrlId !== suppliedTitleId) {
         stats.unmatched++;
         outcomes.push({
           patchIndex: patchIndex, outcome: "unmatched", matchBy: matchBy,
