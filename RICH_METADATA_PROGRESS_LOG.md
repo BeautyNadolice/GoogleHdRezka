@@ -99,3 +99,20 @@ The user clarified that the HDRezka workflow uses two domains: `hdrezka-home.tv`
 
 ### Gate / what is needed
 Provide the exact address-bar URL for a title page on `rezka.ag`. If `/continue/` is also used on that domain, provide that URL too. This is necessary to validate the actual host, path, canonical URL, and page structure before adding the second domain to the test-copy allowlist. Keep baseline ZIP and installed extension untouched.
+
+
+## Offline metadata selector smoke test (2026-12-17)
+
+**Status: PASS for one saved `hdrezka-home.tv` film fixture only.** Re-opened `tuner.html` locally and checked the expected metadata selectors without printing or exporting account-specific values.
+
+- Canonical `og:url` resolves to the same title page; numeric titleId is `90587`.
+- `og:title` and `og:image` are present.
+- `og:description` is present but truncated; the visible `.b-post__description_text` contains the longer synopsis and should be preferred.
+- IMDb-specific `span.b-post__info_rates.imdb` is present; the sample value is IMDb 7.2. Adjacent Kinopoisk/World Art rows must remain excluded.
+- Six `span[itemprop="genre"]` values are present.
+- `[itemprop="duration"]` yields 108 minutes.
+- Seven `#translators-list .b-translator__item` entries are present.
+
+**Sensitive-data finding:** the saved HTML contains account-specific member ID/token fields and other account state. The raw fixture must not be committed to GitHub or sent to Apps Script. Keep it local; use sanitized fixtures and redacted derived assertions for tests. No values were copied into the documentation or logs.
+
+This was a selector smoke test, not a full parser regression suite, not a second-domain test, and not a production integration test. The `rezka.ag` domain remains unverified until the user can provide an address-bar example and, if needed, a sanitized saved page. No extension code or permissions changed.
