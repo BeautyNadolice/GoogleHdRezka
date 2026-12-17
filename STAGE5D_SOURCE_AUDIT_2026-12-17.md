@@ -84,7 +84,7 @@ Do not claim dual-domain capture. Keep rezka.ag blocked until a real user-visibl
 
 ## 5. Next gates
 
-1. **Level B:** classify the 32 unique records with missing translator/duration fields, plus titleId 82111's missing IMDb rating, using normal user-visible page inspection or sanitized source evidence. Do not revisit records already verified unless new evidence contradicts them.
+1. **Level B:** classify the 33 unique records with missing translator/duration fields; titleId 82111 is already among the 30 missing-translator records and also needs an IMDb-source check, using normal user-visible page inspection or sanitized source evidence. Do not revisit records already verified unless new evidence contradicts them.
 2. **Capture quality contract:** define title, poster, description, genres, IMDb and translator states; separate valid empty from unknown/missing; introduce explicit invalid/partial outcomes.
 3. **Level C:** build the read-only batch metadataPreview endpoint using normalized allowlisted patches, titleId-first identity, exact URL fallback only when titleId is absent, no appends, and no writes. Keep the existing single-HTML preview and legacy list sync paths unchanged.
 4. **Level D:** remains blocked until Level C is reviewed and the user separately approves a controlled metadata-only write.
