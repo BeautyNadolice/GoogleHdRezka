@@ -250,3 +250,17 @@ Implemented in a new local test-copy archive based on FIX2:
 Verification: `node --check popup.js`, `node --check background.js`, and six direct test scripts passed: metadata parser, popup capture wiring, sanitized fixture, domain policy, popup domain gate, and new `test_batch_runner.py`. The batch-runner test checks explicit states, ordered pending selection, one-tab reuse, alarms/tab events, strict host checks, canonical URL matching, controls, and absence of network/API calls in the worker.
 
 **Important limitations:** this is not yet a real Brave batch-runtime PASS. The runner has not processed multiple real pages in the user's browser; service-worker lifecycle, page readiness, queue restoration during interruption, and handling of challenge pages still need browser verification. It processes one visible tab sequentially, not parallel tabs. `rezka.ag` is still excluded pending a verified page fixture. The original ZIP and installed extension remain untouched. No Google/Drive write or deployment occurred.
+
+
+## Schedule fixture evidence and split-session acquisition plan (2026-12-17)
+
+A prior user-provided Library HTML fixture was located: `Смотреть аниме Доктор Стоун_ Научное будущее [ТВ-4] онлайн бесплатно в хорошем качестве.html`, saved from the title URL `https://hdrezka-home.tv/animation/adventures/76759-doktor-stoun-nauchnoe-buduschee-tv-4-2025.html`. The fixture contains a populated public-looking schedule block with selectors `.b-post__schedule`, `.b-post__schedule_block`, `.b-post__schedule_table`, episode rows, date cells `.td-4`, and availability marker `.exists-episode`; episode rows also expose `data-id`. The fixture's schedule note explicitly says listed dates are TV broadcast dates in GMT and that foreign releases may appear on the site later due to translation/voiceover processing. Therefore schedule date is an expected broadcast date, not proof of on-site availability.
+
+The fixture also contains authenticated account markup in its header (member/session-related fields). Do not publish, log, commit, or transmit the raw fixture or any such values. Use only a sanitized schedule fragment for parser tests.
+
+Architecture decision proposed for validation:
+- Authenticated lane: read `/continue/` only for personal-list membership and user viewing progress/episode state.
+- Public metadata lane: retrieve title-page metadata and episode schedule without relying on account state. First test ordinary unauthenticated access to the exact title URL. If direct background requests are denied by CORS/host permissions/challenge, use a user-visible normal page/DOM read without extracting or transmitting credentials. Never forward cookies/session tokens to Apps Script and never bypass CAPTCHA/Anubis.
+- Metadata fields and `episodeSchedule` must be sourced from the title page's public catalogue area; personal watched state remains exclusively from authenticated `/continue/`.
+
+The previous saved fixture proves the schedule markup exists on at least this one title page; it does not yet prove that the same schedule block exists on every film/series/anime template or that unauthenticated background requests are accepted. Next verification should use a sanitized schedule fragment and a single non-authenticated request/page test, then test one more title type before batch implementation.
