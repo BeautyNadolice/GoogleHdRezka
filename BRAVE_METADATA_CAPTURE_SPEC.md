@@ -50,3 +50,13 @@ The reviewed extension exists as a ZIP artifact, not as a source-controlled exte
 - Mirror/domain allowlist, challenge handling, retry/resume and duplicate detection are tested.
 - Metadata API preview action is separate from list import and has no write capability.
 - Automated tests pass before packaging a new ZIP.
+
+## Sanitized fixture regression tests (2026-12-17)
+
+A minimal allowlisted fixture was generated locally from the saved `tuner.html`. It contains only public title metadata needed for parser tests: Open Graph title/URL/poster/short description, the IMDb-specific rating element, genre labels, duration, visible synopsis, and translator labels/active marker. Account identifiers, session/token fields, player configuration, watch controls, and unrelated page markup were excluded. The raw original HTML remains local and is not committed.
+
+Two local tests pass in the isolated test copy:
+- `tests/test_sanitized_fixture.py`: verifies canonical URL/title, IMDb 7.2 marker, six genres, 108-minute duration, full synopsis, seven translator entries, one active translator, and absence of known account-state markers.
+- `tests/test_domain_policy.py`: tests a proposed strict HTTPS hostname policy accepting only exact `hdrezka-home.tv` and `rezka.ag` hosts while rejecting HTTP, unverified subdomains, lookalike domains, and unsafe schemes.
+
+Important: these tests validate the sanitized fixture and proposed host-policy helper only. They do not execute or change `popup.js`, do not prove `rezka.ag` page compatibility, and do not yet implement the dual-domain support in the extension.
