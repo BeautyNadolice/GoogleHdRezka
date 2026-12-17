@@ -398,3 +398,12 @@ All 8 test scripts passed in the writable clone: three Node parser tests (metada
 No manifest permissions, installed extension, original ZIP, baseline extraction, Google Edition Apps Script, Drive library, or deployment changed. No raw HTML or account/token values were committed. The source change exists only in the writable local test clone; GitHub docs record the stage, but extension source itself was not uploaded to GitHub.
 
 Next: load this test clone as an unpacked extension in Brave (without replacing the installed extension), open one logged-out title page and one `/continue/` page, verify local preview, queue matching, and unchanged legacy scan; confirm no Google requests occur. Stop immediately on any challenge page; do not bypass it.
+
+
+## Stage 5B — real Brave runtime test 1: logged-out Bedolaga title page (2026-12-17)
+
+Result: PASS, based on user-reported live Brave popup output. The Stage 5A test extension successfully captured a logged-out title page and displayed local preview for `https://hdrezka-home.tv/series/comedy/94454-bedolaga-2020.html`.
+
+Reported output: title `Бедолага (2020)`, titleId 94454, HTTPS poster found, IMDb 6.3, genres Комедии / Зарубежные (2), duration 23 min, translators 0, description found, schedule 14, available episodes 14. These values match the previously inspected saved HTML fixture. User reports: nothing sent to Google; personal list, legacy `rezkaId`, user status/progress/notes/rating not read or changed; schedule retained only in popup memory when title is in queue; dates and availability separate; no JSON files; cookies not read.
+
+This confirms the real Brave runtime for one logged-out series page and local preview only. It does not yet verify the old `/continue/` scan path in the loaded test extension, queue persistence after popup close, or any Google sync. Next test: open the user's `/continue/` page and run only the existing Scan/Preview flow; do not press Sync. Confirm list count and that the legacy behavior remains unchanged. This test is still on the isolated unpacked test copy; installed production extension and Google library remain untouched.
