@@ -576,7 +576,7 @@ Report-level structure and field coverage have been audited. Source-level root-c
 - `previewMetadataEnrichment_` has a narrow metadata allowlist, skips null/blank/empty arrays, does not append, and preserves non-allowlisted user/unknown fields. Its current matcher uses legacy `rezkaId` then exact canonical URL; it has no Stage 5D `titleId` matcher.
 - The current preview must not be reused for the 426-item queue. Level C requires normalized JSON only (never raw HTML), batch preview, `titleId`-first matching, exact canonical URL only as fallback when titleId is absent, no fuzzy matching, no appends, and no writes.
 - Stage 5D schedule objects use `season`, `episode`, `expectedBroadcastDate`, `isAvailableOnSite`; the Google UI expects `seasonNumber`, `episodeNumber`, `releaseDate`, `available`. A deliberate adapter is required. Stage 5D duration is numeric while the Google metadata contract currently defines duration as a string; normalize deliberately.
-- `RICH_METADATA_DATA_CONTRACT.md` still says `rezkaId` first. That older statement must be reconciled with the 2026-12-17 Level C decision: use `titleId` first and do not repurpose legacy `rezkaId`.
+- The older 2026-12-12 `rezkaId`-first wording in `RICH_METADATA_DATA_CONTRACT.md` was reconciled in commit `f72835255651511831294d74edbc34f6b0055648`: Stage 5D metadata preview uses transient `titleId` first; legacy `rezkaId` and local `id` remain untouched; the legacy saved-library import path is unchanged.
 
 ### Safety boundary
 No source code, Apps Script project, deployment, Vercel environment, Drive library, or `library.json` was changed. No `setupGoogleEdition()`, merge, rebase, cherry-pick, or main-branch operation was performed.
