@@ -226,6 +226,16 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
   </section>
 </div>
 
+<div id="metadata-preview-modal" class="modal-bg hidden">
+  <section class="modal">
+    <div class="modal-head"><div><div class="eyebrow">ОБОГАЩЕННЯ МЕТАДАНИХ · READ ONLY</div><h2>Перевірка сторінки HDRezka</h2></div><button class="close" id="metadata-preview-close">×</button></div>
+    <p class="hint">Вибери збережений HTML однієї сторінки фільму, серіалу, аніме або мультфільму. Буде показано попередній результат зіставлення з бібліотекою. Дані не записуються.</p>
+    <div class="form-full"><label for="metadata-html-file">HTML сторінки тайтлу</label><input type="file" id="metadata-html-file" accept=".html,.htm,text/html"></div>
+    <div id="metadata-preview-message" class="hint">Очікується HTML-файл. Ліміт одного файлу — 1,5 МБ.</div>
+    <div id="metadata-preview-result" class="import-preview hidden"></div>
+    <div class="modal-actions"><button class="secondary" id="metadata-preview-cancel">Закрити</button></div>
+  </section>
+</div>
 <div id="import-modal" class="modal-bg hidden">
   <section class="modal">
     <div class="modal-head"><div><div class="eyebrow">БЕЗПЕЧНИЙ ІМПОРТ</div><h2>Імпорт збереженої сторінки HDRezka</h2></div><button class="close" id="import-close">×</button></div>
