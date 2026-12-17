@@ -225,3 +225,21 @@ Interpretation: this proves the title page can be saved from a browser showing t
 Security handling: the uploaded raw HTML includes an opaque member token field even though the user is logged out. The original ZIP/HTML must remain local and must not be committed or sent to Apps Script. Only a sanitized schedule fragment/fixture may be used for tests, excluding header/member fields and all .td-3 watch-action controls. No production code, installed extension, Google Drive library, or deployment was changed.
 
 Next validation: build a sanitized fixture and schedule parser tests from the public schedule cells only; then verify a second title type (film/series) and determine browser-only DOM capture versus direct request behavior. rezka.ag remains unverified.
+
+
+## Stage 4C — sanitized episode-schedule fixture and parser (2026-12-17)
+
+Result: PASS for a local isolated parser prototype and sanitized-fixture contract tests; not integrated into popup/background or Apps Script.
+
+Correction to Stage 4B file size: the HTML entry extracted from the uploaded ZIP is exactly 408,387 bytes (not 368,502). The raw HTML and companion-resource ZIP remain local only.
+
+Created in the separate local TEST-COPY:
+- `tests/fixtures/doctorstone-schedule-sanitized.json`: 37 schedule records derived from the logged-out capture. It contains only season, episode, episode title, expected broadcast date text, and boolean site-availability marker. It excludes all page header/account fields, member/token values, row `data-id`, `.td-3`, and watch-action controls.
+- `metadata-parser.js`: added `parseHdrezkaEpisodeScheduleDocument(doc)`. It reads only `.td-1`, `.td-2`, `.td-4`, and the existence marker inside `.td-5`; returns `season`, `episode`, `title`, `expectedBroadcastDate`, `isAvailableOnSite`. It does not read `.td-3`, `data-id`, or personal watch controls.
+- `tests/test_episode_schedule_parser.js`: verifies 37 records, representative first/last rows, required fields, boolean availability, and absence of row IDs/watch-control data in output.
+
+Verification passed: `node --check metadata-parser.js`; `node tests/test_metadata_parser.js`; `node tests/test_episode_schedule_parser.js`; `python tests/test_sanitized_fixture.py`; `python tests/test_domain_policy.py`; `python tests/test_popup_domain_gate.py`; `python tests/test_metadata_queue.py`; `python tests/test_popup_capture_wiring.py`. An attempted call to `tests/test_batch_runner.py` could not run because that file is not present in the current test-copy; do not count it as a pass. No browser batch runtime test was performed.
+
+Limits: one logged-out anime title fixture only. This does not prove all anime/series/film templates, direct/background fetch capability, or `rezka.ag`. Parser remains isolated and not wired into production or the installed extension. No Apps Script/Google Drive writes, deployment, or production changes.
+
+Next: verify a second page type (film or series) from a logged-out browser capture, then compare selectors and schedule semantics before considering integration.
