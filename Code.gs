@@ -677,7 +677,8 @@ function isSafeImageUrl_(value) {
 function extractHdrezkaTitleIdFromUrl_(value) {
   const canonical = normalizeCanonicalMetadataUrl_(value);
   if (!canonical || !isApprovedHdrezkaPageUrl_(canonical)) return null;
-  const match = canonical.match(/\/(\d+)-[^/]+\.html$/i);
+  const pathOnly = canonical.replace(/[?#].*$/, "");
+  const match = pathOnly.match(/\/(\d+)-[^/]+\.html$/i);
   return match ? match[1] : null;
 }
 
