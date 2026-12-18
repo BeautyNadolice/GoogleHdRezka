@@ -70,7 +70,7 @@ assert.strictEqual(result.entries[0].unknownField, undefined);
 
 // Exact canonical URL fallback is used only when titleId is absent.
 const urlMatch = previewMetadataEnrichment_(base, [{
-  url: 'https://HDREZKA-HOME.TV:443/films/100-example.html?preview=1#player',
+  url: 'https://HDREZKA-HOME.TV:443/films/100-example.html/#player',
   description: 'URL matched'
 }]);
 assert.strictEqual(urlMatch.outcomes[0].matchBy, 'canonicalUrl');
