@@ -647,3 +647,13 @@ Detailed instructions and test results: STAGE5D_DIAGNOSTIC_33_BUILD.md.
 
 - Follow-up CI run #204 (50282806011) exposed a test-fixture mistake, not a matcher defect: the URL-only fallback fixture had been changed to include `?preview=1`, while the documented conservative URL normalization intentionally retains query strings. The fallback correctly did not match the stored URL without that query. The fixture was restored to a fragment-only URL; query-string handling remains covered separately by the titleId/canonical-URL test.
 - The corrected regression test was committed as `381d860156907c04de25f017d407635a140c6457`. Its CI run must be checked before claiming the regression suite is green.
+
+
+## CI confirmation and Level C schema review — 2026-12-18
+
+- GitHub Actions run #205 (`50282902554`) completed with conclusion `success` for regression-test commit `381d860156907c04de25f017d407635a140c6457`. The run executed the `node-contracts` job; the earlier run #204 failure was the query-sensitive URL fallback fixture issue documented above.
+- Removed the obsolete `rezkaId`-first JSDoc immediately preceding `extractHdrezkaTitleIdFromUrl_` in `Code.gs`. The executable matcher itself was not changed.
+- Added an implementation-plan clarification: the original generic "stable HDRezka ID" wording is superseded for metadata-only enrichment by the 2026-12-17 transient `titleId`-first contract; the separate legacy `mergeEntries_` import behavior remains unchanged.
+- Inspected the actual Stage 5D HTML report evidence. The captured records include transient `titleId`, canonical `url`, and source metadata such as `title`, `poster`, `genres`, `imdbRating`, `translators`, and `episodeSchedule`. Stage 5D schedule rows use `season`, `episode`, `expectedBroadcastDate`, and `isAvailableOnSite`; Google Edition's metadata contract uses `seasonNumber`, `episodeNumber`, `releaseDate`, and `available`. These schedule fields require a deliberate adapter, not a blind object copy.
+- The report file is an HTML presentation containing embedded/escaped JSON, not yet proof of a stable standalone JSON batch export contract. The exact top-level export envelope, schema/version semantics, failure/partial-capture representation, and all nested field types must be verified against the Stage 5D exporter before implementing the Google batch endpoint. Do not invent these details from a report snippet.
+- Level C remains OPEN. No normalized JSON batch endpoint, no Drive/Sheets writes, no deployment, and no 426-item import were performed.
