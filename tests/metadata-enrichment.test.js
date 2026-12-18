@@ -68,13 +68,51 @@ assert.deepStrictEqual(toPlain(result.entries[0].customField), { keep: true });
 assert.strictEqual(result.entries[0].url, base[0].url);
 assert.strictEqual(result.entries[0].unknownField, undefined);
 
-// Exact canonical URL fallback is used only when rezkaId is absent.
+// Exact canonical URL fallback is used only when titleId is absent.
 const urlMatch = previewMetadataEnrichment_(base, [{
-  url: 'https://HDREZKA-HOME.TV:443/films/100-example.html/#player',
+  url: 'https://HDREZKA-HOME.TV:443/films/100-example.html?preview=1#player',
   description: 'URL matched'
 }]);
 assert.strictEqual(urlMatch.outcomes[0].matchBy, 'canonicalUrl');
 assert.strictEqual(urlMatch.entries[0].description, 'URL matched');
+
+// titleId is derived from the canonical title URL, not from legacy rezkaId.
+const differentLegacyId = [{
+  id: 'local-different-legacy',
+  rezkaId: 'legacy-row-777',
+  source: APP.SOURCE,
+  url: 'https://hdrezka-home.tv/films/100-example.html',
+  title: 'Before'
+}];
+const titleIdWins = previewMetadataEnrichment_(differentLegacyId, [{
+  titleId: '100',
+  url: 'https://hdrezka-home.tv/films/100-example.html',
+  title: 'Matched by title page identity'
+}]);
+assert.strictEqual(titleIdWins.stats.matched, 1);
+assert.strictEqual(titleIdWins.entries[0].title, 'Matched by title page identity');
+assert.strictEqual(titleIdWins.entries[0].rezkaId, 'legacy-row-777');
+assert.strictEqual(titleIdWins.entries[0].id, 'local-different-legacy');
+
+// A supplied titleId must agree with the numeric ID in the incoming URL.
+const mismatch = previewMetadataEnrichment_(base, [{
+  titleId: '999',
+  url: base[0].url,
+  description: 'must not merge'
+}]);
+assert.strictEqual(mismatch.stats.unmatched, 1);
+assert.strictEqual(mismatch.outcomes[0].reason, 'titleId_url_mismatch');
+assert.strictEqual(mismatch.entries[0].description, undefined);
+
+// Non-numeric supplied IDs are rejected and cannot trigger URL fallback.
+const invalidTitleId = previewMetadataEnrichment_(base, [{
+  titleId: 'abc',
+  url: base[0].url,
+  description: 'must not merge'
+}]);
+assert.strictEqual(invalidTitleId.stats.unmatched, 1);
+assert.strictEqual(invalidTitleId.outcomes[0].reason, 'titleId_url_mismatch');
+assert.strictEqual(invalidTitleId.entries[0].description, undefined);
 
 // Do not use a supplied but unmatched ID as an excuse to fall back to URL.
 const noFallback = previewMetadataEnrichment_(base, [{
