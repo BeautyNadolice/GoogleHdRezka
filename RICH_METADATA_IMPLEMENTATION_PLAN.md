@@ -885,3 +885,16 @@ Next implementation gate: use explicit schedule rows to compare against `userPro
 - Created `BRAVE_METADATA_CAPTURE_SPEC.md` with the verified architecture, safe acquisition workflow, API changes, narrow permissions, acceptance criteria and blockers.
 
 **What is needed to continue Stage 2 implementation:** identify the GitHub repository that owns the Brave extension source, or explicitly authorize creating a separate extension repository from the v1.5.7 ZIP. Until then, no extension code or permissions should be changed.
+
+
+## 2026-12-18 identity clarification for Stage 5D metadata enrichment
+
+The original workflow text above predates the 2026-12-17 metadata-only identity decision. For the Stage 5D → Google Edition metadata enrichment path, its earlier wording "stable HDRezka ID first" must be read as the transient page `titleId` extracted from the approved canonical page URL, not the legacy library `rezkaId`.
+
+The operative rules are:
+- incoming numeric `titleId` must match the numeric ID in the incoming approved canonical URL;
+- existing records are located by the numeric ID in their approved canonical page URL;
+- exact canonical URL fallback is permitted only when incoming `titleId` is absent;
+- no fuzzy/title matching, no append, and no mutation of local `id`, legacy `rezkaId`, personal fields, order, or unknown fields.
+
+This clarification applies only to metadata-only enrichment. The legacy saved-library import path and its `mergeEntries_` identity behavior (`rezkaId || id`) remain unchanged. See `RICH_METADATA_DATA_CONTRACT.md`, section 20, for the current executable contract.
