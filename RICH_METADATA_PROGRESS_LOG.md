@@ -632,3 +632,15 @@ Therefore the correct Level B source-recheck scope is **33 unique title records*
 - Original ZIP and installed extension remain untouched. No Google/Drive/Apps Script/Vercel/main changes.
 
 Detailed instructions and test results: STAGE5D_DIAGNOSTIC_33_BUILD.md.
+
+
+## Level C identity contract regression review — 2026-12-18
+
+- Re-inspected the current feature-branch implementation. `previewMetadataEnrichment_` already uses transient `titleId` derived from the incoming approved canonical URL, indexes existing HDRezka records by the numeric ID in their approved canonical URLs, rejects supplied ID/URL mismatch with `titleId_url_mismatch`, and permits exact canonical URL fallback only when `titleId` is absent. Legacy `rezkaId` is not used by this metadata matcher.
+- Added regression coverage for an existing record whose legacy `rezkaId` differs from the title-page ID; the test asserts that matching succeeds and both local `id` and legacy `rezkaId` remain unchanged.
+- Added explicit assertions for numeric `titleId`/URL mismatch and non-numeric `titleId`; both must be unmatched and must not fall back to URL.
+- Extended the URL fallback fixture to include a query string and fragment, while retaining the exact canonical URL fallback requirement.
+- Updated section 20 of `RICH_METADATA_DATA_CONTRACT.md` to replace the stale 2026-12-12 `rezkaId`-first prototype wording with the current `titleId)-first contract, and explicitly separated the unchanged legacy `mergeEntries_` saved-library import identity behavior (`rezkaId || id`).
+- CI run #204 (run ID `50282806011`) was queued for test commit `057b2f7b73592a227b6f4b1e9ae6984808b4eeda` at the time of this entry; it must not be reported as passed until completion is confirmed. The contract documentation update followed in commit `022fca2807ea32edd5b65307998d78eef7ce1ef5`, so final verification must target the latest branch head as well.
+- Architecture gate remains OPEN: `previewMetadataHtmlEnrichment(html)` is a single raw-HTML capture preview, not the approved normalized-allowlisted-JSON batch transfer endpoint for Stage 5D. No Level C completion claim is made.
+- No changes were made to `Code.gs`, the legacy import workflow, `main`, Apps Script deployment, Google Drive, Google Sheets, or the live library.
