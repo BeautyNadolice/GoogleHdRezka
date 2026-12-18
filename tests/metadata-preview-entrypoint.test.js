@@ -17,7 +17,7 @@ assert.strictEqual(result.ok, true);
 assert.strictEqual(result.readOnly, true);
 assert.strictEqual(result.libraryTotal, 1);
 assert.strictEqual(result.outcome.outcome, 'matched_partial');
-assert.strictEqual(result.outcome.matchBy, 'canonicalUrl');
+assert.strictEqual(result.outcome.matchBy, 'titleId');
 assert.strictEqual(result.appendCount, 0);
 assert.ok(result.changedFields.includes('title'));
 assert.strictEqual(Object.prototype.hasOwnProperty.call(result.candidate, 'rezkaId'), false);
