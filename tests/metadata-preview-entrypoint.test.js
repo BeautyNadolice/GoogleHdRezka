@@ -24,6 +24,11 @@ assert.strictEqual(Object.prototype.hasOwnProperty.call(result.candidate, 'rezka
 assert.strictEqual(Object.prototype.hasOwnProperty.call(result.candidate, 'id'), false);
 assert.strictEqual(Object.prototype.hasOwnProperty.call(result, 'entries'), false);
 assert.strictEqual(result.matchedTitle, 'Old name');
+const queryHtml = html.replace(parsedPage.url, parsedPage.url + '?preview=1');
+const queryResult = context.__preview(queryHtml);
+assert.strictEqual(queryResult.outcome.outcome, 'matched_partial');
+assert.strictEqual(queryResult.outcome.matchBy, 'titleId');
+assert.strictEqual(queryResult.matchedTitle, 'Old name');
 context.readLibrary_ = () => ({ updatedAt: null, entries: [{ id: 'manual-1', source: 'Вручную', url: 'https://manual.example/title', title: 'Manual' }] });
 const unmatched = context.__preview(html);
 assert.strictEqual(unmatched.outcome.outcome, 'unmatched');
