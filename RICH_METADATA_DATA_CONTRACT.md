@@ -448,35 +448,35 @@ The report confirms that all 425 current `status` values are "Смотрю"; it 
 
 ## 20. Metadata-only enrichment preview helper (working-branch prototype)
 
-A pure helper `previewMetadataEnrichment_(currentEntries, patches)` has been added to the isolated working-branch `Code.gs`. It is a preview/merge calculation only; it has no Drive, backup, lock, property, deployment or write calls and is not exposed through the Web App.
+A pure helper `previewMetadataEnrichment_(currentEntries, patches)` exists on the isolated working branch. It performs a read-only preview/merge calculation only; it has no Drive, backup, lock, property, deployment or write calls and is not exposed as a normalized JSON batch Web App endpoint.
 
-### Matching rules implemented
+### Current matching contract — supersedes the 2026-12-12 prototype
 
-- A supplied non-empty `rezkaId` is authoritative and is matched first. If supplied but not found, the patch is `unmatched`; it does not fall back to URL.
-- URL matching is attempted only when the patch has no usable `rezkaId`.
-- URL matching uses conservative normalization: lowercase host, remove default HTTP/HTTPS port, remove fragment, trim one trailing slash; retain path and query; do not equate mirror hosts.
-- URL-only matching is restricted to HDRezka records (source marker or existing `rezkaId`).
-- Zero matches → `unmatched`; multiple matches → `ambiguous_match`; a second patch targeting an already-targeted record → `duplicate_patch_target`.
+- The transient numeric HDRezka `titleId` is the primary identity for metadata-only enrichment. It is not a library field and must never be copied into `id` or `rezkaId`.
+- For each existing HDRezka record, derive its title identity from the numeric ID in its approved canonical page URL. Do not use the legacy `rezkaId` field for this workflow.
+- The incoming patch's supplied `titleId` must be numeric and must equal the numeric ID extracted from its approved canonical URL. If it is invalid, missing from the URL, or mismatched, return `unmatched` (reason `titleId_url_mismatch`); do not fall back to URL matching.
+- Exact normalized canonical URL matching is permitted only when the incoming patch has no usable `titleId`.
+- Duplicate title IDs or URL candidates produce `ambiguous_match`; a second patch targeting an already-targeted record produces `duplicate_patch_target`. No fuzzy matching is allowed.
+- URL normalization is conservative: lowercase host, remove default HTTP/HTTPS port, remove fragment and one trailing slash; retain path and query; do not infer equivalence between mirror hosts.
 - The helper never appends. Its report always returns `appendCount: 0`.
+
+### Separate legacy import contract
+
+The existing saved-library import path (`mergeEntries_`, including its legacy `rezkaId || id` identity behavior and URL conflict checks) is a separate workflow and is not changed by the metadata-only `titleId` contract. Do not transfer the new matcher into legacy import or reinterpret existing `id` / `rezkaId` values.
 
 ### Field boundary
 
-The dedicated allowlist includes title-page metadata only. It excludes `id`, `rezkaId`, `url`, `status`, `season`, `episode`, `totalEpisodes`, `dubbing`, `date`, notes, ratings/user fields, favorites, ordering and unknown fields. Missing, null, blank-string and empty-array values are omitted rather than interpreted as deletion.
+The dedicated allowlist includes title-page metadata only. It excludes `id`, `rezkaId`, `titleId`, `url`, `status`, `season`, `episode`, `totalEpisodes`, `dubbing`, `date`, notes, ratings/user fields, favorites, ordering and unknown fields. Missing, null, blank-string and empty-array values are omitted rather than interpreted as deletion.
 
 The helper returns a copied entries array, per-patch match outcomes, changed/omitted fields and aggregate counters. Existing personal fields, progress, IDs, order and unknown fields are retained because only allowlisted keys are copied onto a shallow clone of a matched record.
 
-### Important limitations
+### Current limitations and Level C gate
 
-- This is not yet a production write path. No metadata patch has been applied to Google Drive.
-- It does not create backups, acquire a lock, re-read the live library, check a library hash/version, write, or perform read-back verification. A separate explicitly approved commit operation is still required.
-- The prototype has not yet been executed against the repository's Node test runner or the Apps Script runtime. Do not mark its tests passed until exact execution output is captured.
-- The helper is intentionally not called by `commitHtmlImport` and does not change the existing HTML import behavior.
-
-### Prototype verification result (2026-12-12)
-
-The current feature-branch `Code.gs` compiled successfully in an isolated V8 harness. Eleven behavior groups executed against the exact fetched source and passed: stable-ID match, canonical-URL fallback, no append, preservation of personal status/progress/selected dubbing/notes/ratings/favorites, preservation of unknown fields and identity, exclusion of manual records from URL fallback, ambiguous ID and URL handling, no URL fallback after a supplied ID misses, empty-value non-deletion, duplicate patch-target rejection, and rejection of unsafe URL forms.
-
-The committed `tests/metadata-enrichment.test.js` file is present but has **not** yet been run through the Node CLI. Existing merge/UI test files have also not been rerun. No Apps Script runtime test or live Drive write has occurred.
+- This is not a production write path. No metadata patch has been applied to Google Drive.
+- `previewMetadataHtmlEnrichment(html)` accepts one saved HTML capture and is not the approved Stage 5D transfer path.
+- Level C requires a normalized allowlisted JSON batch endpoint, explicit schema/adapter validation, batch preview and the matching contract above. Raw HTML must not be sent through that transport.
+- The helper does not create backups, acquire a lock, re-read the live library, check a library hash/version, write, or perform read-back verification. A separate explicitly approved commit operation is still required.
+- Unit tests and the Apps Script runtime must be verified independently. A passing Node suite does not establish a deployed Web App or live Drive workflow.
 
 
 ## 2026-12-12 parser implementation update — franchise and translation metadata
