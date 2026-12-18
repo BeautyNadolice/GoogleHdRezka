@@ -91,7 +91,7 @@ assert.strictEqual(manualNotMatched.stats.unmatched, 1);
 assert.strictEqual(manualNotMatched.entries[2].description, undefined);
 
 // Ambiguous IDs and URLs are review outcomes, never automatic merges.
-const duplicateId = base.concat([{ id: 'local-4', rezkaId: '100', source: APP.SOURCE, title: 'Duplicate ID' }]);
+const duplicateId = base.concat([{ id: 'local-4', rezkaId: 'legacy-duplicate', source: APP.SOURCE, url: 'https://hdrezka-home.tv/films/100-duplicate-slug.html', title: 'Duplicate titleId' }]);
 const ambiguousId = previewMetadataEnrichment_(duplicateId, [{ titleId: '100', url: base[0].url, title: 'Ambiguous' }]);
 assert.strictEqual(ambiguousId.stats.ambiguous, 1);
 assert.strictEqual(ambiguousId.entries[0].title, 'Old title');
