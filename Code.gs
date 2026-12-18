@@ -666,11 +666,6 @@ function isSafeImageUrl_(value) {
 }
 
 /**
- * Pure preview/merge for metadata patches. Existing records only: never appends.
- * A supplied rezkaId is authoritative; URL fallback is used only when it is absent.
- * Empty strings, null, undefined and empty arrays are treated as unknown, not deletion.
- */
-/**
  * Extract the numeric HDRezka title identity from an approved canonical page URL.
  * The legacy rezkaId field is deliberately not consulted.
  */
