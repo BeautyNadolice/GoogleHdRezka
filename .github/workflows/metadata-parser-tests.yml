@@ -1,0 +1,32 @@
+name: Metadata parser tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/rich-hdrezka-metadata-draft
+      - build/google-edition-rich-metadata-2026-12-25
+    paths:
+      - "Code.gs"
+      - "Index.html"
+      - "tests/**"
+      - ".github/workflows/metadata-parser-tests.yml"
+
+jobs:
+  node-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fixture safety
+        run: node tests/fixtures/safety-check.test.js
+      - name: Metadata parser and merge contracts
+        run: node tests/metadata-enrichment.test.js
+      - name: Read-only metadata HTML preview entry point
+        run: node tests/metadata-preview-entrypoint.test.js
+      - name: Merge contract
+        run: node tests/merge-contract.test.js
+      - name: UI contract
+        run: node tests/ui-contract.test.js
