@@ -651,12 +651,11 @@ function htmlEntityDecode_(value) {
 
 function isApprovedHdrezkaPageUrl_(value) {
   const normalized = normalizeCanonicalMetadataUrl_(value);
-  if (!normalized) return false;
-  const match = normalized.match(/^https?:\/\/([^/]+)/i);
+  if (!normalized || !/^https:\/\//i.test(normalized)) return false;
+  const match = normalized.match(/^https:\/\/([^/:?#]+)/i);
   if (!match) return false;
-  return /(?:^|\.)hdrezka-home\.tv$/i.test(match[1]) ||
-    /(?:^|\.)hdrezka\.ac$/i.test(match[1]) ||
-    /(?:^|\.)rezka\.ag$/i.test(match[1]);
+  // Exact HTTPS hosts only. Do not trust arbitrary subdomains or lookalikes.
+  return ["hdrezka-home.tv", "www.hdrezka-home.tv", "rezka.ag"].indexOf(match[1].toLowerCase()) !== -1;
 }
 
 function isSafeImageUrl_(value) {
@@ -826,11 +825,19 @@ function previewMetadataHtmlEnrichment(html) {
   const preview = previewMetadataEnrichment_(library.entries, [patch]);
   const outcome = preview.outcomes[0];
   const matchedEntry = outcome && Number.isInteger(outcome.targetIndex) ? library.entries[outcome.targetIndex] : null;
+  const changedFields = outcome ? outcome.changedFields || [] : [];
+  const fieldDiffs = matchedEntry ? changedFields.map(function (field) {
+    return {
+      field: field,
+      oldValue: diagnosticPreviewValue_(matchedEntry[field]),
+      newValue: diagnosticPreviewValue_(patch[field])
+    };
+  }) : [];
   return {
     ok: true, readOnly: true, source: 'saved_html_capture',
     libraryUpdatedAt: library.updatedAt || null, libraryTotal: library.entries.length,
     candidate: patch, stats: preview.stats, outcome: outcome,
-    changedFields: outcome ? outcome.changedFields || [] : [],
+    changedFields: changedFields, fieldDiffs: fieldDiffs,
     matchedTitle: matchedEntry ? String(matchedEntry.title || '') : null,
     appendCount: preview.appendCount
   };
