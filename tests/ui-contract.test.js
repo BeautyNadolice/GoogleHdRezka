@@ -405,4 +405,9 @@ assert.match(html, /data-status="Ожидается хорошая озвучк�
 assert.match(html, /<option value="Не вышел">/, "New not-released status must be selectable in the editor");
 assert.match(html, /<option value="Ожидается хорошая озвучка">/, "New dubbing-wait status must be selectable in the editor");
 
+assert.match(script, /outcome\.matchBy==="titleId"/, "Metadata preview must label titleId matching correctly");
+assert.match(script, /Сравнение метаданных/, "Metadata preview must render old/new field comparisons");
+assert.match(script, /esc\(d\.oldValue/, "Old metadata values must be escaped before rendering");
+assert.match(script, /esc\(d\.newValue/, "New metadata values must be escaped before rendering");
+
 console.log("Google Edition UI contract checks passed.");
