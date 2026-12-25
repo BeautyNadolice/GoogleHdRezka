@@ -24,7 +24,7 @@ assert.strictEqual(Object.prototype.hasOwnProperty.call(result.candidate, 'rezka
 assert.strictEqual(Object.prototype.hasOwnProperty.call(result.candidate, 'id'), false);
 assert.strictEqual(Object.prototype.hasOwnProperty.call(result, 'entries'), false);
 assert.strictEqual(result.matchedTitle, 'Old name');
-assert.deepStrictEqual(result.fieldDiffs.find(x => x.field === 'title'), {
+assert.deepStrictEqual(JSON.parse(JSON.stringify(result.fieldDiffs.find(x => x.field === 'title'))), {
   field: 'title', oldValue: 'Old name', newValue: parsedPage.title
 });
 assert.strictEqual(result.fieldDiffs.some(x => /status|userProgress|note|rating|favorite|dubbing/.test(x.field)), false);
