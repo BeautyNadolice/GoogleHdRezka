@@ -5,11 +5,11 @@ const assert = require('assert');
 const toPlain = value => JSON.parse(JSON.stringify(value));
 
 let source = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8');
-source += '\n;globalThis.__test={APP,mergeEntries_,normalizeImportedRecord_,previewMetadataEnrichment_,previewFranchiseCandidateHtml,normalizeCanonicalMetadataUrl_,parseHdrezkaMetadataHtml_,derivePublicProgressUpdate_,extractFirstHtmlBlockByAttribute_,extractHtmlBlocksByClass_,extractFirstTag_,htmlText_,scanHtmlTagTokens_,extractFirstHtmlBlock_};';
+source += '\n;globalThis.__test={APP,mergeEntries_,normalizeImportedRecord_,previewMetadataEnrichment_,previewFranchiseCandidateHtml,normalizeCanonicalMetadataUrl_,isApprovedHdrezkaPageUrl_,parseHdrezkaMetadataHtml_,derivePublicProgressUpdate_,extractFirstHtmlBlockByAttribute_,extractHtmlBlocksByClass_,extractFirstTag_,htmlText_,scanHtmlTagTokens_,extractFirstHtmlBlock_};';
 const context = { Map, Set, Date, JSON, Object, String, Number, Array, Math, URL };
 vm.createContext(context);
 vm.runInContext(source, context);
-const { APP, previewMetadataEnrichment_, previewFranchiseCandidateHtml, normalizeCanonicalMetadataUrl_, parseHdrezkaMetadataHtml_ } = context.__test;
+const { APP, previewMetadataEnrichment_, previewFranchiseCandidateHtml, normalizeCanonicalMetadataUrl_, isApprovedHdrezkaPageUrl_, parseHdrezkaMetadataHtml_ } = context.__test;
 
 const base = [
   {
@@ -166,6 +166,13 @@ assert.strictEqual(
 );
 assert.strictEqual(normalizeCanonicalMetadataUrl_('javascript:alert(1)'), null);
 assert.strictEqual(normalizeCanonicalMetadataUrl_('https://user:pass@example.com/path'), null);
+assert.strictEqual(isApprovedHdrezkaPageUrl_('https://hdrezka-home.tv/films/1-title.html'), true);
+assert.strictEqual(isApprovedHdrezkaPageUrl_('https://www.hdrezka-home.tv/films/1-title.html'), true);
+assert.strictEqual(isApprovedHdrezkaPageUrl_('https://rezka.ag/films/1-title.html'), true);
+assert.strictEqual(isApprovedHdrezkaPageUrl_('http://hdrezka-home.tv/films/1-title.html'), false);
+assert.strictEqual(isApprovedHdrezkaPageUrl_('https://sub.hdrezka-home.tv/films/1-title.html'), false);
+assert.strictEqual(isApprovedHdrezkaPageUrl_('https://hdrezka-home.tv.attacker.example/films/1-title.html'), false);
+assert.strictEqual(isApprovedHdrezkaPageUrl_('https://hdrezka.ac/films/1-title.html'), false);
 
 
 const mergeBase = [{
