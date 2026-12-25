@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - feature/rich-hdrezka-metadata-draft
+      - build/google-edition-rich-metadata-2026-12-25
     paths:
       - "Code.gs"
       - "Index.html"
