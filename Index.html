@@ -653,8 +653,9 @@ body:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;bac
       const outcome=result.outcome||{};
       const labels={matched_partial:"Найдена существующая запись",matched_unchanged:"Запись найдена, изменений нет",unmatched:"Совпадение не найдено",ambiguous_match:"Найдено несколько совпадений",duplicate_patch_target:"Повторное обновление одной записи"};
       const fields=(result.changedFields||[]).map(esc).join(", ")||"Нет новых полей";
-      const identity=outcome.matchBy==="canonicalUrl"?"точный канонический URL":"не определено";
-      $("metadata-preview-result").innerHTML="<strong>"+esc(labels[outcome.outcome]||outcome.outcome||"Результат")+"</strong><p>Библиотека: "+esc(result.libraryTotal)+" записей<br>Существующая запись: "+esc(result.matchedTitle||"не найдена")+"<br>Сопоставление: "+esc(identity)+"<br>Изменяемые поля: "+fields+"<br>Новых записей: "+esc(result.appendCount)+"</p><small>Предварительный просмотр только для чтения. Сохранение метаданных на этом этапе недоступно.</small>";
+      const identity=outcome.matchBy==="titleId"?"числовой ID страницы HDRezka":(outcome.matchBy==="canonicalUrl"?"точный канонический URL":"не определено");
+      const diffs=(result.fieldDiffs||[]).map(d=>'<div class="metadata-row"><strong>'+esc(d.field)+'</strong><small>Было: '+esc(d.oldValue==null?"—":d.oldValue)+' → Стало: '+esc(d.newValue==null?"—":d.newValue)+'</small></div>').join("");
+      $("metadata-preview-result").innerHTML="<strong>"+esc(labels[outcome.outcome]||outcome.outcome||"Результат")+"</strong><p>Библиотека: "+esc(result.libraryTotal)+" записей<br>Существующая запись: "+esc(result.matchedTitle||"не найдена")+"<br>Сопоставление: "+esc(identity)+"<br>Изменяемые поля: "+fields+"<br>Новых записей: "+esc(result.appendCount)+"</p>"+(diffs?'<div class="metadata-list"><strong>Сравнение метаданных</strong>'+diffs+'</div>':"")+'<small>Предварительный просмотр только для чтения. Сохранение метаданных на этом этапе недоступно.</small>';
       $("metadata-preview-result").classList.remove("hidden");
       $("metadata-preview-message").textContent="Проверка завершена. Google Drive не изменялся.";
     }catch(e){$("metadata-preview-message").textContent="Проверка остановлена: "+(e.message||String(e));}
