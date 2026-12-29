@@ -657,3 +657,17 @@ Detailed instructions and test results: STAGE5D_DIAGNOSTIC_33_BUILD.md.
 - Inspected the actual Stage 5D HTML report evidence. The captured records include transient `titleId`, canonical `url`, and source metadata such as `title`, `poster`, `genres`, `imdbRating`, `translators`, and `episodeSchedule`. Stage 5D schedule rows use `season`, `episode`, `expectedBroadcastDate`, and `isAvailableOnSite`; Google Edition's metadata contract uses `seasonNumber`, `episodeNumber`, `releaseDate`, and `available`. These schedule fields require a deliberate adapter, not a blind object copy.
 - The report file is an HTML presentation containing embedded/escaped JSON, not yet proof of a stable standalone JSON batch export contract. The exact top-level export envelope, schema/version semantics, failure/partial-capture representation, and all nested field types must be verified against the Stage 5D exporter before implementing the Google batch endpoint. Do not invent these details from a report snippet.
 - Level C remains OPEN. No normalized JSON batch endpoint, no Drive/Sheets writes, no deployment, and no 426-item import were performed.
+
+
+
+## Repository consolidation — 2026-12-29
+
+- Promoted PR #1 into canonical `main` using a normal merge commit: `03b6128276e8b9d21ae89f4bd2cf7e2ec6d9d410`.
+- PR #1 included the Google Apps Script rich-metadata parser, read-only HTML metadata preview, data/merge contracts, sanitized HTML fixtures and regression tests.
+- Verified CI run `51838223134`: the `node-contracts` job completed successfully, including fixture safety, parser/merge contracts, read-only preview entry point, merge contract and UI contract.
+- Refreshed `README.md` and `PROJECT_INSTRUCTION.md`; added `HANDOFF_CURRENT_RU.md` and `REPOSITORY_INVENTORY.md`.
+- Inspected `Index.html`: filtering/sorting is applied to the full array before `list.map(cardHtml)`; the resulting DOM is row-major in a two-column CSS grid on wide screens, with one column at the narrow-screen breakpoint.
+- Confirmed that GitHub stores source and docs; the live page is served by Apps Script, and the private library/backups are in Google Drive. No live Apps Script, Drive, Sheets or deployment action was performed.
+- Branch audit found four refs already merged/behind main and three refs with unique/diverged work. Exact details are recorded in `BRANCH_CLEANUP_AUDIT_2026-12-29.md`. The available connected GitHub actions did not expose a branch-delete operation; no branch deletion is claimed.
+- Private library exports, raw Stage 5D reports, personal HTML captures and credentials were intentionally not uploaded.
+- Metadata batch commit, full per-episode catalogue capture, watched markers and player resume remain open tasks.
