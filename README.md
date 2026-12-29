@@ -26,7 +26,7 @@ GitHub is the source-code repository and change history. It is **not** the live 
 - The main branch contains the Google Apps Script backend, frontend, rich metadata parser/preview, data contracts, sanitized HTML fixtures and regression tests.
 - Metadata enrichment remains **read-only preview**. The batch acquisition/commit path is not complete.
 - The frontend library is a card grid: two columns on wide screens, one column on narrow screens. The filtered/sorted list is built first and rendered in DOM order, left-to-right, row-by-row.
-- The source repository still has historical non-main branches. Keep `main` canonical; delete obsolete branches only after confirming their unique work is preserved. The current connected GitHub action set does not expose a branch-delete operation.
+- GitHub branch inventory was rechecked on 2026-12-29 after the user's cleanup: only `main` remains. All seven historical non-main refs are no longer listed.
 
 ## Historical branch preservation
 
