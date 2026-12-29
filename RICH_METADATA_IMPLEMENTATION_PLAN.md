@@ -1,3 +1,7 @@
+> **Current-state notice — 2026-12-29:** This plan is historical/forward-looking documentation, not a claim that every planned feature is complete. The rich metadata parser and read-only single-page preview are now merged into `main` (merge commit `03b6128276e8b9d21ae89f4bd2cf7e2ec6d9d410`). The canonical UI uses two columns on wide screens and one on narrow screens, with row-major order. Batch Stage 5D transfer/commit, full episode catalogue capture, watched-episode extraction and player-resume integration remain open. The canonical current operating rules are in `PROJECT_INSTRUCTION.md`; handoff is in `HANDOFF_CURRENT_RU.md`.
+
+---
+
 # HDRezka Tracker — Rich metadata implementation plan
 
 **Status:** implementation draft; no production code or data changed.  
