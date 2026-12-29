@@ -1,28 +1,34 @@
 # GitHub branch cleanup audit — 2026-12-29
 
 Canonical branch: `main`  
-Current main commit at audit start: `03b6128276e8b9d21ae89f4bd2cf7e2ec6d9d410`
+Canonical application source: root `Code.gs`, `Index.html`, `appsscript.json`.
 
-## Branch comparison
+## Unique branch material preservation
 
-Compared each remote branch against `main` after PR #1 was merged.
+All files reported as changed/unique on the four divergent refs were copied into `main` as historical snapshots under `archive/branch-preservation-2026-12-29/`. The archive index lists every preserved category and explains that these files are not active application source.
 
-| Branch | Relation to main | Unique work / decision |
+- `feature/direct-brave-google-sync`: BraveSync.gs and historical Code.gs/Index.html preserved.
+- `feature/google-edition-json-import`: historical Index.html preserved.
+- `feature/rich-hdrezka-metadata-draft`: unique specs, handoffs, source snapshots, tests, sanitized fixtures, workflow and Stage 5D reports/checklists preserved.
+- `handoff/approved-ui-google-transfer-2026-12-05`: design/handoff docs, reference React/CSS, SyncManager, historical Google source snapshots, tests, manifests and encoded artwork assets preserved.
+
+A scan of the archived Brave/Google server source snapshots and SyncManager reference found no GitHub token, AWS access-key, private-key, or literal bearer/cookie pattern. Private library exports, raw Stage 5D reports and personal raw HTML captures were excluded.
+
+## Branch comparison and deletion readiness
+
+| Branch | Comparison before archival | Decision |
 |---|---|---|
-| `backup/main-before-repair-2026-12-20` | 0 ahead, 39 behind | Historical backup only; appears safe to delete after confirming main contains desired repair work. |
-| `build/google-edition-rich-metadata-2026-12-25` | 0 ahead, 5 behind | Its 34-commit work was merged through PR #1. Appears safe to delete after confirming merge commit. |
-| `feature/direct-brave-google-sync` | 6 ahead, 40 behind | Has unique `BraveSync.gs`, `Code.gs` and `Index.html` changes. Do not delete until reviewed; direct sync must not be enabled without explicit design/security review. |
-| `feature/google-edition-json-import` | 3 ahead, 40 behind | Has unique `Index.html` changes. Review and preserve any useful import work before deletion. |
-| `feature/rich-hdrezka-metadata-draft` | 471 ahead, 40 behind | Contains unique docs/specs and a large historical code/test line. Do not delete before reviewing the unique documents and confirming no needed implementation is lost. |
-| `handoff/approved-ui-google-transfer-2026-12-05` | 51 ahead, 67 behind | Contains unique UI handoff docs, screenshots/assets, reference source snapshots and migration checklists. Preserve useful design references before deletion. |
-| `repair/metadata-contract-2026-12-20` | 0 ahead, 39 behind | Historical repair branch; appears safe to delete after confirming main includes intended fixes. |
+| `backup/main-before-repair-2026-12-20` | 0 ahead; 39 behind | No unique commits; safe to delete after main verification. |
+| `build/google-edition-rich-metadata-2026-12-25` | 0 ahead; 5 behind | Its work is merged in PR #1; safe to delete. |
+| `repair/metadata-contract-2026-12-20` | 0 ahead; 39 behind | No unique commits; safe to delete after main verification. |
+| `feature/direct-brave-google-sync` | 6 ahead before archive | Unique files preserved; safe to delete after checking archive index. |
+| `feature/google-edition-json-import` | 3 ahead before archive | Unique file preserved; safe to delete after checking archive index. |
+| `feature/rich-hdrezka-metadata-draft` | 471 ahead before archive | Unique files preserved; safe to delete after checking archive index. |
+| `handoff/approved-ui-google-transfer-2026-12-05` | 51 ahead before archive | Unique files preserved; safe to delete after checking archive index. |
 
-## Important limitation
+## Important distinction
 
-The connected GitHub action set available during this cleanup exposes branch search, file operations, commit creation and ref updates, but no branch-delete operation. No remote branch was deleted, and this document must not be read as a completed deletion report.
+Preserving branch files in the archive does not merge their old commits into the active source tree. This is intentional: it avoids replacing the current Google Edition with stale/experimental implementations while ensuring unique materials remain in `main`.
 
-Before deletion, review the three divergent branches and preserve useful unique work on `main` or in an explicit archive. Then delete the seven non-main refs using a GitHub interface or integration that provides an explicit branch-delete operation. Do not force-move `main` or rewrite its history.
+No remote branch was deleted. The connected GitHub action set did not expose a branch-delete operation. The user can now manually delete the seven non-main refs after reviewing `archive/branch-preservation-2026-12-29/README.md`.
 
-## Security / archive scope
-
-The real library, private user data, raw diagnostic reports, cookies, tokens, private Drive IDs and unredacted saved pages are excluded from GitHub. Keep source archives reproducible from `main` and sanitized fixtures only.
