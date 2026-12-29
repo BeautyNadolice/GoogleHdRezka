@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+:root{color-scheme:dark;--bg:#070d20;--panel:#111a33;--panel2:#172342;--line:#2b3a62;--ink:#f4f6ff;--muted:#a9b5d3;--purple:#a84be9;--purple2:#d36bfa;--green:#00c98b;--gold:#ffcc55;--blue:#36bdf4;--pink:#ed69b7;--red:#e46c9d;--shadow:0 12px 32px rgba(0,0,0,.24)}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:radial-gradient(ellipse at 75% 15%,rgba(89,35,142,.22),transparent 36%),var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:11px;padding:9px 13px;font-weight:650;color:var(--ink);background:#121d39;transition:.16s ease}button:hover{border-color:#9c56d2;transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.app{min-height:100vh;display:grid;grid-template-columns:218px minmax(0,1fr)}
+.sidebar{position:sticky;top:0;height:100vh;min-height:620px;overflow:hidden;background:#09132e;border-right:1px solid #29375c;padding:16px 10px 12px;display:flex;flex-direction:column;gap:7px}
+.sidebar:after{content:"";position:absolute;z-index:0;left:0;right:0;bottom:0;height:39%;background-image:linear-gradient(180deg,#09132e 0%,rgba(9,19,46,.18) 30%,rgba(9,19,46,.05) 100%),url("https://hdrezka-tracker.vercel.app/images/hdrezka-desktop-sidebar.webp");background-size:100% auto;background-repeat:no-repeat;background-position:center bottom;pointer-events:none}
+.sidebar>*{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 18px}.mark{width:48px;height:48px;flex:0 0 48px;border-radius:15px;background:linear-gradient(135deg,#d45bf4,#6325c9);display:grid;place-items:center;font-size:21px;font-weight:950;box-shadow:0 8px 25px #9e37e955}.brand strong{display:block;font-size:17px;letter-spacing:.2px}.brand small{color:#b4bfdc;letter-spacing:2px;font-size:9px}
+.nav-divider{height:1px;background:#344267;margin:8px 7px}.side-label{color:#8999bd;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:8px 10px 3px}
+.nav{width:100%;background:transparent;color:#cbd5ef;text-align:left;display:flex;gap:12px;align-items:center;padding:11px 12px;border-color:transparent;border-radius:11px}.nav:hover,.nav.active{background:linear-gradient(100deg,#7630ad,#41206f);color:#fff;border-color:#9853d1;box-shadow:0 5px 18px #642c9d55}.nav .nav-icon{width:19px;color:#d47bff;font-size:17px;text-align:center}.nav .count{margin-left:auto;color:#d4c0ef;font-size:12px}
+.side-bottom{margin-top:auto;border-top:1px solid #344267;padding:13px 8px;color:#aab8d6;font-size:11px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d39a3c;margin-right:8px}.dot.ok{background:#00d39a}.dot.bad{background:#ed6b8f}
+.main{min-width:0;padding:0 18px 34px}
+.hero{min-height:142px;margin:0 -18px 12px;padding:20px 26px;display:flex;justify-content:space-between;align-items:center;gap:18px;background-image:linear-gradient(90deg,rgba(7,13,32,.92),rgba(7,13,32,.38) 50%,rgba(7,13,32,.05)),url("https://hdrezka-tracker.vercel.app/images/hdrezka-desktop-header.jpg");background-size:cover;background-position:center;border-bottom:1px solid #26365d;border-radius:0 0 15px 15px}
+.hero-title{display:flex;align-items:center;gap:15px;min-width:0}.hero-icon{width:54px;height:54px;flex:0 0 54px;border-radius:17px;background:linear-gradient(135deg,#d65af4,#6425bf);display:grid;place-items:center;font-size:25px;box-shadow:0 8px 24px #a23fe755}.hero h1{font-size:30px;line-height:1.1;margin:0 0 6px;letter-spacing:-.7px}.hero p{margin:0;color:#e0e6f8}.hero-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.primary{background:linear-gradient(135deg,#a84be9,#6826b8);border-color:#b66ae8;color:white;box-shadow:0 5px 17px #8e36c755}.primary:hover{background:linear-gradient(135deg,#bb5af4,#7930c9)}.secondary{background:#121e3a;color:#e5eaff}.danger{background:#421c39;color:#ffd9e8;border-color:#773451}
+.servicebar{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:center;gap:14px;padding:12px 16px;margin-bottom:13px;background:linear-gradient(110deg,#111b36,#121b35);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
+.service{display:flex;align-items:center;gap:11px;min-width:0}.service-logo{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#d35cf3,#6026bc);font-weight:900;font-size:16px}.service-logo.drive{background:transparent;border-radius:0;font-size:27px;color:#36cb95}.service strong{display:block;font-size:13px}.service small{display:block;color:var(--muted);font-size:10px}.service-badge{display:inline-block;margin-left:5px;border-radius:20px;padding:4px 9px;background:#573c18;color:#ffd46c;font-size:10px;font-weight:800}.service-badge.ok{background:#0b4a3c;color:#5ce6b8}.service-meta{text-align:right}.service-meta small{display:block;color:var(--muted);font-size:10px}
+.stats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:13px 0}.stat{min-width:0;display:flex;align-items:center;gap:10px;padding:13px 12px;background:linear-gradient(145deg,#131e3a,#101a32);border:1px solid #2e3e68;border-radius:15px;box-shadow:var(--shadow)}.stat-icon{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:#53266d;color:#e4a0ff}.stat:nth-child(2) .stat-icon{background:#5b4719;color:#ffdc69}.stat:nth-child(3) .stat-icon{background:#07553f;color:#5df0bc}.stat:nth-child(4) .stat-icon{background:#0a4564;color:#5ad5ff}.stat:nth-child(5) .stat-icon{background:#50206b;color:#e9a1ff}.stat:nth-child(6) .stat-icon{background:#592442;color:#ff9ac8}.stat:nth-child(7) .stat-icon{background:#35415d;color:#d8e1ff}.stat span{display:block;color:#d0d9ef;font-size:10px;line-height:1.25}.stat strong{display:block;font-size:23px;line-height:1.1;margin-top:3px;font-variant-numeric:tabular-nums}
+.dashboard-grid{display:grid;grid-template-columns:1.2fr 1.2fr .9fr;gap:12px;margin:12px 0 18px}.panel{background:linear-gradient(145deg,#111b35,#101a32);border:1px solid #2b3b64;border-radius:15px;padding:15px;box-shadow:var(--shadow);min-width:0}.panel h2,.panel h3{margin:0;font-size:14px}.panel-heading{display:flex;align-items:center;gap:9px;margin-bottom:10px}.panel-heading .symbol{color:#d278f5;font-size:17px}.stats-lines{display:grid;gap:0}.stats-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #2a385d;font-size:11px;color:#b9c5e1}.stats-line:last-child{border-bottom:0}.stats-line strong{color:#f5f7ff;font-variant-numeric:tabular-nums}.side-cards{display:grid;gap:10px;align-content:center}.side-card{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #34446f;border-radius:14px;background:linear-gradient(130deg,#171f3e,#121c37)}.side-card-icon{width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:#604919;color:#ffdc72;display:grid;place-items:center;font-size:19px}.side-card.continuations .side-card-icon{background:#123d66;color:#7ad5ff}.side-card strong{display:block;font-size:13px}.side-card small{display:block;color:var(--muted);font-size:10px}
+.library-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:17px 0 10px}.library-title h2{margin:0;font-size:22px}.library-title small{color:var(--muted)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.field,input,select,textarea{border:1px solid #35456e;border-radius:10px;background:#101b36;padding:9px 11px;color:var(--ink);outline:none}.field:focus,input:focus,select:focus,textarea:focus{border-color:#ad61e4;box-shadow:0 0 0 3px #a84be922}.toolbar input{min-width:200px;flex:1}
+.table-wrap{overflow:auto;border:1px solid #2e3e68;border-radius:15px;background:#0d172e;box-shadow:var(--shadow)}.library-table{width:100%;border-collapse:collapse;min-width:780px}.library-table th{padding:11px 13px;text-align:left;background:#1a294d;color:#f0f3ff;font-size:11px;font-weight:800;border-bottom:1px solid #35466e}.library-table td{padding:8px 12px;border-bottom:1px solid #26365b;font-size:12px;color:#e8edfb}.library-table tr:last-child td{border-bottom:0}.library-table tbody tr:hover{background:#15213e}.title-cell{display:flex;align-items:center;gap:11px;min-width:250px}.poster{width:46px;height:54px;flex:0 0 46px;object-fit:cover;border-radius:8px;background:linear-gradient(145deg,#572b78,#163b70);display:grid;place-items:center;color:#e7b5ff;font-size:20px}.title-cell strong{display:block;max-width:420px;white-space:normal;line-height:1.3}.title-cell small{display:block;color:#91a0c3;font-size:10px;margin-top:3px}.tag{display:inline-block;font-size:10px;border-radius:20px;padding:4px 9px;background:#4d2468;color:#e7b2ff;font-weight:750;white-space:nowrap}.tag.film{background:#1b3f75;color:#b6d4ff}.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#35415d;color:#dce4f9;font-weight:750;font-size:10px;white-space:nowrap}.pill.watching{background:#07563f;color:#73edbf}.pill.update{background:#5c4718;color:#ffe17c}.pill.done{background:#124a3c;color:#7ee9bc}.pill.waiting{background:#0b4562;color:#8ce0ff}.pill.later{background:#51216a;color:#e8b0ff}.pill.nointerest{background:#56233f;color:#ffabd0}.update-text{color:#a7e9ff;font-size:11px}.row-actions{display:flex;gap:5px;justify-content:flex-end}.row-actions button{padding:5px 8px;border-radius:8px;font-size:10px}
+.empty{padding:38px 18px;text-align:center;border:1px dashed #3b4c75;border-radius:14px;color:#a9b6d4;background:#101a32}
+.modal-bg{position:fixed;inset:0;background:#030817cc;display:grid;place-items:center;padding:16px;z-index:20}.modal{width:min(680px,100%);max-height:92vh;overflow:auto;background:#111b35;border:1px solid #394a75;border-radius:18px;padding:22px;box-shadow:0 25px 80px #0009}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modal h2{margin:4px 0}.close{background:#1b2949;font-size:20px;padding:4px 11px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-grid label,.form-full{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#c0cce7;font-weight:700}.form-grid input,.form-grid select,.form-full input,.form-full textarea{width:100%}.form-full{margin:12px 0}.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}.hint{font-size:11px;color:var(--muted)}.import-preview{background:#0c1730;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}.hidden{display:none!important}.footer{text-align:center;color:#7181a7;font-size:10px;padding:22px}
+@media(max-width:1250px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr 1fr}.side-cards{grid-column:1/-1;grid-template-columns:1fr 1fr}.servicebar{grid-template-columns:1fr 1fr}.service-meta{grid-column:1/-1;text-align:left}}
+@media(max-width:850px){.app{grid-template-columns:190px minmax(0,1fr)}.hero{align-items:flex-start;flex-direction:column;min-height:160px}.hero-actions{justify-content:flex-start}.library-head{align-items:flex-start;flex-direction:column}.toolbar{width:100%;justify-content:flex-start}.toolbar input{min-width:100%}}
+@media(max-width:650px){.app{display:block}.sidebar{position:relative;top:auto;width:100%;height:auto;min-height:0;padding:9px;display:block;overflow:visible}.sidebar:after{display:none}.brand{padding:0 8px 7px}.brand .mark{width:38px;height:38px;flex-basis:38px}.side-label,.side-bottom{display:none}.sidebar nav{display:flex;gap:5px;overflow-x:auto;padding-bottom:3px}.nav{width:auto;flex:0 0 auto;white-space:nowrap;padding:8px 10px;font-size:11px}.main{padding:0 10px 24px}.hero{margin:0 -10px 10px;padding:15px 14px;min-height:150px}.hero h1{font-size:24px}.hero-icon{width:44px;height:44px;flex-basis:44px}.hero-actions{gap:6px}.hero-actions button{padding:7px 9px;font-size:11px}.servicebar{grid-template-columns:1fr;padding:10px}.service-meta{grid-column:auto;text-align:left}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:10px;gap:8px}.stat-icon{width:35px;height:35px;flex-basis:35px;font-size:16px}.stat strong{font-size:20px}.dashboard-grid{grid-template-columns:1fr}.side-cards{grid-column:auto;grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.modal-bg{padding:8px;align-items:end}.modal{width:100%;max-height:94vh;border-radius:18px 18px 0 0;padding:18px}.library-title h2{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="mark">HD</div><div><strong>HDRezka</strong><small>TRACKER</small></div></div>
+    <div class="side-label">БІБЛІОТЕКА</div>
+    <nav>
+      <button class="nav" data-status="Смотрю"><span class="nav-icon">▷</span>Дивлюся</button>
+      <button class="nav" data-status="Новые серии"><span class="nav-icon">☆</span>Нові серії</button>
+      <button class="nav" data-status="Просмотрено"><span class="nav-icon">✓</span>Переглянуто</button>
+      <button class="nav" data-status="Очікую нові серії"><span class="nav-icon">◷</span>Очікую нові серії</button>
+      <button class="nav" data-status="На потом"><span class="nav-icon">♧</span>На потім</button>
+      <button class="nav" data-status="Не зацікавило"><span class="nav-icon">⊘</span>Не зацікавило</button>
+      <div class="nav-divider"></div>
+      <button class="nav active" data-status="Все"><span class="nav-icon">▦</span>Усі записи <span class="count" id="nav-all">0</span></button>
+    </nav>
+    <div class="side-bottom"><span class="dot" id="drive-dot"></span><span id="save-status">Перевірка підключення…</span></div>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <div class="hero-title"><div class="hero-icon">▣</div><div><h1>Моя бібліотека</h1><p>Усе, що дивишся, плануєш і вже переглянув.</p></div></div>
+      <div class="hero-actions">
+        <button class="primary" id="add-open" title="Додати тайтл" aria-label="Додати тайтл">＋</button>
+        <button class="secondary" id="import-open">Імпорт HTML</button>
+        <button class="secondary" id="history-open">Історія</button>
+        <button class="secondary" id="reload">Оновити</button>
+      </div>
+    </header>
+
+    <section class="servicebar">
+      <div class="service"><div class="service-logo">HD</div><div><strong>HDRezka</strong><small>Оновлення через збережену HTML-сторінку</small></div><span class="service-badge">Ручний імпорт</span></div>
+      <div class="service"><div class="service-logo drive">◆</div><div><strong>Сховище Google Drive</strong><small id="connection-text">Завантаження бібліотеки…</small></div><span class="service-badge" id="drive-status">Перевірка</span></div>
+      <div class="service-meta"><small id="updated-at">Останнє оновлення: —</small><small>Google Apps Script · один основний проєкт</small></div>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><div class="stat-icon">▷</div><div><span>Дивлюся</span><strong id="stat-watching">0</strong></div></div>
+      <div class="stat"><div class="stat-icon">☆</div><div><span>Нові серії</span><strong id="stat-updates">0</strong></div></div>
+      <div class="stat"><div class="stat-icon">✓</div><div><span>Переглянуто</span><strong id="stat-done">0</strong></div></div>
+      <div class="stat"><div class="stat-icon">◷</div><div><span>Очікую нові серії</span><strong id="stat-waiting">0</strong></div></div>
+      <div class="stat"><div class="stat-icon">♧</div><div><span>На потім</span><strong id="stat-later">0</strong></div></div>
+      <div class="stat"><div class="stat-icon">⊘</div><div><span>Не зацікавило</span><strong id="stat-not-interested">0</strong></div></div>
+      <div class="stat"><div class="stat-icon">▱</div><div><span>Усього</span><strong id="stat-total">0</strong></div></div>
+    </section>
+
+    <section class="dashboard-grid">
+      <div class="panel"><div class="panel-heading"><span class="symbol">▥</span><h2>Розподіл за статусом</h2></div><div id="stats-status" class="stats-lines">—</div></div>
+      <div class="panel"><div class="panel-heading"><span class="symbol">◉</span><h2>Розподіл за типом контенту</h2></div><div id="stats-kind" class="stats-lines">—</div></div>
+      <div class="side-cards">
+        <div class="side-card"><div class="side-card-icon">♟</div><div><strong>Оновлення</strong><small><span id="updates-count">0</span> тайтлів мають нові серії</small></div></div>
+        <div class="side-card continuations"><div class="side-card-icon">◇</div><div><strong>Продовження</strong><small id="continuations-note">Пошук продовжень ще не підключено</small></div></div>
+      </div>
+    </section>
+
+    <div class="library-head">
+      <div class="library-title"><h2 id="list-title">Бібліотека (0)</h2><small id="list-count">0 тайтлів</small></div>
+      <div class="toolbar">
+        <select id="kind-filter" class="field"><option value="Все типы">Усі типи</option><option value="Аниме">Аніме</option><option value="Фильмы">Фільми</option><option value="Сериалы">Серіали</option><option value="Мультфильмы">Мультфільми</option></select>
+        <select id="source-filter" class="field"><option value="Все источники">Усі джерела</option><option value="HDRezka">HDRezka</option><option value="Вручную">Вручну</option><option value="Другие сайты">Інші сайти</option></select>
+        <select id="sort-mode" class="field"><option value="recent">Порядок бібліотеки</option><option value="title">За назвою</option></select>
+        <input id="search" class="field" placeholder="⌕ Пошук за назвою…">
+      </div>
+    </div>
+
+    <section id="history-panel" class="panel hidden">
+      <div class="section-title"><div><h2>Історія операцій</h2><span class="muted">Фактичні записи з Google Sheets</span></div><button class="secondary" id="history-refresh">Оновити історію</button></div>
+      <div id="history-list" class="import-preview">Завантаження історії…</div>
+      <div class="section-title" style="margin-top:20px"><div><h2>Резервні копії</h2><span class="muted">Перед записом створюється копія бібліотеки</span></div><button class="secondary" id="backup-refresh">Оновити копії</button></div>
+      <div id="backup-list" class="import-preview">Завантаження резервних копій…</div>
+      <button class="secondary" id="initial-import-open" style="margin-top:12px">Початковий імпорт library.json (лише для порожньої бібліотеки)</button>
+      <p class="hint">Відновлення спочатку створює резервну копію поточної бібліотеки, потім перевіряє вибраний JSON і результат контрольного читання.</p>
+    </section>
+    <section id="cards" class="table-wrap"><div class="empty">Завантаження бібліотеки…</div></section>
+    <div class="footer">HDRezka Tracker · Google Apps Script Edition</div>
+  </main>
+</div>
+
+<div id="initial-import-modal" class="modal-bg hidden"><section class="modal">
+  <div class="modal-head"><div><div class="eyebrow">ПОЧАТКОВЕ ПЕРЕНЕСЕННЯ</div><h2>Імпорт наявної library.json</h2></div><button class="close" id="initial-import-close">×</button></div>
+  <p class="muted">Перенесення дозволено лише до порожньої бібліотеки. ID, статуси, нотатки, порядок і додаткові поля зберігаються. До підтвердження запис не виконується.</p>
+  <div class="form-full"><label for="library-json-file">Файл library.json</label><input type="file" id="library-json-file" accept=".json,application/json"></div>
+  <div id="initial-import-message" class="hint">Данные Google Drive не изменяются до подтверждения.</div><div id="initial-import-preview" class="import-preview hidden"></div>
+  <div class="modal-actions"><button class="secondary" id="initial-import-cancel">Закрыть</button><button class="primary" id="initial-import-commit" disabled>Перенести бібліотеку</button></div>
+</section></div>
+
+<div id="entry-modal" class="modal-bg hidden">
+  <section class="modal">
+    <div class="modal-head"><div><div class="eyebrow" id="modal-eyebrow">НОВИЙ ЗАПИС</div><h2 id="modal-title">Додати тайтл</h2></div><button class="close" id="entry-close">×</button></div>
+    <div class="form-full"><label for="f-title">Назва</label><input id="f-title" maxlength="500" placeholder="Назва аніме або серіалу"></div><div class="form-full"><label for="f-original">Оригінальна назва</label><input id="f-original" maxlength="500" placeholder="Original title"></div>
+    <div class="form-grid">
+      <label>Тип<select id="f-kind"><option value="Аниме">Аніме</option><option value="Дунхуа">Дунхуа</option><option value="Мультсериал">Мультсеріал</option><option value="Фильм">Фільм</option><option value="Сериал">Серіал</option><option value="Мультфильм">Мультфільм</option><option value="Другое">Інше</option></select></label>
+      <label>Статус<select id="f-status"><option value="Смотрю">Дивлюся</option><option value="Новые серии">Нові серії</option><option value="Просмотрено">Переглянуто</option><option value="Жду перевод">Очікую нові серії · переклад</option><option value="Жду следующий сезон">Очікую нові серії · сезон</option><option value="На потом">На потім</option><option value="Не зацікавило">Не зацікавило</option><option value="Брошено">Припинив перегляд (старий статус)</option></select></label>
+      <label>Сезон<input id="f-season" placeholder="1 сезон"></label>
+      <label>Поточна серія<input id="f-episode" placeholder="5 серия"></label>
+      <label>Усього серій<input id="f-total" placeholder="12"></label>
+      <label>Озвучення / переклад<input id="f-dubbing" placeholder="Если известно"></label>
+    </div>
+    <div class="form-full"><label for="f-url">Посилання на сторінку</label><input id="f-url" placeholder="https://…"></div><div class="form-full"><label for="f-sourceSite">Джерело / сайт</label><input id="f-sourceSite" placeholder="Например, другой сайт"></div>
+    <div class="form-full"><label for="f-poster">Посилання на постер</label><input id="f-poster" placeholder="https://…"></div>
+    <div class="form-full"><label for="f-note">Нотатка</label><textarea id="f-note" rows="2" placeholder="Твої нотатки"></textarea></div>
+    <p class="hint">Зміни зберігаються в основній бібліотеці Google Drive. Записи HDRezka можна редагувати, але видаляти можна лише записи, додані вручну.</p>
+    <div class="modal-actions"><button class="secondary" id="entry-cancel">Скасувати</button><button class="primary" id="entry-save">Зберегти</button></div>
+  </section>
+</div>
+
+<div id="import-modal" class="modal-bg hidden">
+  <section class="modal">
+    <div class="modal-head"><div><div class="eyebrow">БЕЗПЕЧНИЙ ІМПОРТ</div><h2>Імпорт збереженої сторінки HDRezka</h2></div><button class="close" id="import-close">×</button></div>
+    <p class="muted">Вибери HTML-файл, збережений у браузері після відкриття своєї бібліотеки HDRezka. Прямий запит з Apps Script не використовується: сайт повертає захисну сторінку.</p>
+    <div class="form-full"><label for="html-file">HTML-файл</label><input type="file" id="html-file" accept=".html,.htm,text/html"></div>
+    <div id="import-message" class="hint">Після аналізу з’явиться попередній перегляд. До підтвердження дані Google Drive не змінюються.</div>
+    <div id="preview" class="import-preview hidden"></div>
+    <div class="modal-actions"><button class="secondary" id="import-cancel">Закрыть</button><button class="primary" id="import-commit" disabled>Підтвердити імпорт</button></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  let entries=[], updatedAt=null, active="Все", editingId=null, pendingImport=null, pendingLibraryJson=null, busy=false;
+  const $=id=>document.getElementById(id);
+  const esc=value=>String(value==null?"":value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const call=(name,...args)=>new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(new Error(e.message||String(e))))[name](...args));
+  function rezkaDateTimestamp(value){if(!value)return null;const normalized=String(value).trim().toLowerCase();const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Warsaw",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const current=Object.fromEntries(parts.map(p=>[p.type,p.value]));const base=new Date(Number(current.year),Number(current.month)-1,Number(current.day));if(/^(сегодня|сьогодні|today)$/.test(normalized))return base.getTime();if(/^(вчера|вчора|yesterday)$/.test(normalized))return base.getTime()-86400000;const m=normalized.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);if(m)return new Date(Number(m[3]),Number(m[2])-1,Number(m[1])).getTime();const parsed=Date.parse(value);return Number.isNaN(parsed)?null:parsed;}
+  function statusClass(s){return s==="Смотрю"?"watching":s==="Новые серии"?"update":s==="Просмотрено"?"done":s==="На потом"?"later":s==="Не зацікавило"?"nointerest":String(s||"").startsWith("Жду")?"waiting":""}
+  function statusLabel(s){const labels={"Смотрю":"Дивлюся","Новые серии":"Нові серії","Просмотрено":"Переглянуто","На потом":"На потім","Жду перевод":"Очікую нові серії","Жду следующий сезон":"Очікую нові серії","Не зацікавило":"Не зацікавило","Брошено":"Припинив перегляд (старий статус)","Без статуса":"Без статусу"};return labels[s]||s||"Без статусу";}
+  function kindLabel(k){const labels={"Аниме":"Аніме","Дунхуа":"Дунхуа","Фильм":"Фільм","Фильмы":"Фільми","Сериал":"Серіал","Сериалы":"Серіали","Мультфильм":"Мультфільм","Мультфильмы":"Мультфільми","Мультсериал":"Мультсеріал","Другое":"Інше"};return labels[k]||k||"Інше";}
+  function safeWebUrl(value){try{const u=new URL(String(value||""),"https://rezka.ag/");return (u.protocol==="https:"||u.protocol==="http:")?u.href:"";}catch(e){return "";}}
+  function setStatus(message,kind){$("save-status").textContent=message;$("drive-dot").className="dot "+(kind||"");$("drive-status").textContent=kind==="ok"?"Підключено":kind==="bad"?"Помилка":"Перевірка";}
+  function fmtDate(value){if(!value)return "—";try{return new Date(value).toLocaleString("uk-UA",{timeZone:"Europe/Warsaw"});}catch(e){return value;}}
+  async function load(){
+    if(busy)return;
+    setStatus("Завантаження…");
+    try{
+      const data=await call("getAppData");
+      entries=Array.isArray(data.entries)?data.entries:[];
+      updatedAt=data.updatedAt||null;
+      $("connection-text").textContent="Бібліотеку завантажено · "+entries.length+" тайтлів";
+      $("updated-at").textContent="Последнее обновление: "+fmtDate(updatedAt);
+      setStatus("Підключено","ok");
+      render();
+    }catch(e){
+      $("connection-text").textContent=e.message;
+      setStatus("Помилка читання","bad");
+      $("cards").innerHTML='<div class="empty">Не вдалося завантажити бібліотеку. Дані не змінено.<br>'+esc(e.message)+'</div>';
+    }
+  }
+  async function save(next,action){
+    if(busy)throw new Error("Дочекайся завершення поточної операції.");
+    busy=true;setStatus("Збереження…");
+    try{
+      const result=await call("saveEntries",next,updatedAt,action||"ui_save");
+      entries=next;updatedAt=result.updatedAt;setStatus("Збережено","ok");
+      $("updated-at").textContent="Последнее обновление: "+fmtDate(updatedAt);
+      render();return result;
+    }catch(e){setStatus("Помилка збереження","bad");throw e;}
+    finally{busy=false;}
+  }
+  function counts(){
+    const waitingStatuses=["Жду перевод","Жду следующий сезон","Очікую нові серії"];
+    const updates=entries.filter(x=>x.status==="Новые серии"||!!x.availableUpdate).length;
+    $("stat-watching").textContent=entries.filter(x=>x.status==="Смотрю").length;
+    $("stat-done").textContent=entries.filter(x=>x.status==="Просмотрено").length;
+    $("stat-waiting").textContent=entries.filter(x=>waitingStatuses.includes(x.status)).length;
+    $("stat-updates").textContent=updates;
+    $("stat-later").textContent=entries.filter(x=>x.status==="На потом").length;
+    $("stat-not-interested").textContent=entries.filter(x=>x.status==="Не зацікавило").length;
+    $("stat-total").textContent=entries.length;
+    $("updates-count").textContent=updates;
+    const sc={},kc={};entries.forEach(x=>{const s=statusLabel(x.status),k=kindLabel(x.kind);sc[s]=(sc[s]||0)+1;kc[k]=(kc[k]||0)+1;});
+    $("stats-status").innerHTML=Object.keys(sc).sort().map(k=>'<div class="stats-line"><span>'+esc(k)+'</span><strong>'+sc[k]+'</strong></div>').join("")||"Записів немає";
+    $("stats-kind").innerHTML=Object.keys(kc).sort().map(k=>'<div class="stats-line"><span>'+esc(k)+'</span><strong>'+kc[k]+'</strong></div>').join("")||"Записів немає";
+    $("nav-all").textContent=entries.length;
+  }
+  function render(){
+    counts();
+    const q=$("search").value.trim().toLowerCase(), kind=$("kind-filter").value, source=$("source-filter").value, sort=$("sort-mode").value;
+    let list=entries.filter(x=>{
+      const matchStatus=active==="Все"||(active==="Очікую нові серії"?["Жду перевод","Жду следующий сезон","Очікую нові серії"].includes(x.status):active==="Новые серии"?(x.status==="Новые серии"||!!x.availableUpdate):x.status===active);
+      const matchText=(String(x.title||"")+" "+String(x.original||"")).toLowerCase().includes(q);
+      const matchKind=kind==="Все типы"||(kind==="Аниме"?["Аниме","Дунхуа"].includes(x.kind):kind==="Фильмы"?x.kind==="Фильм":kind==="Сериалы"?["Сериал","Мультсериал"].includes(x.kind):["Мультфильм","Мультсериал"].includes(x.kind));
+      const matchSource=source==="Все источники"||(source==="HDRezka"&&x.source==="HDRezka")||(source==="Вручную"&&x.source==="Вручную"&&!x.sourceSite)||(source==="Другие сайты"&&x.source==="Вручную"&&x.sourceSite);
+      return matchStatus&&matchText&&matchKind&&matchSource;
+    });
+    if(sort==="title")list.sort((a,b)=>String(a.title).localeCompare(String(b.title),"uk"));
+    else list.sort((a,b)=>{const ar=a.source==="HDRezka",br=b.source==="HDRezka";if(ar!==br)return ar?-1:1;if(ar&&br){const ad=rezkaDateTimestamp(a.date),bd=rezkaDateTimestamp(b.date);if(ad!==null&&bd!==null&&ad!==bd)return bd-ad;if(ad!==null&&bd===null)return -1;if(ad===null&&bd!==null)return 1;const ao=typeof a.rezkaOrder==="number"?a.rezkaOrder:Number.MAX_SAFE_INTEGER;const bo=typeof b.rezkaOrder==="number"?b.rezkaOrder:Number.MAX_SAFE_INTEGER;if(ao!==bo)return ao-bo;}return entries.indexOf(a)-entries.indexOf(b);});
+    $("list-title").textContent=active==="Все"?"Бібліотека":statusLabel(active);
+    $("list-count").textContent=list.length+" тайтлів";
+    $("cards").innerHTML=list.length?'<table class="library-table"><thead><tr><th>Назва</th><th>Тип</th><th>Статус</th><th>Сезон / Серія</th><th>Оновлення</th><th></th></tr></thead><tbody>'+list.map(cardHtml).join("")+'</tbody></table>':'<div class="empty">Записів немає. Зміни фільтр або додай перший тайтл.</div>';
+    $("cards").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openEdit(b.dataset.edit)));
+    $("cards").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>removeEntry(b.dataset.delete)));
+  }
+  function cardHtml(x){
+    const posterUrl=safeWebUrl(x.poster);
+    const poster=posterUrl?'<img class="poster" loading="lazy" src="'+esc(posterUrl)+'" alt="">':'<div class="poster">✦</div>';
+    const source=x.source==="HDRezka"?"HDRezka":("Вручну"+(x.sourceSite?" · "+x.sourceSite:""));
+    const season=[x.season,x.episode].filter(Boolean).join(" · ")||"—";
+    const update=x.availableUpdate?'<span class="update-text">'+esc(x.availableUpdate)+'</span>':"—";
+    const deleteButton=x.source==="Вручну"?'<button class="danger" data-delete="'+esc(x.id)+'" title="Видалити">×</button>':"";
+    return '<tr><td><div class="title-cell">'+poster+'<div><strong>'+esc(x.title)+'</strong><small>'+esc(source)+(x.date?" · "+esc(x.date):"")+'</small></div></div></td><td><span class="tag '+(["Фильм","Сериал","Мультфильм"].includes(x.kind)?"film":"")+'">'+esc(kindLabel(x.kind))+'</span></td><td><span class="pill '+statusClass(x.status)+'">'+esc(statusLabel(x.status))+'</span></td><td>'+esc(season)+'</td><td>'+update+'</td><td><div class="row-actions"><button class="secondary" data-edit="'+esc(x.id)+'" title="Редагувати">✎</button>'+deleteButton+'</div></td></tr>';
+  }
+  function openModal(id){$("entry-modal").classList.remove("hidden");editingId=id||null;const x=id?entries.find(e=>String(e.id)===String(id)):null;
+    $("modal-title").textContent=x?"Редагувати тайтл":"Додати тайтл";$("modal-eyebrow").textContent=x?"РЕДАГУВАННЯ":"НОВИЙ ЗАПИС";
+    const map={title:"title",original:"original",kind:"kind",status:"status",season:"season",episode:"episode",total:"totalEpisodes",dubbing:"dubbing",url:"url",sourceSite:"sourceSite",poster:"poster",note:"note"};
+    Object.keys(map).forEach(k=>$( "f-"+k).value=x?(x[map[k]]||""):(k==="kind"?"Аниме":k==="status"?"Смотрю":""));
+  }
+  function openEdit(id){openModal(id);}
+  function closeEntry(){$("entry-modal").classList.add("hidden");editingId=null;}
+  async function saveEntry(){
+    const title=$("f-title").value.trim();if(!title){alert("Введи назву.");return;}
+    const fields={title,original:$("f-original").value.trim(),kind:$("f-kind").value,status:$("f-status").value,sourceSite:$("f-sourceSite").value.trim(),season:$("f-season").value.trim(),episode:$("f-episode").value.trim(),totalEpisodes:$("f-total").value.trim(),dubbing:$("f-dubbing").value.trim(),url:$("f-url").value.trim(),poster:$("f-poster").value.trim(),note:$("f-note").value.trim()};
+    try{
+      let next;
+      if(editingId){next=entries.map(x=>String(x.id)===String(editingId)?Object.assign({},x,fields):x);}
+      else{next=[Object.assign({id:"manual-"+Date.now(),source:"Вручную"},fields),...entries];}
+      await save(next,editingId?"edit_entry":"add_entry");closeEntry();
+    }catch(e){alert(e.message);}
+  }
+  async function removeEntry(id){
+    const x=entries.find(e=>String(e.id)===String(id));if(!x||x.source!=="Вручную")return;
+    if(!confirm("Видалити запис «"+x.title+"»?"))return;
+    try{await save(entries.filter(e=>String(e.id)!==String(id)),"delete_manual_entry");}catch(e){alert(e.message);}
+  }
+
+
+  async function analyzeInitialLibrary(file){pendingLibraryJson=null;$("initial-import-commit").disabled=true;$("initial-import-preview").classList.add("hidden");if(!file){$("initial-import-message").textContent="Вибери файл library.json.";return;}$("initial-import-message").textContent="Перевіряю JSON і записи…";try{const payload=JSON.parse(await file.text());if(!payload||!Array.isArray(payload.entries)||!payload.entries.length)throw new Error("Файл має містити непорожній масив entries.");const p=await call("previewLibraryJsonImport",payload);pendingLibraryJson=payload;const statuses=Object.entries(p.statusCounts).map(([k,v])=>esc(k)+": "+v).join("<br>");$("initial-import-preview").innerHTML="<strong>Предварительный результат</strong><p>Записів: "+p.incomingTotal+"<br>HDRezka: "+p.rezkaCount+"<br>Ручні / інші джерела: "+p.manualCount+"<br>Версия: "+esc(p.sourceVersion??"не вказано")+"</p><strong>Статусы</strong><p>"+statuses+"</p><small>ID, порядок, заметки и дополнительные поля будут сохранены.</small>";$("initial-import-preview").classList.remove("hidden");$("initial-import-message").textContent="Перевірку пройдено. Запис ще не виконувався.";$("initial-import-commit").disabled=false;}catch(e){$("initial-import-message").textContent="Перенос остановлен: "+e.message;pendingLibraryJson=null;}}
+  async function commitInitialLibrary(){if(!pendingLibraryJson||busy)return;if(!confirm("Перенести "+pendingLibraryJson.entries.length+" записів у порожню основну бібліотеку?"))return;$("initial-import-commit").disabled=true;$("initial-import-message").textContent="Переношу бібліотеку…";try{const r=await call("commitLibraryJsonImport",pendingLibraryJson,updatedAt);pendingLibraryJson=null;$("initial-import-message").textContent="Перенесення завершено: "+r.total+" записів. Контрольне читання підтверджено.";$("initial-import-preview").classList.add("hidden");await load();}catch(e){$("initial-import-message").textContent="Перенос остановлен: "+e.message;}finally{$("initial-import-commit").disabled=!pendingLibraryJson;}}
+
+  async function loadHistory(){
+    $("history-list").textContent="Завантажую історію…";
+    $("backup-list").textContent="Завантажую резервні копії…";
+    try{
+      const data=await call("getOperationHistory",30);
+      $("history-list").innerHTML=data.runs.length?data.runs.map(r=>'<div style="padding:9px 0;border-bottom:1px solid #e6eaf1"><strong>'+esc(r.action)+'</strong> · '+esc(r.status)+'<br><small>'+esc(fmtDate(r.startedAt))+' · добавлено '+r.added+' · обновлено '+r.updated+' · всего '+r.total+'</small><br><small>'+esc(r.message)+'</small></div>').join(""):'Операцій поки немає.';
+      if(data.url)$("history-list").innerHTML+='<p><a target="_blank" rel="noopener" href="'+esc(data.url)+'">Открыть журнал Google Sheets ↗</a></p>';
+      const backups=await call("getBackupList",30);
+      $("backup-list").innerHTML=backups.backups.length?backups.backups.map(b=>'<div style="display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #e6eaf1"><div><strong>'+esc(b.name)+'</strong><br><small>'+esc(fmtDate(b.createdAt))+' · '+Math.round(b.size/1024)+' KB</small></div><button class="danger" data-restore="'+esc(b.id)+'">Восстановить</button></div>').join(""):'Резервних копій поки немає.';
+      $("backup-list").querySelectorAll("[data-restore]").forEach(btn=>btn.addEventListener("click",()=>restoreSelected(btn.dataset.restore)));
+    }catch(e){$("history-list").textContent="Помилка завантаження історії: "+e.message;$("backup-list").textContent="Помилка завантаження копій: "+e.message;}
+  }
+  async function restoreSelected(id){
+    if(!confirm("Відновити вибрану копію? Поточний стан спочатку буде збережено в нову резервну копію."))return;
+    try{const result=await call("restoreBackup",id,updatedAt);alert("Відновлено записів: "+result.total);$("history-panel").classList.add("hidden");await load();}
+    catch(e){alert("Відновлення скасовано: "+e.message);}
+  }
+
+  function parseSavedHtml(html){
+    const doc=new DOMParser().parseFromString(html,"text/html");
+    const container=doc.querySelector("#videosaves-list");
+    if(!container)throw new Error("Не найден контейнер #videosaves-list. Возможно, сохранена не страница личной библиотеки HDRezka или HTML неполный.");
+
+    // Match the selectors used by the current Vercel scraper, not the generic
+    // catalogue-card selectors used by the previous Google prototype.
+    const sourceRows=Array.from(container.querySelectorAll(".b-videosaves__list_item"));
+    if(!sourceRows.length)throw new Error("Контейнер #videosaves-list найден, но строки .b-videosaves__list_item отсутствуют. Импорт остановлен.");
+
+    const records=[], skipped=[], seen=new Set();
+    sourceRows.forEach((row,index)=>{
+      const link=row.querySelector(".td.title a[href]");
+      const title=(link?.textContent||"").replace(/\s+/g," ").trim();
+      const rowId=String(row.getAttribute("id")||"").trim();
+      const id=(rowId.match(/^videosave-(\d+)$/)||[])[1]||String(row.querySelector("[data-id]")?.getAttribute("data-id")||"").trim();
+      const href=link?.getAttribute("href")||"";
+      let parsedUrl=null;
+      try{parsedUrl=new URL(href,"https://rezka.ag/");}catch(e){}
+      if(!title||title.includes("�")||!id||!/^\d+$/.test(id)||!parsedUrl||parsedUrl.origin!=="https://rezka.ag"){
+        skipped.push({rowId,title:title.slice(0,100)});return;
+      }
+      if(seen.has(id)){skipped.push({rowId,title:title.slice(0,100),reason:"duplicate_id"});return;}
+      seen.add(id);
+
+      const info=(row.querySelector(".td.info")?.textContent||"").replace(/\s+/g," ").trim();
+      const next=row.querySelector("a.new-episode");
+      const nextText=(next?.textContent||"").replace(/\s+/g," ").trim();
+      const path=parsedUrl.pathname;
+      let kind="Другое";
+      if(/^\/animation\//.test(path))kind="Аниме";
+      else if(/^\/cartoons?\//.test(path))kind="Мультфильм";
+      else if(/^\/series\//.test(path))kind="Сериал";
+      else if(/^\/films\//.test(path))kind="Фильм";
+      const seasonMatch=info.match(/(\d+)\s*сезон/i);
+      const episodeMatch=info.match(/(\d+)\s*серия/i);
+      const watched=row.classList.contains("watched-row")||!!row.querySelector(".view.watched");
+      const poster=link.getAttribute("data-cover_url")||link.querySelector("img")?.getAttribute("src")||"";
+      const date=(row.querySelector(".td.date")?.textContent||"").replace(/\s+/g," ").trim();
+      const dubbing=info.replace(/\d+\s*сезон/ig,"").replace(/\d+\s*серия/ig,"").replace(/смотреть ещё.*$/i,"").replace(/[()]/g,"").trim();
+      records.push({id:Number(id),rezkaId:id,rezkaOrder:index,title,kind,
+        status:watched?"Просмотрено":(next?"Новые серии":"Смотрю"),
+        season:seasonMatch?seasonMatch[1]+" сезон":"",
+        episode:episodeMatch?episodeMatch[1]+" серия":"",
+        source:"HDRezka",url:parsedUrl.href,poster,date,dubbing,availableUpdate:nextText});
+    });
+
+    if(skipped.length){
+      throw new Error("Імпорт зупинено: распознано "+records.length+" из "+sourceRows.length+" строк. Есть пропуски/повреждённые названия/дубликаты. Не будем импортировать неполный список.");
+    }
+    if(!records.length)throw new Error("В сохранённой странице не найдено ни одной корректной записи HDRezka.");
+    return records;
+  }
+  async function analyzeImport(file){
+    pendingImport=null;$("import-commit").disabled=true;$("preview").classList.add("hidden");
+    if(!file){$("import-message").textContent="Вибери HTML-файл.";return;}
+    $("import-message").textContent="Читаю та перевіряю HTML…";
+    try{
+      const html=await file.text();
+      if(html.length<5000)throw new Error("Файл слишком маленький для сохранённой страницы библиотеки.");
+      const records=parseSavedHtml(html);
+      const preview=await call("previewHtmlImport",records);
+      pendingImport=records;
+      $("preview").innerHTML="<strong>Предварительный результат</strong><p>Найдено в HTML: "+records.length+"<br>Новых записей: "+preview.added+"<br>Обновлений: "+preview.updated+"<br>Без изменений: "+preview.unchanged+"<br>Всего после импорта: "+preview.resultTotal+"</p><small>Пользовательские статусы и заметки будут сохранены.</small>";
+      $("preview").classList.remove("hidden");$("import-message").textContent="Перевірку пройдено. Запис у Drive ще не виконувався.";
+      $("import-commit").disabled=false;
+    }catch(e){$("import-message").textContent=e.message;pendingImport=null;}
+  }
+  async function commitImport(){
+    if(!pendingImport||busy)return;
+    $("import-commit").disabled=true;$("import-message").textContent="Импортирую…";
+    try{
+      const result=await call("commitHtmlImport",pendingImport);
+      $("import-message").textContent="Готово: додано "+result.added+", оновлено "+result.updated+", усього "+result.total+".";
+      pendingImport=null;await load();
+    }catch(e){$("import-message").textContent="Імпорт зупинено: "+e.message;}
+    finally{$("import-commit").disabled=!pendingImport;}
+  }
+
+  document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));b.classList.add("active");active=b.dataset.status;render();}));
+  ["search","kind-filter","source-filter","sort-mode"].forEach(id=>$(id).addEventListener("input",render));
+  $("initial-import-open").onclick=()=>{$("initial-import-modal").classList.remove("hidden");$("library-json-file").value="";$("initial-import-message").textContent="Выбери файл library.json.";pendingLibraryJson=null;$("initial-import-commit").disabled=true;$("initial-import-preview").classList.add("hidden");};
+  $("initial-import-close").onclick=$("initial-import-cancel").onclick=()=>$("initial-import-modal").classList.add("hidden");
+  $("library-json-file").addEventListener("change",e=>analyzeInitialLibrary(e.target.files[0]));$("initial-import-commit").onclick=commitInitialLibrary;
+  $("add-open").onclick=()=>openModal(null);
+  $("history-open").onclick=()=>{$("history-panel").classList.toggle("hidden");if(!$("history-panel").classList.contains("hidden"))loadHistory();};
+  $("history-refresh").onclick=$("backup-refresh").onclick=loadHistory;
+  $("entry-close").onclick=$("entry-cancel").onclick=closeEntry;$("entry-save").onclick=saveEntry;
+  $("import-open").onclick=()=>{$("import-modal").classList.remove("hidden");$("html-file").value="";$("import-message").textContent="Вибери HTML-файл.";pendingImport=null;$("import-commit").disabled=true;$("preview").classList.add("hidden");};
+  $("import-close").onclick=$("import-cancel").onclick=()=>$("import-modal").classList.add("hidden");
+  $("html-file").addEventListener("change",e=>analyzeImport(e.target.files[0]));$("import-commit").onclick=commitImport;$("reload").onclick=load;
+  load();
+})();
+</script>
+</body>
+</html>
