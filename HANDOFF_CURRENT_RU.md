@@ -71,3 +71,12 @@ Use `main` as the canonical working branch. Temporary branches should be short-l
 - `repair/metadata-contract-2026-12-20`
 
 The connected GitHub action set used for this task does not expose a branch-delete operation. Do not claim these refs were deleted. Review each against `main` and remove obsolete refs using a GitHub interface/tool that explicitly supports branch deletion.
+
+
+## Дополнение — сохранение уникальных веток (2026-12-29)
+
+Все уникальные файлы четырёх веток с расходящейся историей сохранены в `archive/branch-preservation-2026-12-29/` как исторические снимки. Смотри `archive/branch-preservation-2026-12-29/README.md` и `BRANCH_CLEANUP_AUDIT_2026-12-29.md`.
+
+После проверки этого архива можно вручную удалить все семь неосновных refs. Три refs не имели уникальных коммитов; четыре расходящиеся ветки теперь имеют копии уникальных файлов в main. Архивные снимки не являются активным кодом и не должны автоматически копироваться поверх корневых файлов Google Edition.
+
+Текущая дата обновления handoff: 2026-12-29.
