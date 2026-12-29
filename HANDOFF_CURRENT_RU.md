@@ -70,13 +70,13 @@ Use `main` as the canonical working branch. Temporary branches should be short-l
 - `handoff/approved-ui-google-transfer-2026-12-05`
 - `repair/metadata-contract-2026-12-20`
 
-The connected GitHub action set used for this task does not expose a branch-delete operation. Do not claim these refs were deleted. Review each against `main` and remove obsolete refs using a GitHub interface/tool that explicitly supports branch deletion.
+The branch inventory was rechecked on 2026-12-29 after the user's manual cleanup: only `main` remains. The seven historical refs listed above are no longer present in the repository branch search.
 
 
 ## Дополнение — сохранение уникальных веток (2026-12-29)
 
 Все уникальные файлы четырёх веток с расходящейся историей сохранены в `archive/branch-preservation-2026-12-29/` как исторические снимки. Смотри `archive/branch-preservation-2026-12-29/README.md` и `BRANCH_CLEANUP_AUDIT_2026-12-29.md`.
 
-После проверки этого архива можно вручную удалить все семь неосновных refs. Три refs не имели уникальных коммитов; четыре расходящиеся ветки теперь имеют копии уникальных файлов в main. Архивные снимки не являются активным кодом и не должны автоматически копироваться поверх корневых файлов Google Edition.
+Пользователь вручную удалил все семь неосновных refs. Повторная проверка GitHub branch inventory 2026-12-29 показала, что осталась только `main`. Уникальные материалы четырёх расходящихся веток сохранены в архиве. Архивные снимки не являются активным кодом и не должны автоматически копироваться поверх корневых файлов Google Edition.
 
 Текущая дата обновления handoff: 2026-12-29.
