@@ -30,5 +30,5 @@ A scan of the archived Brave/Google server source snapshots and SyncManager refe
 
 Preserving branch files in the archive does not merge their old commits into the active source tree. This is intentional: it avoids replacing the current Google Edition with stale/experimental implementations while ensuring unique materials remain in `main`.
 
-No remote branch was deleted. The connected GitHub action set did not expose a branch-delete operation. The user can now manually delete the seven non-main refs after reviewing `archive/branch-preservation-2026-12-29/README.md`.
+Post-cleanup verification (2026-12-29): GitHub branch search now returns only `main`. All seven historical non-main refs have been removed by the user after the archive was reviewed.
 
