@@ -1,110 +1,146 @@
-# HDRezka Tracker — Google Edition project instruction
+# HDRezka Tracker — Google Edition: canonical project instructions
 
-**Updated:** 2026-12-05  
-**Source:** `BeautyNadolice/GoogleHdRezka`, branch `main`  
-**Source version:** `0.1.8-dev`  
-**Purpose:** canonical operating instructions for the existing main Google Apps Script edition.
+**Updated:** 2026-12-29  
+**Repository:** `BeautyNadolice/GoogleHdRezka`  
+**Canonical branch:** `main`  
+**Source version:** `0.1.8-dev`
 
-## 1. Project boundaries
+## 1. Canonical architecture
 
-- Work with the one already designated main Google Apps Script project.
-- Use its one existing Google Drive library and the repository's `main` branch.
-- Do not create a second Apps Script project, deployment, Drive folder, test library, or parallel dataset.
-- Keep Vercel as a separate reference/rollback edition; the Nightscape visual update was approved and published on 2026-12-07. Do not make further Vercel changes unless separately requested.
-- Do not change the existing Google Web App URL or deployment identity without a separate explicit decision.
-- Never put personal library data, cookies, OAuth tokens, API keys, Script Property values, or private Drive IDs into GitHub or chat.
+There is one intended live application: the existing Google Apps Script Web App.
 
-## 2. Before touching the existing Google project
+- `Index.html` is the HtmlService frontend.
+- `Code.gs` is the Apps Script backend.
+- Frontend-to-backend calls use `google.script.run`.
+- `appsscript.json` configures the Apps Script V8 project.
+- Google Drive holds the private canonical `library.json` and backup JSON files.
+- Google Sheets holds operation/synchronization logs.
+- GitHub `main` stores source code, tests, sanitized fixtures and project documentation. It does not host the live page or the user's personal library.
 
-1. Confirm that the Apps Script editor is open on the already designated main project.
-2. Read the current source and manifest; compare them with this repository's `main`.
-3. Copy only the standalone `inspectGoogleEditionResources()` function into the existing main Apps Script editor and run it. It is read-only, uses only Apps Script built-ins, and does not create resources or write to Drive.
-4. Review the report for the presence of `ROOT_FOLDER_ID`, `BACKUP_FOLDER_ID`, `LOG_SHEET_ID`; root folder; exactly one valid `library.json`; backup folder ownership; and `SYNC_RUNS` / `SYNC_EVENTS` sheets.
-5. If any resource is missing, ambiguous, invalid, or outside the main root, stop and investigate. Do not run `setupGoogleEdition()` and do not create replacement folders/files.
-6. Do not paste IDs or secrets into the report. The inspector is designed to return only presence/metadata, not actual IDs.
+A GitHub merge or commit does not update the live Apps Script project or its deployment.
 
-## 3. Google Edition architecture
+## 2. Current baseline
 
-- `Code.gs`: Apps Script server-side backend.
-- `Index.html`: HtmlService frontend, calls backend using `google.script.run`.
-- `appsscript.json`: V8 manifest; source specifies execute-as-deployer and owner-only access.
-- Google Drive: canonical `library.json`, backup JSON files.
-- Google Sheets: `SYNC_RUNS` and `SYNC_EVENTS`.
-- Synchronization/import is manual. No Cron, queue, scheduled sync, OAuth cookie bridge, or background browser automation is part of this Google Edition.
+On 2026-12-29, PR #1 (rich metadata parser, preview UI, contracts, fixtures and tests) was merged into `main`. Merge commit: `03b6128276e8b9d21ae89f4bd2cf7e2ec6d9d410`.
 
-## 4. HDRezka import
+CI run `51838223134` completed successfully. Its `node-contracts` job passed fixture safety, metadata parser/merge contracts, read-only preview entry point, merge contract and UI contract.
 
-Direct Apps Script `UrlFetchApp` did not retrieve the authenticated library page in the recorded feasibility check; it encountered an Anubis/CAPTCHA challenge. Do not bypass anti-bot controls.
+The metadata workflow is still preview-only. Do not claim that batch Stage 5D transfer, metadata commit, full per-episode capture, or live deployment has been completed.
 
-Supported flow:
-1. Open the user's own HDRezka library in a normal browser session.
-2. Save the complete page as HTML.
-3. Open **Імпорт HTML** in the Google Edition.
-4. Review the preview: source row count, parsed count, skipped/duplicate rows, sample titles, additions, updates, and resulting total.
-5. Confirm only when the preview is complete and plausible.
-6. The app creates a backup before writing, locks the library, merges source-owned fields while preserving user-owned/unknown fields, writes, and verifies the complete document by read-back.
+The frontend library is a row-major two-column card grid on wide screens and a one-column layout on narrow screens. Filtering and sorting happen before the array is rendered. The order is item 1 left/item 2 right, then item 3 left/item 4 right. Mobile preserves the same DOM sequence.
 
-Any missing container, partial list, duplicate ID, malformed title, or unrecognized row must stop the import. Do not weaken parser validation to force a result.
+## 3. Safety boundaries
 
-## 5. Library data rules
+- Never create another Apps Script project, deployment, Drive root, live library, or parallel dataset.
+- Never run setup, import, sync, restore or deploy against the live system without explicit user authorization.
+- Do not change the live deployment URL, execution identity, access policy or Script Properties casually.
+- Before any live work, inspect the existing project and run the read-only `inspectGoogleEditionResources()` function. Review its redacted output first.
+- Do not run `setupGoogleEdition()` blindly; it can create Drive resources.
+- Use local/in-memory fixtures for tests. Tests must never write synthetic data to the real Drive library.
+- Preserve backups, ScriptLock, optimistic concurrency checks and full-document read-back verification on every write path.
+- If a write result is uncertain, inspect actual Drive state before retrying.
 
-- Preserve IDs, HDRezka IDs, array order, source fields, user fields, unknown fields, and top-level metadata.
-- Do not silently normalize corrupted UTF-8 or rewrite stored status values.
-- Legacy `Жду перевод` and `Жду следующий сезон` are displayed as **Очікую нові серії**; the underlying values remain unchanged.
-- Legacy `Брошено` is displayed as **Припинив перегляд (старий статус)**; do not reinterpret it as **Не зацікавило**.
-- **Не зацікавило** is a new selectable status and is only written after an explicit user choice.
-- Do not assume the Google Drive library has 426 entries based on a Vercel screenshot. Verify the main Google library via the read-only inspector.
+## 4. Never publish private data
 
-## 6. Writes, backups, and restore
+Do not commit to GitHub or include in handoff archives:
+- live `library.json` or personal library exports;
+- user statuses, progress, notes, ratings, favorites, watch timestamps;
+- cookies, tokens, session IDs, authorization headers, credentials, API keys;
+- private Drive/Sheet IDs or Script Property values;
+- raw saved pages or diagnostic reports that may contain account/session data.
 
-- All writes must use ScriptLock.
-- Reject missing/stale `expectedUpdatedAt` values where the operation uses optimistic concurrency.
-- Create a backup before every library write/restore.
-- Verify that the backup folder belongs to the main app root.
-- Read the written file back and compare the complete document, not only `entries`.
-- On timeout or uncertain write result, inspect actual Drive state before retrying. Never repeat a write blindly.
-- The initial JSON import is allowed only if the existing target library is empty. A non-empty target must be rejected; never overwrite it with initial import.
+Use sanitized fixtures with synthetic or anonymized values only. Keep code, contracts, test plans and redacted reports.
+
+## 5. Data ownership and merge rules
+
+Source-owned metadata and user-owned fields must remain separate.
+
+User-owned fields include status, progress, notes, ratings, favorites, watched timestamps and all equivalent legacy keys. A metadata refresh must never overwrite them. Preserve unknown fields.
+
+Identity:
+- `titleId` is the numeric ID from the canonical HDRezka title-page URL.
+- It is not the local row `id` and not legacy `rezkaId`.
+- Metadata enrichment matches by `titleId`; URL fallback is allowed only under the documented contract.
+- Preserve the existing local `id`, legacy `rezkaId`, order and user fields during enrichment.
+
+Missing values:
+- Omit absent source fields.
+- Do not replace missing values with empty arrays, empty strings or null if doing so could erase known data.
+- Preserve legacy `date`; premiere date belongs in `releaseDate`.
+- Do not invent personal status, progress or ratings for newly added entries.
+
+Episode/progress semantics:
+- Season navigation and episode catalogue are source data.
+- Selected/current episode on a page is not proof of personal viewing progress.
+- Watched-episode markers are a separate signal.
+- Player `resume` position is a separate signal and may be absent or stale.
+- Never collapse these into one field or silently replace manual progress with inferred progress.
+
+Other metadata:
+- IMDb only. Do not parse, store or use Kinopoisk.
+- `franchiseUrl` must point to a real separate franchise page. Never use the current title URL as a fallback.
+- Preserve source-language metadata values exactly; only UI chrome is translated.
+
+## 6. HDRezka domain policy
+
+Primary domain: `rezka.ag`. Approved mirrors: `hdrezka-home.tv`, `www.hdrezka-home.tv`, `hdrezkavktest.org`.
+
+Do not block the primary domain. Do not allow arbitrary subdomains, plain HTTP or lookalike domains. Do not bypass anti-bot controls.
+
+A 400 ms delay is not a global default requirement. The user tested the primary site without delay and reported no errors; earlier errors may have been mirror-specific. Keep delay configurable and do not slow the primary domain without evidence.
 
 ## 7. UI contract
 
-- Follow the approved 2026-12-05 dark navy/violet Ukrainian dashboard.
-- Keep the compact left navigation, service status strip, seven summary cards, status/type summaries, updates card, continuation placeholder, and library table.
-- Do not claim direct HDRezka authorization; the Google Edition currently uses saved-HTML import.
-- Do not show a fabricated continuation count. Continuation search is not connected.
-- Use **Порядок бібліотеки** for the current ordering; do not label it "recently viewed" until a dedicated viewing timestamp is used.
-- The header/sidebar artwork now references the approved Nightscape assets `hdrezka-main-nightscape-4x.webp` and `hdrezka-sidebar-nightscape-4x.webp` from the existing Vercel static domain. The approved visual source and exact paths are in `ARTWORK_REFERENCE_2026-12-07.md`. Confirm those requests in HtmlService; this is still NOT VERIFIED. If blocked, embed the same image bytes in the existing main Apps Script source; do not create a second Drive folder or project.
+- All UI labels, navigation, controls, headings, filters, status labels, messages and empty states are Ukrainian.
+- Titles, original titles, descriptions, genres, country names, translation/dubbing names and all other source values remain in the language and spelling returned by HDRezka.
+- Keep international names such as IMDb and Premium unchanged.
+- Wide/desktop library: two columns with row-major order (1 left, 2 right; 3 left, 4 right).
+- Narrow/mobile library: one column with unchanged sequence.
+- Sort/filter the full array first; then render in natural DOM order. Do not use independent column sorting or CSS column-flow.
+- Films do not display series-only personal season/episode controls.
+- Do not assign a default personal rating. Display an explicit unrated state instead.
+- Never claim the UI has been verified in a real browser unless it has been tested there.
 
-## 8. Source update and deployment procedure
+## 8. Current functionality and gaps
 
-- Update source only in `BeautyNadolice/GoogleHdRezka` `main`.
-- Preserve the previous Git commits as rollback history.
-- After source changes, run syntax checks, in-memory contract checks, DOM reference checks, and repository tests.
-- A GitHub commit does not update the live Apps Script project automatically.
-- Before copying source into the existing Apps Script editor, confirm the editor is the main project and preserve its Script Properties and deployment identity.
-- Do not create a new Web App deployment as a test. Update the existing deployment only when the user explicitly asks for a live update and the main project's resources/settings have been audited.
-- Do not modify Vercel, its GitHub repository, its deployment, or its data.
+Implemented in current GitHub `main`:
+- Apps Script backend and HtmlService UI.
+- Safe library read/write/import infrastructure, backup and read-back safeguards.
+- Saved-library HTML import with preview and validation.
+- Rich metadata parser for sanitized title-page HTML.
+- Read-only metadata enrichment preview and `titleId` matching contract.
+- Source/user field separation and regression tests.
+- Two-column row-major card layout in source.
 
-## 9. Current source status
+Still incomplete / not verified:
+- Batch transfer of Stage 5D normalized metadata JSON into Google Edition.
+- A safe, explicitly confirmed metadata commit path for batch enrichment.
+- Full per-episode catalogue extraction and persistence.
+- Separate reliable extraction/representation of watched episode markers and player resume.
+- Live Apps Script resource inventory and runtime.
+- Current live deployment source/version and deployed access settings.
+- Browser visual verification of the current UI.
 
-- Source version: `0.1.8-dev`.
-- Dark Ukrainian dashboard and table UI committed to `main`.
-- Edit handler, read-only resource inspector, backup-folder scope checks, and full-document read-back checks are in source.
-- Local source syntax, inline JS syntax, ten in-memory contract assertions, and DOM reference checks passed.
-- Live Script Properties, Drive library, Sheets logs, Web App deployment settings, HtmlService runtime, and artwork loading remain unverified.
+## 9. Development and branch hygiene
 
-**Next step:** run `inspectGoogleEditionResources()` in the existing main Apps Script project and review its redacted output. Do not run setup/import/restore/deploy before that.
+- Work on `main` as the canonical source branch.
+- If a temporary branch is necessary, create it only for a bounded change, run tests, merge after verification, then delete it promptly.
+- Before deleting a branch, compare it with `main` and preserve any unique work. Never delete the only copy of unmerged changes.
+- Do not force-push or rewrite main history. Use normal commits/merges.
+- Keep PRs small, reviewed and test-backed. Close/merge completed PRs.
+- Keep the repository self-contained for handoff: source, sanitized fixtures, tests, contracts, current README and current handoff.
+- Do not commit the user's live library or private diagnostic artifacts.
 
+## 10. Live update gate
 
-## 10. Approved artwork update — 2026-12-07
+A live update requires separate explicit authorization. Before it:
+1. Inspect the currently designated Apps Script project.
+2. Run and review `inspectGoogleEditionResources()`.
+3. Compare the live source with GitHub `main`.
+4. Preserve Script Properties, Drive resources and deployment identity.
+5. Copy only verified files.
+6. Run syntax/contract checks.
+7. Update the existing deployment only when authorized.
+8. Verify the actual Web App separately.
 
-- User approved the Nightscape look after viewing the Vercel Production screenshot.
-- Google `Index.html` source now uses the matching main/background and vertical sidebar Nightscape crops, with dark overlays and a mobile fallback.
-- `tests/ui-contract.test.js` now checks both approved asset names and rejects the superseded desktop artwork names.
-- Reference: `ARTWORK_REFERENCE_2026-12-07.md`.
-- This changes GitHub source only. Do not copy to Apps Script or update the existing Web App deployment until the read-only resource inventory has been reviewed and the user explicitly authorizes that live update.
-- HtmlService image loading remains unverified; if external URLs are blocked, embed the same approved bytes in the existing project rather than adding infrastructure.
-
-
-### Source-only test status — 2026-12-07
-
-The current `tests/merge-contract.test.js` and `tests/ui-contract.test.js` assertions were executed against the current GitHub source in an isolated JavaScript harness using in-memory fixtures and no real `library.json`; both passed. The full Node CLI suite in a local checkout remains pending. HtmlService artwork loading and live Apps Script runtime remain unverified.
+Never imply that a GitHub change has already reached the live page.
